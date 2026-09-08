@@ -18,4 +18,11 @@
 *.opendb
 *.VC.db-shm
 *.VC.db-wal
+# Generated shader copies and local prototype progress
+/Debug/Shaders/
+/Release/Shaders/
+/x64/Debug/Shaders/
+/x64/Release/Shaders/
+prototype_world_v1.txt
+prototype_world_v1.txt.tmp
 

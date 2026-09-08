@@ -7,83 +7,96 @@ it under the terms of the What The Hell License. Do it plz.
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY.
 */
-
 #include "stdafx.h"
-#include <iostream>
-#include "Dependencies\glew.h"
-#include "Dependencies\freeglut.h"
-
 #include "Renderer.h"
+#include "Prototype.h"
+#include "Dependencies/freeglut.h"
+#include <chrono>
+#include <iostream>
+#include <memory>
 
-Renderer *g_Renderer = NULL;
+namespace {
+    std::unique_ptr<Renderer> renderer;
+    std::unique_ptr<Prototype> game;
+    using Clock = std::chrono::steady_clock;
+    Clock::time_point lastTick;
 
-void RenderScene(void)
-{
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	glClearColor(0.0f, 0.3f, 0.3f, 1.0f);
-
-	// Renderer Test
-	g_Renderer->DrawSolidRect(0, 0, 0, 4, 1, 0, 1, 1);
-
-	glutSwapBuffers();
+    void Display()
+    {
+        if (!game) return;
+        game->Draw();
+        glutSwapBuffers();
+    }
+    void Resize(int width, int height)
+    {
+        if (renderer) renderer->Resize(width,height);
+    }
+    void Close()
+    {
+        if (game) game->Save();
+        game.reset();
+        // freeglut invokes this callback before destroying the OpenGL context.
+        renderer.reset();
+    }
+    void KeyDown(unsigned char key, int, int)
+    {
+        if (key==27) { Close(); glutLeaveMainLoop(); return; }
+        if (game) game->Key(key,true);
+    }
+    void KeyUp(unsigned char key, int, int) { if (game) game->Key(key,false); }
+    void MouseWheel(int, int direction, int, int) { if (game) game->Zoom(direction); }
+    void Visibility(int state) { if (game && state!=GLUT_VISIBLE) game->ClearInput(); }
+    void Tick(int)
+    {
+        if (!game) return;
+        const auto now=Clock::now();
+        const float dt=std::chrono::duration<float>(now-lastTick).count(); lastTick=now;
+        // Do not keep walking if the release event went to another application.
+        DWORD foregroundProcess=0;
+        GetWindowThreadProcessId(GetForegroundWindow(),&foregroundProcess);
+        if (foregroundProcess!=GetCurrentProcessId()) game->ClearInput();
+        game->Update(dt);
+        glutPostRedisplay();
+        glutTimerFunc(16,Tick,0);
+    }
 }
 
-void Idle(void)
+int main(int argc, char** argv)
 {
-	RenderScene();
-}
-
-void MouseInput(int button, int state, int x, int y)
-{
-	RenderScene();
-}
-
-void KeyInput(unsigned char key, int x, int y)
-{
-	RenderScene();
-}
-
-void SpecialKeyInput(int key, int x, int y)
-{
-	RenderScene();
-}
-
-int main(int argc, char **argv)
-{
-	// Initialize GL things
-	glutInit(&argc, argv);
-	glutInitDisplayMode(GLUT_DEPTH | GLUT_DOUBLE | GLUT_RGBA);
-	glutInitWindowPosition(0, 0);
-	glutInitWindowSize(500, 500);
-	glutCreateWindow("Game Software Engineering KPU");
-
-	glewInit();
-	if (glewIsSupported("GL_VERSION_3_0"))
-	{
-		std::cout << " GLEW Version is 3.0\n ";
-	}
-	else
-	{
-		std::cout << "GLEW 3.0 not supported\n ";
-	}
-
-	// Initialize Renderer
-	g_Renderer = new Renderer(500, 500);
-	if (!g_Renderer->IsInitialized())
-	{
-		std::cout << "Renderer could not be initialized.. \n";
-	}
-
-	glutDisplayFunc(RenderScene);
-	glutIdleFunc(Idle);
-	glutKeyboardFunc(KeyInput);
-	glutMouseFunc(MouseInput);
-	glutSpecialFunc(SpecialKeyInput);
-
-	glutMainLoop();
-
-	delete g_Renderer;
-
+    glutInit(&argc,argv);
+    glutInitContextVersion(3,3);
+    // Compatibility is required for the Windows Unicode bitmap font display lists.
+    glutInitContextProfile(GLUT_COMPATIBILITY_PROFILE);
+    glutInitDisplayMode(GLUT_DOUBLE|GLUT_RGBA);
+    glutInitWindowSize(1280,800);
+    glutCreateWindow("2026GSE01 | The Lives We Leave | Rendering Prototype");
+    glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE,GLUT_ACTION_GLUTMAINLOOP_RETURNS);
+    glewExperimental=GL_TRUE;
+    const GLenum result=glewInit();
+    if (result!=GLEW_OK || !GLEW_VERSION_3_3) {
+        std::cerr << "OpenGL 3.3 compatibility support is required.\n";
+        return 1;
+    }
+    renderer=std::make_unique<Renderer>(1280,800);
+    if (!renderer->IsInitialized()) {
+        std::cerr << "Renderer initialization failed. Check the Shaders folder beside the executable.\n";
+        renderer.reset(); return 1;
+    }
+    game=std::make_unique<Prototype>(*renderer);
+    std::cout << "WASD: move | Space: run | E: interact | C: chunks | +/-: zoom\n"
+              << "1/2/3: express emotion | K: prototype death | P: save | Esc: exit\n"
+              << "O: post FX | B: bloom | V: vignette | F: edge blur | [/]: exposure | 0: reset FX\n"
+              << "Dialogue is local scripted text. No AI service is connected.\n";
+    glutDisplayFunc(Display);
+    glutReshapeFunc(Resize);
+    glutKeyboardFunc(KeyDown);
+    glutKeyboardUpFunc(KeyUp);
+    glutMouseWheelFunc(MouseWheel);
+    glutVisibilityFunc(Visibility);
+    glutCloseFunc(Close);
+    glutIgnoreKeyRepeat(1);
+    lastTick=Clock::now();
+    glutTimerFunc(16,Tick,0);
+    glutMainLoop();
     return 0;
 }
-

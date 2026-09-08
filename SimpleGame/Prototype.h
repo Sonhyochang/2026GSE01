@@ -1,0 +1,72 @@
+#pragma once
+#include "Renderer.h"
+#include <array>
+#include <cstdint>
+#include <map>
+#include <set>
+#include <utility>
+
+class Prototype
+{
+public:
+    explicit Prototype(Renderer& renderer);
+    void Update(float dt);
+    void Draw();
+    void Key(unsigned char key, bool down);
+    void ClearInput() { m_Keys.fill(false); }
+    void Zoom(int direction);
+    bool Save();
+
+private:
+    using Coord = std::int64_t;
+    using Cell = std::pair<Coord, Coord>;
+    enum class Ground { Grass, Road, Water, Stone };
+    struct Tile {
+        Coord x = 0, y = 0;
+        Ground ground = Ground::Grass;
+        float height = 0;
+        unsigned detail = 0;
+        bool tree = false, rock = false, temple = false;
+    };
+    static constexpr int ChunkSize = 8;
+    struct Chunk { std::array<Tile, ChunkSize * ChunkSize> tiles; };
+    // Emotional tone is explicitly selected; movement is not evidence of real emotion.
+    struct Life { double distance = 0, running = 0; int talks = 0, shrines = 0, tone = 0; };
+    struct Heir { std::uint64_t id; double x, y; Life life; int meetings = 0; };
+
+    static std::uint64_t Hash(Coord x, Coord y);
+    static Coord FloorDiv(Coord value, Coord divisor);
+    static Coord Mod(Coord value, Coord divisor);
+    static Cell NearestTemple(double x, double y);
+    static Tile Generate(Coord x, Coord y);
+    static std::string Trait(const Life& life);
+    static const char* Tone(int tone);
+    void Stream();
+    bool Walkable(double x, double y) const;
+    float Elevation(double x, double y) const;
+    Point Project(double x, double y, float height = 0) const;
+    void DrawTile(const Tile& tile);
+    void DrawTree(Point p, unsigned variation);
+    void DrawHouse(Point p, bool shrine);
+    void DrawPerson(Point p, Color cloak, bool player);
+    void DrawHud();
+    void Interact();
+    void Die();
+    void Notify(const std::string& message);
+    void Load();
+
+    Renderer& m_Renderer;
+    std::map<Cell, Chunk> m_Chunks;
+    std::set<Cell> m_Claimed;
+    std::vector<Heir> m_Heirs;
+    std::array<bool, 256> m_Keys{};
+    Life m_Life;
+    double m_X = 0, m_Y = 0, m_CameraX = 0, m_CameraY = 0;
+    float m_Zoom = 1.0f, m_Time = 0, m_SaveTimer = 0;
+    float m_MessageTimer = 10;
+    std::uint64_t m_Deaths = 0;
+    bool m_Grid = false, m_Dialogue = false, m_LoadBlocked = false;
+    int m_Radius = 3;
+    std::string m_Message = "Follow the lantern road east. A sanctuary waits beyond the river.";
+    std::string m_Speaker, m_Line;
+};
