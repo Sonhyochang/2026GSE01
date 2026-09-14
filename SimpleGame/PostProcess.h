@@ -28,24 +28,62 @@ public:
     void Resize(int width, int height);
     bool BeginScene();
     void Composite();
-    bool Ready() const { return m_Ready; }
+
+    bool Ready() const
+    {
+        return m_Ready;
+    }
+
     PostProcessSettings settings;
 
 private:
-    struct Target { GLuint fbo = 0, texture = 0; int width = 0, height = 0; };
-    struct FilterUniforms { GLint source, texel, direction, mode, threshold; } m_Filter{};
-    struct CompositeUniforms {
-        GLint scene, blurred, bloom, exposure, bloomStrength, vignetteStrength, edgeBlurStrength;
+    struct Target
+    {
+        GLuint fbo = 0;
+        GLuint texture = 0;
+        int width = 0;
+        int height = 0;
+    };
+
+    struct FilterUniforms
+    {
+        GLint source;
+        GLint texel;
+        GLint direction;
+        GLint mode;
+        GLint threshold;
+    } m_Filter{};
+
+    struct CompositeUniforms
+    {
+        GLint scene;
+        GLint blurred;
+        GLint bloom;
+        GLint exposure;
+        GLint bloomStrength;
+        GLint vignetteStrength;
+        GLint edgeBlurStrength;
     } m_Composite{};
+
     static GLuint CreateProgram(const wchar_t* fragmentFile);
     static bool Allocate(Target& target, int width, int height);
     static void Release(Target& target);
     void ReleaseTargets();
-    void Filter(GLuint source, int sourceWidth, int sourceHeight, const Target& target,
-                int mode, float dx, float dy);
+    void Filter(GLuint source,
+                int sourceWidth,
+                int sourceHeight,
+                const Target& target,
+                int mode,
+                float dx,
+                float dy);
     void Blur(Target (&targets)[2], int iterations, float radius = 1.0f);
-    Target m_Scene, m_Blurred[2], m_Bloom[2];
-    GLuint m_FilterProgram = 0, m_CompositeProgram = 0, m_Vao = 0;
-    int m_Width = 1, m_Height = 1;
+    Target m_Scene;
+    Target m_Blurred[2];
+    Target m_Bloom[2];
+    GLuint m_FilterProgram = 0;
+    GLuint m_CompositeProgram = 0;
+    GLuint m_Vao = 0;
+    int m_Width = 1;
+    int m_Height = 1;
     bool m_Ready = false;
 };

@@ -75,14 +75,6 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
-    <PostBuildEvent>
-      <Command>if not exist "$(TargetDir)Shaders" mkdir "$(TargetDir)Shaders"
-copy /Y "$(ProjectDir)Shaders\SolidRect.vs" "$(TargetDir)Shaders\SolidRect.vs"
-copy /Y "$(ProjectDir)Shaders\SolidRect.fs" "$(TargetDir)Shaders\SolidRect.fs"
-copy /Y "$(ProjectDir)Shaders\PostProcess.vs" "$(TargetDir)Shaders\PostProcess.vs"
-copy /Y "$(ProjectDir)Shaders\PostFilter.fs" "$(TargetDir)Shaders\PostFilter.fs"
-copy /Y "$(ProjectDir)Shaders\PostComposite.fs" "$(TargetDir)Shaders\PostComposite.fs"</Command>
-    </PostBuildEvent>
   </ItemDefinitionGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <LinkIncremental>true</LinkIncremental>
@@ -167,17 +159,25 @@ copy /Y "$(ProjectDir)Shaders\PostComposite.fs" "$(TargetDir)Shaders\PostComposi
   </ItemDefinitionGroup>
   <ItemGroup>
     <Text Include="..\프로토타입_실행안내.txt" />
+    <Text Include="..\레벨1_파밍_안내.txt" />
+    <Text Include="..\렌더링_구조.txt" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Renderer.h" />
+    <ClInclude Include="MeshCache.h" />
+    <ClInclude Include="ShaderProgram.h" />
     <ClInclude Include="Prototype.h" />
+    <ClInclude Include="LevelOne.h" />
     <ClInclude Include="PostProcess.h" />
     <ClInclude Include="stdafx.h" />
     <ClInclude Include="targetver.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Renderer.cpp" />
+    <ClCompile Include="MeshCache.cpp" />
+    <ClCompile Include="ShaderProgram.cpp" />
     <ClCompile Include="Prototype.cpp" />
+    <ClCompile Include="LevelOne.cpp" />
     <ClCompile Include="PostProcess.cpp" />
     <ClCompile Include="SimpleGame.cpp" />
     <ClCompile Include="stdafx.cpp">
@@ -195,6 +195,14 @@ copy /Y "$(ProjectDir)Shaders\PostComposite.fs" "$(TargetDir)Shaders\PostComposi
     <None Include="Shaders\PostComposite.fs" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Target Name="CopyShaderFiles" AfterTargets="Build">
+    <ItemGroup>
+      <ShaderFile Include="$(ProjectDir)Shaders\*.vs;$(ProjectDir)Shaders\*.fs" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ShaderFile)"
+          DestinationFolder="$(TargetDir)Shaders"
+          SkipUnchangedFiles="true" />
+  </Target>
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
 </Project>

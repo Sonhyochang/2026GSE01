@@ -1,5 +1,6 @@
 #pragma once
 #include "Renderer.h"
+#include "LevelOne.h"
 #include <array>
 #include <cstdint>
 #include <map>
@@ -13,26 +14,63 @@ public:
     void Update(float dt);
     void Draw();
     void Key(unsigned char key, bool down);
-    void ClearInput() { m_Keys.fill(false); }
+
+    void ClearInput()
+    {
+        m_Keys.fill(false);
+    }
+
     void Zoom(int direction);
     bool Save();
 
 private:
     using Coord = std::int64_t;
     using Cell = std::pair<Coord, Coord>;
-    enum class Ground { Grass, Road, Water, Stone };
-    struct Tile {
-        Coord x = 0, y = 0;
+    enum class Ground
+    {
+        Grass,
+        Road,
+        Water,
+        Stone
+    };
+
+    struct Tile
+    {
+        Coord x = 0;
+        Coord y = 0;
         Ground ground = Ground::Grass;
         float height = 0;
         unsigned detail = 0;
-        bool tree = false, rock = false, temple = false;
+        bool tree = false;
+        bool rock = false;
+        bool temple = false;
     };
+
     static constexpr int ChunkSize = 8;
-    struct Chunk { std::array<Tile, ChunkSize * ChunkSize> tiles; };
+
+    struct Chunk
+    {
+        std::array<Tile, ChunkSize * ChunkSize> tiles;
+    };
+
     // Emotional tone is explicitly selected; movement is not evidence of real emotion.
-    struct Life { double distance = 0, running = 0; int talks = 0, shrines = 0, tone = 0; };
-    struct Heir { std::uint64_t id; double x, y; Life life; int meetings = 0; };
+    struct Life
+    {
+        double distance = 0;
+        double running = 0;
+        int talks = 0;
+        int shrines = 0;
+        int tone = 0;
+    };
+
+    struct Heir
+    {
+        std::uint64_t id;
+        double x;
+        double y;
+        Life life;
+        int meetings = 0;
+    };
 
     static std::uint64_t Hash(Coord x, Coord y);
     static Coord FloorDiv(Coord value, Coord divisor);
@@ -56,17 +94,26 @@ private:
     void Load();
 
     Renderer& m_Renderer;
+    LevelOne m_LevelOne;
     std::map<Cell, Chunk> m_Chunks;
     std::set<Cell> m_Claimed;
     std::vector<Heir> m_Heirs;
     std::array<bool, 256> m_Keys{};
     Life m_Life;
-    double m_X = 0, m_Y = 0, m_CameraX = 0, m_CameraY = 0;
-    float m_Zoom = 1.0f, m_Time = 0, m_SaveTimer = 0;
+    double m_X = 0;
+    double m_Y = 0;
+    double m_CameraX = 0;
+    double m_CameraY = 0;
+    float m_Zoom = 1.0f;
+    float m_Time = 0;
+    float m_SaveTimer = 0;
     float m_MessageTimer = 10;
     std::uint64_t m_Deaths = 0;
-    bool m_Grid = false, m_Dialogue = false, m_LoadBlocked = false;
+    bool m_Grid = false;
+    bool m_Dialogue = false;
+    bool m_LoadBlocked = false;
     int m_Radius = 3;
-    std::string m_Message = "Follow the lantern road east. A sanctuary waits beyond the river.";
-    std::string m_Speaker, m_Line;
+    std::string m_Message = "L: 레벨 1 파밍 원정 입장 / E: 대화 / 동쪽 등불 길: 산중 사찰";
+    std::string m_Speaker;
+    std::string m_Line;
 };

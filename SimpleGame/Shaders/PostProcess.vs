@@ -1,5 +1,6 @@
 #version 330
 out vec2 v_UV;
+
 void main()
 {
     // One oversized triangle covers the target without a seam or a vertex buffer.
