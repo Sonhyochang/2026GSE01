@@ -1,6 +1,7 @@
 #pragma once
 #include "Renderer.h"
 #include "LevelOne.h"
+#include "SceneView.h"
 #include <array>
 #include <cstdint>
 #include <map>
@@ -83,10 +84,14 @@ private:
     bool Walkable(double x, double y) const;
     float Elevation(double x, double y) const;
     Point Project(double x, double y, float height = 0) const;
-    void DrawTile(const Tile& tile);
-    void DrawTree(Point p, unsigned variation);
-    void DrawHouse(Point p, bool shrine);
-    void DrawPerson(Point p, Color cloak, bool player);
+    void SyncScene();
+    void CreateScene();
+    void UpdatePlayerActor(Actor& actor, float dt);
+    void AddChunkActors(const Cell& cell, const Chunk& chunk);
+    void DrawTile(const Tile& tile, const SceneView& view, const Actor& actor);
+    void DrawTree(Point p, unsigned variation, float zoom);
+    void DrawHouse(Point p, bool shrine, float zoom);
+    void DrawPerson(Point p, Color cloak, bool player, float zoom);
     void DrawHud();
     void Interact();
     void Die();
@@ -95,6 +100,10 @@ private:
 
     Renderer& m_Renderer;
     LevelOne m_LevelOne;
+    SceneGraph m_Scene;
+    std::map<Cell, ActorId> m_ChunkActors;
+    std::map<std::uint64_t, ActorId> m_HeirActors;
+    ActorId m_PlayerActor = 0;
     std::map<Cell, Chunk> m_Chunks;
     std::set<Cell> m_Claimed;
     std::vector<Heir> m_Heirs;

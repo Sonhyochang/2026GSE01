@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "Renderer.h"
 #include "ShaderProgram.h"
+#include "FrameProfiler.h"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -261,7 +262,7 @@ void Renderer::Flush()
     {
         const MeshCache::Mesh& mesh = m_MeshCache.Get(batch.mesh);
         SetInstanceOffset(batch.first);
-        glDrawArraysInstanced(GL_TRIANGLES, mesh.first, mesh.count, batch.count);
+        FrameProfiler::DrawArraysInstanced(GL_TRIANGLES, mesh.first, mesh.count, batch.count);
     }
 
     glBindVertexArray(0);

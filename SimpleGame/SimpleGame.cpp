@@ -10,6 +10,7 @@ but WITHOUT ANY WARRANTY.
 #include "stdafx.h"
 #include "Renderer.h"
 #include "Prototype.h"
+#include "FrameProfiler.h"
 #include "Dependencies/freeglut.h"
 #include <chrono>
 #include <iostream>
@@ -28,8 +29,10 @@ namespace
         {
             return;
         }
+        FrameProfiler::BeginFrame();
         game->Draw();
         glutSwapBuffers();
+        FrameProfiler::EndFrame();
     }
 
     void Resize(int width, int height)

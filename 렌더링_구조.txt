@@ -55,3 +55,26 @@ Renderer와 PostProcess는 이 로더를 공유한다.
 - 오픈 월드와 레벨 1에서 Bloom 및 후처리 켜기/끄기 확인
 
 이번 변경에서 빌드와 게임 실행은 수행하지 않았다.
+
+4. 기본 성능 로그
+
+FrameProfiler가 Display 시작부터 SwapBuffers 완료까지의 프레임을 집계한다.
+콘솔 출력은 약 1초마다 한 번 수행하며, 모든 프레임의 draw call은 개별 집계한다.
+
+출력 형식 예시 (측정 결과가 아닌 설명용 수치):
+[Perf] FPS=60.0 | frame_ms(avg)=16.7 | drawcalls/frame(last/avg/min/max)=210/208.5/200/220 | frames=60
+
+FPS: 출력 구간 동안 실제 완료한 Display 프레임 수 / 실제 경과 시간.
+frame_ms(avg): 경과 시간 / 프레임 수. 갱신, 타이머 대기, SwapBuffers 대기를 포함하며 GPU 실행 시간이 아니다.
+drawcalls/frame: 마지막 완료 프레임 / 해당 구간 평균 / 최솟값 / 최댓값.
+frames: 해당 출력 구간에 집계된 프레임 수.
+
+glDrawArrays와 glDrawArraysInstanced의 실제 호출 횟수를 센다.
+인스턴스가 여러 개여도 glDrawArraysInstanced 호출 한 번은 1회다.
+월드, UI 도형, 후처리 필터 및 최종 합성의 호출을 합산한다.
+glDrawBuffer는 출력 대상 설정이므로 제외한다.
+한글 비트맵 글리프의 glCallList와 glBitmap도 glDraw* 호출 수에는 포함하지 않는다.
+
+새 glDraw* API를 추가할 때는 FrameProfiler에 같은 형태의 집계 래퍼를 추가하고 사용한다.
+FrameProfiler 밖에서 직접 호출하는 새 그리기 함수는 자동으로 집계되지 않는다.
+출력 주기는 FrameProfiler.cpp의 LogIntervalSeconds에서 변경한다.

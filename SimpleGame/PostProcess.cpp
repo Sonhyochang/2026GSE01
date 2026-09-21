@@ -2,6 +2,7 @@
 #include "Renderer.h"
 #include "PostProcess.h"
 #include "ShaderProgram.h"
+#include "FrameProfiler.h"
 #include <algorithm>
 #include <iostream>
 
@@ -184,7 +185,7 @@ void PostProcess::Filter(GLuint source,
     glUniform2f(m_Filter.direction, dx, dy);
     glUniform1i(m_Filter.mode, mode);
     glUniform1f(m_Filter.threshold, settings.bloomThreshold);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
+    FrameProfiler::DrawArrays(GL_TRIANGLES, 0, 3);
 }
 
 void PostProcess::Blur(Target (&targets)[2], int iterations, float radius)
@@ -236,7 +237,7 @@ void PostProcess::Composite()
     glUniform1f(m_Composite.bloomStrength, settings.bloom ? settings.bloomStrength : 0);
     glUniform1f(m_Composite.vignetteStrength, settings.vignette ? settings.vignetteStrength : 0);
     glUniform1f(m_Composite.edgeBlurStrength, settings.edgeBlur ? settings.edgeBlurStrength : 0);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
+    FrameProfiler::DrawArrays(GL_TRIANGLES, 0, 3);
     for (int i = 2; i >= 0; --i)
     {
         glActiveTexture(GL_TEXTURE0 + i);

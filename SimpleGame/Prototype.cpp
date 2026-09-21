@@ -257,37 +257,8 @@ void Prototype::Update(float dt)
     m_Time += dt;
     m_SaveTimer += dt;
     m_MessageTimer = std::max(0.0f, m_MessageTimer - dt);
-    if (!m_Dialogue)
-    {
-        const float sx = (m_Keys['d'] ? 1.0f : 0) - (m_Keys['a'] ? 1.0f : 0);
-        const float sy = (m_Keys['s'] ? 1.0f : 0) - (m_Keys['w'] ? 1.0f : 0);
-        double dx = sx + sy;
-        double dy = sy - sx;
-        const double length = std::hypot(dx, dy);
-        if (length > 0)
-        {
-            const bool running = m_Keys[' '];
-            const double speed = running ? 5.0 : 2.8;
-            dx = dx / length * speed * dt;
-            dy = dy / length * speed * dt;
-            const double beforeX = m_X;
-            const double beforeY = m_Y;
-            if (Walkable(m_X + dx, m_Y))
-            {
-                m_X += dx;
-            }
-            if (Walkable(m_X, m_Y + dy))
-            {
-                m_Y += dy;
-            }
-            const double moved = std::hypot(m_X - beforeX, m_Y - beforeY);
-            m_Life.distance += moved;
-            if (running)
-            {
-                m_Life.running += moved;
-            }
-        }
-    }
+    SyncScene();
+    m_Scene.Update(ActorPhase::Player, dt);
     const float blend = 1.0f - std::exp(-8.0f * dt);
     m_CameraX += (m_X - m_CameraX) * blend;
     m_CameraY += (m_Y - m_CameraY) * blend;
@@ -540,6 +511,10 @@ void Prototype::Die()
     m_Dialogue = false;
     m_CameraX = 0;
     m_CameraY = 0;
+    if (auto* player = m_Scene.Find(m_PlayerActor))
+    {
+        player->SetWorldPosition({m_X, m_Y});
+    }
     Stream();
     Notify("한 생이 끝나고 전승자 #" + std::to_string(id) +
            (id <= 9 ? "의 삶이 시작되었습니다. 가까이에서 E로 대화하세요."
@@ -682,13 +657,18 @@ void Prototype::Load()
     Notify("Your world and its inheritors have been restored.");
 }
 
-void Prototype::DrawTile(const Tile& t)
+void Prototype::DrawTile(const Tile& t, const SceneView& view, const Actor& actor)
 {
-    auto& r = m_Renderer;
-    const Point p = Project(static_cast<double>(t.x), static_cast<double>(t.y), t.height);
-    const float w = 32 * m_Zoom;
-    const float h = 16 * m_Zoom;
-    const float depth = (t.height + 6) * m_Zoom;
+    if (!view.Visible(actor.WorldPosition()))
+    {
+        return;
+    }
+    auto& r = view.renderer;
+    const float zoom = view.zoom * actor.WorldScale();
+    const Point p = view.Project(actor.WorldPosition(), t.height * actor.WorldScale());
+    const float w = 32 * zoom;
+    const float h = 16 * zoom;
+    const float depth = (t.height + 6) * zoom;
     const Point top{p.x, p.y - h};
     const Point right{p.x + w, p.y};
     const Point bottom{p.x, p.y + h};
@@ -720,30 +700,31 @@ void Prototype::DrawTile(const Tile& t)
     r.Line(right, bottom, Shade(color, 0.84f));
     if (t.ground == Ground::Water)
     {
-        const float wave = std::sin(m_Time * 1.3f + static_cast<float>(t.detail % 50)) * 3 * m_Zoom;
-        r.Line({p.x - 10 * m_Zoom, p.y + wave},
-               {p.x + 7 * m_Zoom, p.y + wave},
+        const float wave =
+            std::sin(view.time * 1.3f + static_cast<float>(t.detail % 50)) * 3 * zoom;
+        r.Line({p.x - 10 * zoom, p.y + wave},
+               {p.x + 7 * zoom, p.y + wave},
                {0.35f, 0.53f, 0.53f, 0.4f});
     }
     else if (t.ground == Ground::Road)
     {
         for (int i = -1; i <= 1; ++i)
         {
-            r.Line({p.x - 14 * m_Zoom, p.y + i * 6 * m_Zoom},
-                   {p.x + 14 * m_Zoom, p.y + i * 6 * m_Zoom},
+            r.Line({p.x - 14 * zoom, p.y + i * 6 * zoom},
+                   {p.x + 14 * zoom, p.y + i * 6 * zoom},
                    {0.55f, 0.49f, 0.34f, 0.27f});
         }
     }
     else if (t.ground == Ground::Grass && t.detail % 3 == 0)
     {
-        r.Line({p.x - 6 * m_Zoom, p.y + 2 * m_Zoom},
-               {p.x - 9 * m_Zoom, p.y - 3 * m_Zoom},
+        r.Line({p.x - 6 * zoom, p.y + 2 * zoom},
+               {p.x - 9 * zoom, p.y - 3 * zoom},
                {0.41f, 0.44f, 0.29f, 0.6f});
-        r.Line({p.x - 6 * m_Zoom, p.y + 2 * m_Zoom},
-               {p.x - 3 * m_Zoom, p.y - 4 * m_Zoom},
+        r.Line({p.x - 6 * zoom, p.y + 2 * zoom},
+               {p.x - 3 * zoom, p.y - 4 * zoom},
                {0.41f, 0.44f, 0.29f, 0.6f});
     }
-    if (m_Grid)
+    if (view.grid)
     {
         const Color boundary{0.36f, 0.85f, 0.83f, 0.8f};
         if (Mod(t.x, ChunkSize) == 0)
@@ -757,10 +738,10 @@ void Prototype::DrawTile(const Tile& t)
     }
 }
 
-void Prototype::DrawTree(Point p, unsigned variation)
+void Prototype::DrawTree(Point p, unsigned variation, float zoom)
 {
     auto& r = m_Renderer;
-    const float z = m_Zoom;
+    const float z = zoom;
     const float height = (48 + variation % 22) * z;
     r.Ellipse(p.x + 5 * z, p.y + 4 * z, 21 * z, 8 * z, {0.02f, 0.05f, 0.055f, 0.3f});
     r.Rect(p.x - 3 * z, p.y - height * 0.55f, 6 * z, height * 0.55f, {0.20f, 0.18f, 0.14f, 1});
@@ -779,10 +760,10 @@ void Prototype::DrawTree(Point p, unsigned variation)
     }
 }
 
-void Prototype::DrawHouse(Point p, bool shrine)
+void Prototype::DrawHouse(Point p, bool shrine, float zoom)
 {
     auto& r = m_Renderer;
-    const float z = m_Zoom;
+    const float z = zoom;
     const float w = (shrine ? 67.0f : 40.0f) * z;
     const float h = (shrine ? 53.0f : 34.0f) * z;
     r.Ellipse(p.x, p.y + 8 * z, w * 1.2f, 18 * z, {0.025f, 0.035f, 0.035f, 0.4f});
@@ -863,10 +844,10 @@ void Prototype::DrawHouse(Point p, bool shrine)
     }
 }
 
-void Prototype::DrawPerson(Point p, Color cloak, bool player)
+void Prototype::DrawPerson(Point p, Color cloak, bool player, float zoom)
 {
     auto& r = m_Renderer;
-    const float z = m_Zoom;
+    const float z = zoom;
     const float bob = player && (m_Keys['w'] || m_Keys['a'] || m_Keys['s'] || m_Keys['d'])
                           ? std::sin(m_Time * 11) * 1.4f * z
                           : 0;
@@ -904,153 +885,13 @@ void Prototype::Draw()
         m_LevelOne.Draw();
         return;
     }
-    auto& r = m_Renderer;
-    r.Begin();
-    std::vector<const Tile*> tiles;
-    for (const auto& entry : m_Chunks)
-    {
-        for (const auto& t : entry.second.tiles)
-        {
-            const Point p = Project(static_cast<double>(t.x), static_cast<double>(t.y), t.height);
-            if (p.x > -140 * m_Zoom && p.x < r.Width() + 140 * m_Zoom && p.y > -60 &&
-                p.y < r.Height() + 150 * m_Zoom)
-            {
-                tiles.push_back(&t);
-            }
-        }
-    }
-    std::sort(tiles.begin(),
-              tiles.end(),
-              [](const Tile* a, const Tile* b)
-              {
-                  return a->x + a->y == b->x + b->y ? a->x < b->x : a->x + a->y < b->x + b->y;
-              });
-    for (const Tile* tile : tiles)
-    {
-        DrawTile(*tile);
-    }
-
-    struct Object
-    {
-        double x;
-        double y;
-        int kind;
-        unsigned detail;
-        Color color;
-    };
-
-    std::vector<Object> objects;
-    for (const Tile* t : tiles)
-    {
-        if (t->tree)
-        {
-            objects.push_back(
-                {static_cast<double>(t->x), static_cast<double>(t->y), 0, t->detail, {}});
-        }
-        if (t->rock)
-        {
-            objects.push_back({static_cast<double>(t->x), static_cast<double>(t->y), 1, 0, {}});
-        }
-        if (t->temple)
-        {
-            objects.push_back({static_cast<double>(t->x), static_cast<double>(t->y), 2, 0, {}});
-        }
-        if (t->ground == Ground::Road && Mod(t->x + t->y, 48) == 1 && Mod(t->x, 5) == 0)
-        {
-            objects.push_back({static_cast<double>(t->x), static_cast<double>(t->y), 3, 0, {}});
-        }
-    }
-    objects.push_back({-3, 0, 4, 0, {}});
-    objects.push_back({0, 3, 4, 0, {}});
-    objects.push_back({2, 0, 5, 0, {0.51f, 0.44f, 0.31f, 1}});
-    for (const auto& heir : m_Heirs)
-    {
-        const Color color = heir.life.tone == 1   ? Color{0.38f, 0.40f, 0.58f, 1}
-                            : heir.life.tone == 2 ? Color{0.56f, 0.29f, 0.22f, 1}
-                                                  : Color{0.35f, 0.60f, 0.48f, 1};
-        objects.push_back({heir.x, heir.y, 6, 0, color});
-    }
-    objects.push_back({m_X, m_Y, 7, 0, {0.72f, 0.62f, 0.43f, 1}});
-    std::stable_sort(objects.begin(),
-                     objects.end(),
-                     [](const Object& a, const Object& b)
-                     {
-                         return a.x + a.y < b.x + b.y;
-                     });
-    for (const auto& object : objects)
-    {
-        const Point p = Project(object.x, object.y, Elevation(object.x, object.y));
-        if (p.x < -160 * m_Zoom || p.x > r.Width() + 160 * m_Zoom || p.y < -100 ||
-            p.y > r.Height() + 160 * m_Zoom)
-        {
-            continue;
-        }
-        switch (object.kind)
-        {
-            case 0:
-                DrawTree(p, object.detail);
-                break;
-            case 1:
-                r.Quad({p.x - 13 * m_Zoom, p.y},
-                       {p.x - 5 * m_Zoom, p.y - 15 * m_Zoom},
-                       {p.x + 10 * m_Zoom, p.y - 12 * m_Zoom},
-                       {p.x + 16 * m_Zoom, p.y + 3 * m_Zoom},
-                       {0.34f, 0.39f, 0.36f, 1});
-                r.Triangle({p.x - 5 * m_Zoom, p.y - 15 * m_Zoom},
-                           {p.x + 10 * m_Zoom, p.y - 12 * m_Zoom},
-                           {p.x, p.y + 4 * m_Zoom},
-                           {0.45f, 0.48f, 0.40f, 1});
-                break;
-            case 2:
-                DrawHouse(p, true);
-                break;
-            case 3:
-            {
-                const float pulse =
-                    0.75f + 0.25f * std::sin(m_Time * 2.0f + static_cast<float>(object.x));
-                // Draw the light source only. Bloom follows its visible HDR pixels and flicker.
-                r.Rect(p.x - 2 * m_Zoom,
-                       p.y - 26 * m_Zoom,
-                       4 * m_Zoom,
-                       28 * m_Zoom,
-                       {0.25f, 0.24f, 0.19f, 1});
-                r.Rect(p.x - 5 * m_Zoom,
-                       p.y - 29 * m_Zoom,
-                       10 * m_Zoom,
-                       9 * m_Zoom,
-                       {Gold.r, Gold.g, Gold.b, 1, 5.0f * pulse});
-                break;
-            }
-            case 4:
-                DrawHouse(p, false);
-                break;
-            default:
-                DrawPerson(p, object.color, object.kind == 7);
-                if (object.kind == 6)
-                {
-                    const float markerY = p.y - 53 * m_Zoom;
-                    r.Quad({p.x, markerY - 4 * m_Zoom},
-                           {p.x + 3 * m_Zoom, markerY},
-                           {p.x, markerY + 4 * m_Zoom},
-                           {p.x - 3 * m_Zoom, markerY},
-                           {0.57f, 0.85f, 0.77f, 1});
-                }
-                break;
-        }
-    }
-    // Low-opacity mist bands add atmosphere without hiding the traversable ground.
-    for (int i = 0; i < 4; ++i)
-    {
-        const float y = static_cast<float>(r.Height()) * 0.25f + i * 115;
-        r.Ellipse(r.Width() * 0.5f + std::sin(m_Time * 0.06f + i) * 210,
-                  y,
-                  r.Width() * 0.7f,
-                  26,
-                  {0.53f, 0.62f, 0.59f, 0.025f});
-    }
-    r.FinishWorld();
-    DrawHud();
-    r.Flush();
+    SyncScene();
+    const SceneView view{m_Renderer, {m_CameraX, m_CameraY}, m_Zoom, m_Time, m_Grid};
+    m_Renderer.Begin();
+    m_Scene.Draw(view, ActorLayer::Ground, ActorLayer::Atmosphere);
+    m_Renderer.FinishWorld();
+    m_Scene.Draw(view, ActorLayer::Overlay, ActorLayer::Hud);
+    m_Renderer.Flush();
 }
 
 void Prototype::DrawHud()
