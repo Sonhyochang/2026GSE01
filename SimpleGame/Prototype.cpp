@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "FrameProfiler.h"
 #include "Prototype.h"
 #include <algorithm>
 #include <cmath>
@@ -887,6 +888,7 @@ void Prototype::Draw()
     }
     SyncScene();
     const SceneView view{m_Renderer, {m_CameraX, m_CameraY}, m_Zoom, m_Time, m_Grid};
+    FrameProfiler::SetScene(1, 0, m_Zoom, m_CameraX, m_CameraY);
     m_Renderer.Begin();
     m_Scene.Draw(view, ActorLayer::Ground, ActorLayer::Atmosphere);
     m_Renderer.FinishWorld();

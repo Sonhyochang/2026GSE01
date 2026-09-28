@@ -29,12 +29,17 @@ Renderer::Renderer(int width, int height)
         return;
     }
 
-    if (!m_MeshCache.Initialize())
+    if (!m_MeshCache.Initialize(ExecutableDirectory() + L"Cache"))
     {
         std::cerr << "Cannot initialize the mesh cache.\n";
         return;
     }
 
+    static_assert(sizeof(Instance) == 64,
+                  "Instance layout must match the vertex shader attributes.");
+    glUseProgram(m_Program);
+    glUniform1i(glGetUniformLocation(m_Program, "u_MeshVertices"), 0);
+    glUseProgram(0);
     m_Viewport = glGetUniformLocation(m_Program, "u_Viewport");
     m_LinearOutput = glGetUniformLocation(m_Program, "u_LinearOutput");
     glGenVertexArrays(1, &m_Vao);
@@ -46,13 +51,10 @@ Renderer::Renderer(int width, int height)
     }
 
     glBindVertexArray(m_Vao);
-    glBindBuffer(GL_ARRAY_BUFFER, m_MeshCache.VertexBuffer());
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(MeshCache::Vertex), nullptr);
 
     glBindBuffer(GL_ARRAY_BUFFER, m_InstanceBuffer);
     SetInstanceOffset(0);
-    for (GLuint attribute = 1; attribute <= 6; ++attribute)
+    for (GLuint attribute = 1; attribute <= 8; ++attribute)
     {
         glEnableVertexAttribArray(attribute);
         glVertexAttribDivisor(attribute, 1);
@@ -135,7 +137,18 @@ void Renderer::Begin()
 {
     m_Instances.clear();
     m_Batches.clear();
+    m_LastMesh = MeshKind::Count;
+    m_ReferenceBatches = 0;
+    m_InWorld = true;
     m_RenderingHdr = m_PostProcess.BeginScene();
+    const auto& settings = m_PostProcess.settings;
+    FrameProfiler::SetRenderState(m_MixedBatching,
+                                  m_Width,
+                                  m_Height,
+                                  m_RenderingHdr,
+                                  (settings.bloom ? 1 : 0) | (settings.edgeBlur ? 2 : 0) |
+                                      (settings.vignette ? 4 : 0),
+                                  settings);
     glDisable(GL_FRAMEBUFFER_SRGB);
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_CULL_FACE);
@@ -153,12 +166,13 @@ void Renderer::Begin()
 
 void Renderer::FinishWorld()
 {
-    Flush();
+    Flush(FlushReason::WorldEnd);
     if (m_RenderingHdr)
     {
         m_PostProcess.Composite();
     }
     m_RenderingHdr = false;
+    m_InWorld = false;
     // Subsequent triangles and Windows font bitmaps go directly to the backbuffer.
 }
 
@@ -205,15 +219,57 @@ void Renderer::Line(Point a, Point b, Color color, float thickness)
          color);
 }
 
-void Renderer::Queue(MeshKind mesh, Point a, Point b, Point c, Point d, Color color)
+void Renderer::Ring(float x, float y, float rx, float ry, Color color, float thickness)
 {
-    // Only merge adjacent instances: sorting by mesh would break alpha blending and occlusion.
-    if (m_Batches.empty() || m_Batches.back().mesh != mesh)
+    if (rx <= 0 || ry <= 0 || thickness <= 0)
     {
-        m_Batches.push_back({mesh, m_Instances.size(), 0});
+        return;
     }
-    m_Instances.push_back({a, b, c, d, color});
+    Queue(MeshKind::Ring,
+          {x - rx, y - ry},
+          {x + rx, y - ry},
+          {x + rx, y + ry},
+          {x - rx, y + ry},
+          color,
+          thickness);
+}
+
+void Renderer::ToggleBatching()
+{
+    Flush();
+    m_MixedBatching = !m_MixedBatching;
+    const std::string mode = m_MixedBatching ? "mixed" : "reference";
+    FrameProfiler::Event("batch_mode=" + mode);
+    std::cout << "[Perf] Batch mode: " << mode << '\n';
+}
+
+void Renderer::Queue(
+    MeshKind mesh, Point a, Point b, Point c, Point d, Color color, float strokeWidth)
+{
+    const auto& geometry = m_MeshCache.Get(mesh);
+    // Preserve submission order. Small meshes share a vertex budget; padding is degenerate.
+    // Keep the 384-vertex ring separate to avoid padding every world primitive to that size.
+    if (mesh != m_LastMesh)
+    {
+        ++m_ReferenceBatches;
+        m_LastMesh = mesh;
+    }
+    if (m_Batches.empty() ||
+        (m_MixedBatching &&
+         (m_Batches.back().mesh == MeshKind::Ring) != (mesh == MeshKind::Ring)) ||
+        (!m_MixedBatching && m_Batches.back().mesh != mesh))
+    {
+        m_Batches.push_back({mesh, m_Instances.size(), 0, geometry.count});
+    }
+    m_Instances.push_back({a, b, c, d, color, geometry.first, geometry.count, strokeWidth});
     ++m_Batches.back().count;
+    m_Batches.back().vertexBudget = std::max(m_Batches.back().vertexBudget, geometry.count);
+    const FrameProfiler::Counter kinds[] = {FrameProfiler::Counter::Triangles,
+                                            FrameProfiler::Counter::Quads,
+                                            FrameProfiler::Counter::Ellipses,
+                                            FrameProfiler::Counter::Rings};
+    FrameProfiler::Add(kinds[static_cast<std::size_t>(mesh)]);
+    FrameProfiler::Add(FrameProfiler::Counter::UsefulVertices, geometry.count);
 }
 
 void Renderer::SetInstanceOffset(std::size_t first)
@@ -235,40 +291,77 @@ void Renderer::SetInstanceOffset(std::size_t first)
                               sizeof(Instance),
                               reinterpret_cast<void*>(base + offsets[i]));
     }
+    glVertexAttribIPointer(7,
+                           2,
+                           GL_INT,
+                           sizeof(Instance),
+                           reinterpret_cast<void*>(base + offsetof(Instance, meshFirst)));
+    glVertexAttribPointer(8,
+                          1,
+                          GL_FLOAT,
+                          GL_FALSE,
+                          sizeof(Instance),
+                          reinterpret_cast<void*>(base + offsetof(Instance, strokeWidth)));
 }
 
-void Renderer::Flush()
+void Renderer::Flush(FlushReason reason)
 {
     if (m_Instances.empty() || !m_Program)
     {
         return;
     }
 
+    FrameProfiler::Scope flushTimer(FrameProfiler::Cpu::Flush);
+    FrameProfiler::Add(FrameProfiler::Counter::Flushes);
+    FrameProfiler::Add(reason == FlushReason::Text ? FrameProfiler::Counter::TextBarriers
+                       : reason == FlushReason::WorldEnd
+                           ? FrameProfiler::Counter::WorldBarriers
+                           : FrameProfiler::Counter::ExplicitBarriers);
+    FrameProfiler::Add(FrameProfiler::Counter::Instances, m_Instances.size());
+    FrameProfiler::Add(FrameProfiler::Counter::ReferenceBatches, m_ReferenceBatches);
     glUseProgram(m_Program);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_BUFFER, m_MeshCache.VertexTexture());
     glUniform2f(m_Viewport, static_cast<float>(m_Width), static_cast<float>(m_Height));
     glUniform1i(m_LinearOutput, m_RenderingHdr ? 1 : 0);
     glBindVertexArray(m_Vao);
     glBindBuffer(GL_ARRAY_BUFFER, m_InstanceBuffer);
     const std::size_t bytes = m_Instances.size() * sizeof(Instance);
-    if (bytes > m_InstanceCapacity)
     {
-        m_InstanceCapacity = std::max(bytes, std::max<std::size_t>(65536, m_InstanceCapacity * 2));
-        glBufferData(
-            GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(m_InstanceCapacity), nullptr, GL_STREAM_DRAW);
+        FrameProfiler::Scope uploadTimer(FrameProfiler::Cpu::Upload);
+        if (bytes > m_InstanceCapacity)
+        {
+            FrameProfiler::Add(FrameProfiler::Counter::BufferGrowths);
+            m_InstanceCapacity =
+                std::max(bytes, std::max<std::size_t>(65536, m_InstanceCapacity * 2));
+            glBufferData(GL_ARRAY_BUFFER,
+                         static_cast<GLsizeiptr>(m_InstanceCapacity),
+                         nullptr,
+                         GL_STREAM_DRAW);
+        }
+        glBufferSubData(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(bytes), m_Instances.data());
     }
-    glBufferSubData(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(bytes), m_Instances.data());
+    FrameProfiler::Add(FrameProfiler::Counter::UploadBytes, bytes);
 
     for (const Batch& batch : m_Batches)
     {
-        const MeshCache::Mesh& mesh = m_MeshCache.Get(batch.mesh);
         SetInstanceOffset(batch.first);
-        FrameProfiler::DrawArraysInstanced(GL_TRIANGLES, mesh.first, mesh.count, batch.count);
+        FrameProfiler::DrawArraysInstanced(GL_TRIANGLES,
+                                           0,
+                                           batch.vertexBudget,
+                                           batch.count,
+                                           m_InWorld ? FrameProfiler::Counter::WorldDraws
+                                                     : FrameProfiler::Counter::UiDraws);
+        FrameProfiler::Add(FrameProfiler::Counter::SubmittedVertices,
+                           static_cast<std::uint64_t>(batch.vertexBudget) * batch.count);
     }
 
     glBindVertexArray(0);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     m_Instances.clear();
     m_Batches.clear();
+    m_LastMesh = MeshKind::Count;
+    m_ReferenceBatches = 0;
 }
 
 void Renderer::Text(float x, float y, const std::string& text, Color color, bool large)
@@ -305,7 +398,9 @@ void Renderer::WideText(float x, float y, const std::wstring& text, Color color,
     {
         return;
     }
-    Flush();
+    Flush(FlushReason::Text);
+    FrameProfiler::Scope textTimer(FrameProfiler::Cpu::Text);
+    FrameProfiler::Add(FrameProfiler::Counter::TextStrings);
     const HGDIOBJ previous = SelectObject(m_FontDC, font.handle);
     glUseProgram(0);
     glColor4f(color.r, color.g, color.b, color.a);
@@ -315,6 +410,7 @@ void Renderer::WideText(float x, float y, const std::wstring& text, Color color,
         auto found = font.glyphs.find(c);
         if (found == font.glyphs.end())
         {
+            FrameProfiler::Add(FrameProfiler::Counter::GlyphMisses);
             GLuint list = glGenLists(1);
             if (list && !wglUseFontBitmapsW(m_FontDC, static_cast<DWORD>(c), 1, list))
             {
@@ -326,6 +422,7 @@ void Renderer::WideText(float x, float y, const std::wstring& text, Color color,
         }
         if (found->second)
         {
+            FrameProfiler::Add(FrameProfiler::Counter::GlyphCalls);
             glCallList(found->second);
         }
         else

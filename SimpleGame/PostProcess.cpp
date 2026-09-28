@@ -185,7 +185,12 @@ void PostProcess::Filter(GLuint source,
     glUniform2f(m_Filter.direction, dx, dy);
     glUniform1i(m_Filter.mode, mode);
     glUniform1f(m_Filter.threshold, settings.bloomThreshold);
-    FrameProfiler::DrawArrays(GL_TRIANGLES, 0, 3);
+    FrameProfiler::DrawArrays(GL_TRIANGLES,
+                              0,
+                              3,
+                              mode == 0   ? FrameProfiler::Counter::CopyDraws
+                              : mode == 1 ? FrameProfiler::Counter::ExtractDraws
+                                          : FrameProfiler::Counter::BlurDraws);
 }
 
 void PostProcess::Blur(Target (&targets)[2], int iterations, float radius)
@@ -200,6 +205,7 @@ void PostProcess::Blur(Target (&targets)[2], int iterations, float radius)
 
 void PostProcess::Composite()
 {
+    FrameProfiler::Scope timer(FrameProfiler::Cpu::PostProcess);
     if (!m_Ready)
     {
         return;

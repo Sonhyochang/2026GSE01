@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "FrameProfiler.h"
 #include "LevelOne.h"
 #include "LevelOneHud.h"
 #include "SceneView.h"
@@ -379,6 +380,7 @@ void LevelOne::Draw()
         return;
     }
     const SceneView view{m_Renderer, m_Camera, m_Zoom, m_Time, m_MapVisible};
+    FrameProfiler::SetScene(2, m_Seed, m_Zoom, m_Camera.x, m_Camera.y);
     m_Renderer.Begin();
     m_Scene.Draw(view, ActorLayer::Ground, ActorLayer::Atmosphere);
     m_Renderer.FinishWorld();

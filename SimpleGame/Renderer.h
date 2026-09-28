@@ -7,6 +7,7 @@
 #include "PostProcess.h"
 #include "MeshCache.h"
 #include <string>
+#include <cstdint>
 #include <vector>
 #include <unordered_map>
 
@@ -38,7 +39,7 @@ public:
     bool IsInitialized() const
     {
         return m_Program != 0 && m_Vao != 0 && m_InstanceBuffer != 0 &&
-               m_MeshCache.VertexBuffer() != 0 && m_FontDC && m_Fonts[0].handle &&
+               m_MeshCache.VertexTexture() != 0 && m_FontDC && m_Fonts[0].handle &&
                m_Fonts[1].handle;
     }
 
@@ -51,7 +52,15 @@ public:
         return m_PostProcess;
     }
 
-    void Flush();
+    enum class FlushReason
+    {
+        Explicit,
+        Text,
+        WorldEnd
+    };
+    void Flush(FlushReason reason = FlushReason::Explicit);
+    void ToggleBatching();
+    void Ring(float x, float y, float rx, float ry, Color color, float thickness);
     void Triangle(Point a, Point b, Point c, Color color);
     void Quad(Point a, Point b, Point c, Point d, Color color);
     void Rect(float x, float y, float width, float height, Color color);
@@ -81,6 +90,9 @@ private:
         Point c;
         Point d;
         Color color;
+        GLint meshFirst;
+        GLint meshCount;
+        float strokeWidth;
     };
 
     struct Batch
@@ -88,9 +100,11 @@ private:
         MeshKind mesh;
         std::size_t first;
         GLsizei count;
+        GLsizei vertexBudget;
     };
 
-    void Queue(MeshKind mesh, Point a, Point b, Point c, Point d, Color color);
+    void
+    Queue(MeshKind mesh, Point a, Point b, Point c, Point d, Color color, float strokeWidth = 0);
     void SetInstanceOffset(std::size_t first);
     static std::wstring DecodeUtf8(const std::string& text);
     void WideText(float x, float y, const std::wstring& text, Color color, bool large);
@@ -112,6 +126,10 @@ private:
     PostProcess m_PostProcess;
     MeshCache m_MeshCache;
     bool m_RenderingHdr = false;
+    bool m_InWorld = false;
+    bool m_MixedBatching = true;
+    MeshKind m_LastMesh = MeshKind::Count;
+    std::uint64_t m_ReferenceBatches = 0;
     int m_Width = 1;
     int m_Height = 1;
     std::vector<Instance> m_Instances;

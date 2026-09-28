@@ -2,12 +2,14 @@
 #include "Dependencies/glew.h"
 #include <array>
 #include <cstddef>
+#include <string>
 
 enum class MeshKind
 {
     Triangle,
     Quad,
     Ellipse,
+    Ring,
     Count
 };
 
@@ -19,6 +21,8 @@ public:
     {
         float x;
         float y;
+        float tangentX = 0;
+        float tangentY = 0;
     };
 
     struct Mesh
@@ -32,7 +36,12 @@ public:
     MeshCache(const MeshCache&) = delete;
     MeshCache& operator=(const MeshCache&) = delete;
 
-    bool Initialize();
+    bool Initialize(const std::wstring& directory);
+
+    GLuint VertexTexture() const
+    {
+        return m_VertexTexture;
+    }
 
     GLuint VertexBuffer() const
     {
@@ -46,5 +55,6 @@ public:
 
 private:
     GLuint m_VertexBuffer = 0;
+    GLuint m_VertexTexture = 0;
     std::array<Mesh, static_cast<std::size_t>(MeshKind::Count)> m_Meshes{};
 };

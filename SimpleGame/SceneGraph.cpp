@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "FrameProfiler.h"
 #include "SceneGraph.h"
 #include "SceneView.h"
 #include <algorithm>
@@ -79,6 +80,7 @@ bool SceneGraph::Reparent(ActorId child, ActorId parent, bool preserveWorld)
 
 void SceneGraph::Update(ActorPhase phase, float dt)
 {
+    FrameProfiler::Scope timer(FrameProfiler::Cpu::SceneUpdate);
     Traversal guard(m_TraversalDepth);
 
     struct Entry
@@ -119,6 +121,8 @@ void SceneGraph::Update(ActorPhase phase, float dt)
 
 void SceneGraph::Draw(const SceneView& view, ActorLayer first, ActorLayer last) const
 {
+    FrameProfiler::Scope timer(FrameProfiler::Cpu::SceneDraw);
+    FrameProfiler::Add(FrameProfiler::Counter::SceneVisited, m_Actors.size());
     Traversal guard(m_TraversalDepth);
 
     struct Entry
@@ -128,52 +132,57 @@ void SceneGraph::Draw(const SceneView& view, ActorLayer first, ActorLayer last) 
     };
 
     std::vector<Entry> ordered;
-    for (const auto& entry : m_Actors)
     {
-        const Actor* actor = entry.second.get();
-        if (actor->IsVisible() && actor->layer >= first && actor->layer <= last)
+        FrameProfiler::Scope gatherTimer(FrameProfiler::Cpu::GatherSort);
+        for (const auto& entry : m_Actors)
         {
-            const ActorPosition position = actor->WorldPosition();
-            if ((actor->layer == ActorLayer::Ground || actor->layer == ActorLayer::World) &&
-                !view.Visible(position, 180 * actor->WorldScale()))
+            const Actor* actor = entry.second.get();
+            if (actor->IsVisible() && actor->layer >= first && actor->layer <= last)
             {
-                continue;
+                const ActorPosition position = actor->WorldPosition();
+                if ((actor->layer == ActorLayer::Ground || actor->layer == ActorLayer::World) &&
+                    !view.Visible(position, 180 * actor->WorldScale()))
+                {
+                    FrameProfiler::Add(FrameProfiler::Counter::SceneCulled);
+                    continue;
+                }
+                ordered.push_back({actor, position});
             }
-            ordered.push_back({actor, position});
         }
+        std::stable_sort(
+            ordered.begin(),
+            ordered.end(),
+            [](const Entry& a, const Entry& b)
+            {
+                if (a.actor->layer != b.actor->layer)
+                {
+                    return a.actor->layer < b.actor->layer;
+                }
+                if (a.actor->layer == ActorLayer::Ground || a.actor->layer == ActorLayer::World)
+                {
+                    const double depthA = a.position.x + a.position.y;
+                    const double depthB = b.position.x + b.position.y;
+                    if (depthA != depthB)
+                    {
+                        return depthA < depthB;
+                    }
+                    if (a.actor->layer == ActorLayer::Ground && a.position.x != b.position.x)
+                    {
+                        return a.position.x < b.position.x;
+                    }
+                }
+                if (a.actor->sortOrder != b.actor->sortOrder)
+                {
+                    return a.actor->sortOrder < b.actor->sortOrder;
+                }
+                return a.actor->Id() < b.actor->Id();
+            });
     }
-    std::stable_sort(
-        ordered.begin(),
-        ordered.end(),
-        [](const Entry& a, const Entry& b)
-        {
-            if (a.actor->layer != b.actor->layer)
-            {
-                return a.actor->layer < b.actor->layer;
-            }
-            if (a.actor->layer == ActorLayer::Ground || a.actor->layer == ActorLayer::World)
-            {
-                const double depthA = a.position.x + a.position.y;
-                const double depthB = b.position.x + b.position.y;
-                if (depthA != depthB)
-                {
-                    return depthA < depthB;
-                }
-                if (a.actor->layer == ActorLayer::Ground && a.position.x != b.position.x)
-                {
-                    return a.position.x < b.position.x;
-                }
-            }
-            if (a.actor->sortOrder != b.actor->sortOrder)
-            {
-                return a.actor->sortOrder < b.actor->sortOrder;
-            }
-            return a.actor->Id() < b.actor->Id();
-        });
     for (const Entry& entry : ordered)
     {
         if (entry.actor->IsVisible())
         {
+            FrameProfiler::Add(FrameProfiler::Counter::SceneDrawn);
             entry.actor->Draw(view);
         }
     }

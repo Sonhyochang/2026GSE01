@@ -31,7 +31,11 @@ namespace
         }
         FrameProfiler::BeginFrame();
         game->Draw();
-        glutSwapBuffers();
+        FrameProfiler::EndGpu();
+        {
+            FrameProfiler::Scope swapTimer(FrameProfiler::Cpu::Swap);
+            glutSwapBuffers();
+        }
         FrameProfiler::EndFrame();
     }
 
@@ -52,6 +56,7 @@ namespace
         game.reset();
         // freeglut invokes this callback before destroying the OpenGL context.
         renderer.reset();
+        FrameProfiler::Shutdown();
     }
 
     void KeyDown(unsigned char key, int, int)
@@ -65,6 +70,14 @@ namespace
         if (game)
         {
             game->Key(key, true);
+        }
+    }
+
+    void SpecialKey(int key, int, int)
+    {
+        if (renderer && key == GLUT_KEY_F9)
+        {
+            renderer->ToggleBatching();
         }
     }
 
@@ -108,7 +121,10 @@ namespace
         {
             game->ClearInput();
         }
-        game->Update(dt);
+        {
+            FrameProfiler::Scope updateTimer(FrameProfiler::Cpu::Update);
+            game->Update(dt);
+        }
         glutPostRedisplay();
         glutTimerFunc(16, Tick, 0);
     }
@@ -131,12 +147,14 @@ int main(int argc, char** argv)
         std::cerr << "OpenGL 3.3 compatibility support is required.\n";
         return 1;
     }
+    FrameProfiler::Initialize(Renderer::ExecutableDirectory() + L"Logs");
     renderer = std::make_unique<Renderer>(1280, 800);
     if (!renderer->IsInitialized())
     {
         std::cerr
             << "Renderer initialization failed. Check the Shaders folder beside the executable.\n";
         renderer.reset();
+        FrameProfiler::Shutdown();
         return 1;
     }
     game = std::make_unique<Prototype>(*renderer);
@@ -145,11 +163,13 @@ int main(int argc, char** argv)
         << "L: level 1 farming expedition | Auto-fire in range | G: range | T: return from camp\n"
         << "1/2/3: express emotion | K: prototype death | P: save | Esc: exit\n"
         << "O: post FX | B: bloom | V: vignette | F: edge blur | [/]: exposure | 0: reset FX\n"
+        << "F9: toggle mixed/reference batching for profiling\n"
         << "Dialogue is local scripted text. No AI service is connected.\n";
     glutDisplayFunc(Display);
     glutReshapeFunc(Resize);
     glutKeyboardFunc(KeyDown);
     glutKeyboardUpFunc(KeyUp);
+    glutSpecialFunc(SpecialKey);
     glutMouseWheelFunc(MouseWheel);
     glutVisibilityFunc(Visibility);
     glutCloseFunc(Close);

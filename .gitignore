@@ -26,3 +26,7 @@
 prototype_world_v1.txt
 prototype_world_v1.txt.tmp
 
+
+# Runtime mesh atlas and per-session profiling output
+**/Cache/
+**/Logs/

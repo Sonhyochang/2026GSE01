@@ -20,17 +20,14 @@ bool SceneView::Visible(ActorPosition position, float margin) const
 
 void SceneView::Ring(ActorPosition position, float radius, Color color, float thickness) const
 {
-    constexpr float pi = 3.14159265f;
-    for (int i = 0; i < 64; ++i)
-    {
-        const float a = i * pi / 32;
-        const float b = (i + 1) * pi / 32;
-        const Point p =
-            Project({position.x + std::cos(a) * radius, position.y + std::sin(a) * radius}, 1);
-        const Point q =
-            Project({position.x + std::cos(b) * radius, position.y + std::sin(b) * radius}, 1);
-        renderer.Line(p, q, color, thickness);
-    }
+    const Point center = Project(position, 1);
+    constexpr float rootTwo = 1.41421356237f;
+    renderer.Ring(center.x,
+                  center.y,
+                  32 * rootTwo * radius * zoom,
+                  16 * rootTwo * radius * zoom,
+                  color,
+                  thickness);
 }
 
 void SceneView::Bar(float x, float y, float width, float ratio, Color color) const
