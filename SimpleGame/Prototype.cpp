@@ -31,9 +31,20 @@ namespace
 
 Prototype::Prototype(Renderer& renderer)
     : m_Renderer(renderer),
-      m_LevelOne(renderer)
+      m_LevelOne(renderer),
+      m_LivingWorld(
+          m_Scene,
+          [this](double x, double y)
+          {
+              return Walkable(x, y);
+          },
+          [this](double x, double y)
+          {
+              return Elevation(x, y);
+          })
 {
     Load();
+    m_LivingWorld.Initialize();
     m_CameraX = m_X;
     m_CameraY = m_Y;
     Stream();
@@ -104,6 +115,16 @@ Prototype::Tile Prototype::Generate(Coord x, Coord y)
     t.temple = x == temple.first && y == temple.second;
     t.tree = !courtyard && !village && !road && !river && t.detail % 11 == 0;
     t.rock = !courtyard && !village && !road && !river && !t.tree && t.detail % 23 == 0;
+    // Keep the existing chunk scale; carve connected local activity regions and roads.
+    if (LivingWorld::SettlementFloor(static_cast<double>(x), static_cast<double>(y)))
+    {
+        t.ground = village || courtyard ? Ground::Stone
+                   : LivingWorld::SettlementRoad(static_cast<double>(x), static_cast<double>(y))
+                       ? Ground::Road
+                       : Ground::Grass;
+        t.height = courtyard ? 12 : 6;
+        t.tree = t.rock = false;
+    }
     return t;
 }
 
@@ -229,6 +250,17 @@ void Prototype::Notify(const std::string& message)
 
 void Prototype::Update(float dt)
 {
+    // Off-screen NPCs keep simulating, including during the separate farming expedition.
+    m_LivingWorld.Update(dt, {m_X, m_Y}, !m_LevelOne.Active());
+    if (!m_LevelOne.Active() && m_LivingWorld.PlayerDead())
+    {
+        Die();
+        // Keep the prototype playable even if lineage persistence is unavailable.
+        if (m_LivingWorld.PlayerDead())
+        {
+            m_LivingWorld.RespawnPlayer();
+        }
+    }
     if (m_LevelOne.Active())
     {
         m_LevelOne.Update(dt, m_Keys);
@@ -339,6 +371,28 @@ void Prototype::Key(unsigned char key, bool down)
         m_LevelOne.Key(key);
         return;
     }
+    if (m_LivingWorld.Key(key))
+    {
+        return;
+    }
+    if (key == 't')
+    {
+        if (!m_LivingWorld.CanRecall())
+        {
+            Notify("전투 중이거나 수배 중에는 마을로 귀환할 수 없습니다.");
+            return;
+        }
+        m_X = m_Y = m_CameraX = m_CameraY = 0;
+        if (auto* player = m_Scene.Find(m_PlayerActor))
+        {
+            player->SetWorldPosition({0, 0});
+        }
+        m_Dialogue = false;
+        m_LivingWorld.Update(0, {0, 0}, true);
+        Stream();
+        Notify("솔내마을로 돌아왔습니다.");
+        return;
+    }
     if (key == 'l')
     {
         if (m_LoadBlocked || m_Deaths >= 20000)
@@ -383,7 +437,7 @@ void Prototype::Key(unsigned char key, bool down)
     if (key == '1' || key == '2' || key == '3')
     {
         m_Life.tone = key - '1';
-        Notify(std::string("Expressed emotion: ") + Tone(m_Life.tone));
+        Notify(std::string("표현한 감정: ") + Tone(m_Life.tone));
     }
     if (key == 'k')
     {
@@ -391,12 +445,31 @@ void Prototype::Key(unsigned char key, bool down)
     }
     if (key == 'p' && Save())
     {
-        Notify("World saved beside the executable.");
+        Notify("전승 기록 저장 완료. NPC 사회는 현재 실행 동안 유지됩니다.");
     }
 }
 
 void Prototype::Interact()
 {
+    if (m_LivingWorld.Talk(m_Speaker, m_Line))
+    {
+        ++m_Life.talks;
+        for (auto& heir : m_Heirs)
+        {
+            const auto found = m_HeirActors.find(heir.id);
+            if (found != m_HeirActors.end() && found->second == m_LivingWorld.Selected())
+            {
+                if (++heir.meetings > 1)
+                {
+                    m_Line += " 지난번 나눈 이야기도 기억하고 있어요.";
+                }
+                Save();
+                break;
+            }
+        }
+        m_Dialogue = true;
+        return;
+    }
     const Cell temple = NearestTemple(m_X, m_Y);
     if (Distance(m_X, m_Y, static_cast<double>(temple.first), static_cast<double>(temple.second)) <
         3.2f)
@@ -413,52 +486,6 @@ void Prototype::Interact()
             m_Line = "방울은 이미 그대의 것이오. 잠시 쉬어 가시오. 길은 그대를 기다려 줄 테니.";
         }
         m_Dialogue = true;
-        return;
-    }
-    Heir* nearest = nullptr;
-    float best = 2.0f;
-    for (auto& heir : m_Heirs)
-    {
-        const float d = Distance(m_X, m_Y, heir.x, heir.y);
-        if (d < best)
-        {
-            best = d;
-            nearest = &heir;
-        }
-    }
-    if (nearest)
-    {
-        ++nearest->meetings;
-        ++m_Life.talks;
-        m_Speaker = "전승자 #" + std::to_string(nearest->id) + " / " + Trait(nearest->life) +
-                    " / " + Tone(nearest->life.tone);
-        if (nearest->meetings > 1)
-        {
-            m_Line = "다시 오셨군요. 지난번 이 돌 곁에서 나누었던 이야기를 기억하고 있어요.";
-        }
-        else if (nearest->life.tone == 1)
-        {
-            m_Line = "이름 붙일 수 없는 슬픔이 마음에 남아 있어요. 잠시 곁에 앉아 주시겠어요?";
-        }
-        else if (nearest->life.tone == 2)
-        {
-            m_Line = "길이 끊겼다고 여기서 멈출 수는 없지요. 함께 다른 길을 찾아봅시다.";
-        }
-        else if (nearest->life.shrines > 0)
-        {
-            m_Line =
-                "그 절에 가 본 적은 없어요. 그런데도 종소리를 들으면 고향에 온 듯 마음이 놓여요.";
-        }
-        else if (nearest->life.running > nearest->life.distance * 0.5 && nearest->life.distance > 3)
-        {
-            m_Line = "자꾸만 어디론가 걷고 싶어져요. 저 산 너머에는 무엇이 기다리고 있을까요?";
-        }
-        else
-        {
-            m_Line = "왜인지는 모르겠어요. 그래도 이곳에서 아직 좋은 일이 시작될 수 있다고 믿어요.";
-        }
-        m_Dialogue = true;
-        Save();
         return;
     }
     if (Distance(m_X, m_Y, 2, 0) < 2.2f)
@@ -509,6 +536,7 @@ void Prototype::Die()
         Notify("Death cancelled: the new life could not be saved.");
         return;
     }
+    m_LivingWorld.RespawnPlayer();
     m_Dialogue = false;
     m_CameraX = 0;
     m_CameraY = 0;
@@ -655,7 +683,7 @@ void Prototype::Load()
         m_X = 0;
         m_Y = 0;
     }
-    Notify("Your world and its inheritors have been restored.");
+    Notify("월드와 전승 기록을 불러왔습니다. T로 솔내마을에 귀환할 수 있습니다.");
 }
 
 void Prototype::DrawTile(const Tile& t, const SceneView& view, const Actor& actor)
@@ -899,135 +927,37 @@ void Prototype::Draw()
 void Prototype::DrawHud()
 {
     auto& r = m_Renderer;
-    const float width = static_cast<float>(r.Width());
-    const float height = static_cast<float>(r.Height());
-    r.Rect(0, 0, width, 85, {Ink.r, Ink.g, Ink.b, 0.96f});
-    r.Rect(26, 23, 3, 38, Gold);
-    r.Text(41, 37, "THE LIVES WE LEAVE", Pale, true);
-    r.Text(41, 59, "한국 삼국시대 / 오픈 월드 프로토타입 / L : 레벨 1 파밍 원정", Muted);
-    r.Rect(0, 84, width, 1, {Gold.r, Gold.g, Gold.b, 0.4f});
-    r.Text(width - 266, 34, "ONE DEATH. ONE NEW LIFE.", Gold);
-    r.Text(width - 266, 55, "AI DIALOGUE: NOT CONNECTED", Muted);
-
-    r.Rect(22, 105, 225, 135, {Ink.r, Ink.g, Ink.b, 0.90f});
-    r.Text(38, 129, "THIS LIFE", Gold);
-    r.Text(38, 150, Trait(m_Life), Pale, true);
-    r.Text(38, 171, std::string("Emotion: ") + Tone(m_Life.tone), Muted);
-    r.Text(38, 192, "Memory bells: " + std::to_string(m_Claimed.size()), Pale);
-    r.Text(38, 218, "Lives passed on: " + std::to_string(m_Deaths), Pale);
-
-    const Cell temple = NearestTemple(m_X, m_Y);
-    const double dx = temple.first - m_X;
-    const double dy = temple.second - m_Y;
-    const double screenX = dx - dy;
-    const double screenY = dx + dy;
-    std::string direction;
-    if (screenY < -2)
-    {
-        direction += "N";
-    }
-    else if (screenY > 2)
-    {
-        direction += "S";
-    }
-    if (screenX > 2)
-    {
-        direction += "E";
-    }
-    else if (screenX < -2)
-    {
-        direction += "W";
-    }
-    if (direction.empty())
-    {
-        direction = "HERE";
-    }
-    r.Rect(width - 242, 105, 220, 91, {Ink.r, Ink.g, Ink.b, 0.90f});
-    r.Text(width - 226, 130, "MOUNTAIN SANCTUARY", Gold);
-    r.Text(width - 226,
-           154,
-           direction + " / " + std::to_string(static_cast<int>(std::hypot(dx, dy))) + " tiles",
-           Pale,
-           true);
-    r.Text(width - 226,
-           178,
-           m_Claimed.count(temple) ? "Visited / quiet shelter" : "Unvisited / Memory Bell",
-           Muted);
-
-    // Resident-chunk diagram, independent of geography and orientation.
+    m_LivingWorld.DrawHud(r);
+    const float width = static_cast<float>(r.Width()), height = static_cast<float>(r.Height());
     if (m_Grid)
     {
-        const float size = 7;
-        const float left = width - 222;
-        const float top = 214;
-        for (int y = -m_Radius; y <= m_Radius; ++y)
-        {
-            for (int x = -m_Radius; x <= m_Radius; ++x)
-            {
-                r.Rect(left + (x + m_Radius) * size,
-                       top + (y + m_Radius) * size,
-                       size - 1,
-                       size - 1,
-                       x == 0 && y == 0 ? Gold : Color{0.20f, 0.45f, 0.44f, 0.85f});
-            }
-        }
-        r.Text(left,
-               top + (2 * m_Radius + 1) * size + 18,
-               "Resident chunks: " + std::to_string(m_Chunks.size()),
-               Pale);
-        const Coord cx = FloorDiv(static_cast<Coord>(std::floor(m_X)), ChunkSize),
-                    cy = FloorDiv(static_cast<Coord>(std::floor(m_Y)), ChunkSize);
-        r.Text(left,
-               top + (2 * m_Radius + 1) * size + 36,
-               "Chunk " + std::to_string(cx) + ", " + std::to_string(cy),
-               Muted);
+        r.Rect(284, 119, 300, 56, Ink);
+        r.Text(
+            296, 142, "상주 청크 " + std::to_string(m_Chunks.size()) + " / 청크당 8×8타일", Pale);
+        r.Text(296,
+               164,
+               "전승 " + std::to_string(m_Deaths) + "명 / 기억의 방울 " +
+                   std::to_string(m_Claimed.size()),
+               Gold);
     }
-    r.Rect(0, height - 96, width, 96, {Ink.r, Ink.g, Ink.b, 0.96f});
-    r.Text(26,
-           height - 68,
-           "WASD  Move     SPACE  Run     E  Talk / Receive     +/-  Zoom     C  Chunks",
-           Pale);
-    r.Text(26,
-           height - 45,
-           "1 Hopeful   2 Grieving   3 Resolute     K  Death demo     P  Save     ESC  Exit",
-           Muted);
-    const auto& effects = r.Effects().settings;
-    std::ostringstream effectStatus;
-    if (!r.Effects().Ready())
-    {
-        effectStatus << "후처리 사용 불가 · 콘솔 오류 확인";
-    }
-    else
-    {
-        effectStatus << "O 후처리 " << (effects.enabled ? "ON" : "OFF") << "   B 블룸 "
-                     << (effects.bloom ? "ON" : "OFF") << "   V 비넷 "
-                     << (effects.vignette ? "ON" : "OFF") << "   F 가장자리 흐림 "
-                     << (effects.edgeBlur ? "ON" : "OFF") << "   [ / ] 노출 " << std::fixed
-                     << std::setprecision(2) << effects.exposure << "   0 초기화";
-    }
-    r.Text(26, height - 22, effectStatus.str(), Gold);
     if (m_MessageTimer > 0 && !m_Dialogue)
     {
-        const float panelWidth = std::min(width - 44, 880.0f);
+        const float panelWidth = std::min(width - 44, 900.0f);
         const float left = (width - panelWidth) * 0.5f;
-        r.Rect(left, height - 144, panelWidth, 36, {Ink.r, Ink.g, Ink.b, 0.94f});
-        r.Text(left + 14, height - 121, m_Message, Gold);
+        r.Rect(left, height - 249, panelWidth, 42, Ink);
+        r.TextWrapped(left + 12, height - 228, panelWidth - 24, 18, m_Message, Gold);
     }
     if (m_Dialogue)
     {
         const float panelWidth = std::min(width - 44, 890.0f);
         const float left = (width - panelWidth) * 0.5f;
-        r.Rect(left, height - 249, panelWidth, 142, {0.045f, 0.07f, 0.08f, 0.98f});
-        r.Rect(left, height - 249, 3, 142, Gold);
-        r.Text(left + 20, height - 220, m_Speaker, Gold);
-        r.TextWrapped(left + 20, height - 192, panelWidth - 48, 22, m_Line, Pale);
-        r.Text(left + 20,
-               height - 123,
-               "임시 대사 · 성향과 이전 만남 반영                         E  대화 닫기",
-               Muted);
+        r.Rect(left, height - 276, panelWidth, 167, {0.035f, 0.055f, 0.065f, 0.99f});
+        r.Text(left + 20, height - 249, m_Speaker, Gold, true);
+        r.TextWrapped(left + 20, height - 222, panelWidth - 40, 23, m_Line, Pale);
+        r.Text(left + 20, height - 126, "E 닫기 · 대화 중에도 마을의 시간은 흐릅니다.", Muted);
     }
     if (m_LoadBlocked)
     {
-        r.Text(26, 267, "SAVE UNREADABLE / WRITING DISABLED", {1, 0.48f, 0.3f, 1});
+        r.Text(280, 193, "전승 파일 읽기 실패 · 기존 파일 보존 / 저장 중단", {1, 0.48f, 0.3f, 1});
     }
 }

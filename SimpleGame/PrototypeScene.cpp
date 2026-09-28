@@ -20,19 +20,54 @@ void Prototype::CreateScene()
                           view.zoom * actor.WorldScale());
             });
     }
-    m_Scene.Spawn<RenderActor>(0,
-                               "Village keeper",
-                               ActorPosition{2, 0},
-                               ActorLayer::World,
-                               [this](const Actor& actor, const SceneView& view)
-                               {
-                                   const auto p = actor.WorldPosition();
-                                   DrawPerson(
-                                       view.Project(p, Elevation(p.x, p.y) * actor.WorldScale()),
-                                       {0.51f, 0.44f, 0.31f, 1},
-                                       false,
-                                       view.zoom * actor.WorldScale());
-                               });
+    const std::pair<ActorPosition, const char*> landmarks[] = {
+        {LivingWorld::Village, "솔내마을 · 시장"},
+        {LivingWorld::Forest, "솔그늘 숲 · 사냥 / 채집"},
+        {LivingWorld::HuntingGround, "북녘 사냥터"},
+        {LivingWorld::Battlefield, "폐전장 · 원혼"},
+        {LivingWorld::Temple, "월명사 · M 수행"}};
+    for (const auto& landmark : landmarks)
+    {
+        const std::string label = landmark.second;
+        m_Scene.Spawn<RenderActor>(0,
+                                   label,
+                                   landmark.first,
+                                   ActorLayer::Overlay,
+                                   [label](const Actor& actor, const SceneView& view)
+                                   {
+                                       if (!view.Visible(actor.WorldPosition(), 20))
+                                       {
+                                           return;
+                                       }
+                                       const auto p = view.Project(actor.WorldPosition(), 65);
+                                       view.renderer.Text(
+                                           p.x - 65, p.y, label, {0.82f, 0.75f, 0.52f, 0.8f});
+                                   });
+    }
+    m_Scene.Spawn<RenderActor>(
+        0,
+        "Market stall",
+        ActorPosition{3, -3},
+        ActorLayer::World,
+        [this](const Actor& actor, const SceneView& view)
+        {
+            auto& r = view.renderer;
+            const auto p = view.Project(actor.WorldPosition(), Elevation(3, -3));
+            const float z = view.zoom;
+            r.Rect(p.x - 25 * z, p.y - 30 * z, 3 * z, 32 * z, {0.3f, 0.22f, 0.13f, 1});
+            r.Rect(p.x + 22 * z, p.y - 30 * z, 3 * z, 32 * z, {0.3f, 0.22f, 0.13f, 1});
+            r.Quad({p.x - 31 * z, p.y - 31 * z},
+                   {p.x + 25 * z, p.y - 35 * z},
+                   {p.x + 32 * z, p.y - 23 * z},
+                   {p.x - 29 * z, p.y - 19 * z},
+                   {0.55f, 0.32f, 0.19f, 1});
+            r.Rect(p.x - 24 * z, p.y - 9 * z, 49 * z, 10 * z, {0.34f, 0.25f, 0.13f, 1});
+            for (int i = 0; i < 4; ++i)
+            {
+                r.Ellipse(
+                    p.x - 17 * z + i * 11 * z, p.y - 12 * z, 5 * z, 4 * z, {0.7f, 0.6f, 0.34f, 1});
+            }
+        });
     m_PlayerActor =
         m_Scene
             .Spawn<RenderActor>(
@@ -216,30 +251,14 @@ void Prototype::SyncScene()
             {
                 continue;
             }
-            const Color color = heir.life.tone == 1   ? Color{0.38f, 0.40f, 0.58f, 1}
-                                : heir.life.tone == 2 ? Color{0.56f, 0.29f, 0.22f, 1}
-                                                      : Color{0.35f, 0.60f, 0.48f, 1};
-            auto& actor = m_Scene.Spawn<RenderActor>(
-                0,
-                "Inheritor",
-                ActorPosition{heir.x, heir.y},
-                ActorLayer::World,
-                [this, color](const Actor& actor, const SceneView& view)
-                {
-                    const auto position = actor.WorldPosition();
-                    const Point p = view.Project(
-                        position, Elevation(position.x, position.y) * actor.WorldScale());
-                    const float z = view.zoom * actor.WorldScale();
-                    DrawPerson(p, color, false, z);
-                    const float y = p.y - 53 * z;
-                    view.renderer.Quad({p.x, y - 4 * z},
-                                       {p.x + 3 * z, y},
-                                       {p.x, y + 4 * z},
-                                       {p.x - 3 * z, y},
-                                       {0.57f, 0.85f, 0.77f, 1});
-                });
-            actor.sortOrder = 20;
-            m_HeirActors.emplace(heir.id, actor.Id());
+            const ActorId id = m_LivingWorld.AddHeir(heir.id,
+                                                     {heir.x, heir.y},
+                                                     heir.life.tone,
+                                                     heir.life.shrines,
+                                                     heir.life.talks,
+                                                     heir.life.running > heir.life.distance * 0.5 &&
+                                                         heir.life.distance > 3);
+            m_HeirActors.emplace(heir.id, id);
         }
     }
     m_Scene.CollectGarbage();

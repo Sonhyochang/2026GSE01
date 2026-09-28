@@ -2,6 +2,7 @@
 #include "Renderer.h"
 #include "LevelOne.h"
 #include "SceneView.h"
+#include "LivingWorld.h"
 #include <array>
 #include <cstdint>
 #include <map>
@@ -101,6 +102,7 @@ private:
     Renderer& m_Renderer;
     LevelOne m_LevelOne;
     SceneGraph m_Scene;
+    LivingWorld m_LivingWorld;
     std::map<Cell, ActorId> m_ChunkActors;
     std::map<std::uint64_t, ActorId> m_HeirActors;
     ActorId m_PlayerActor = 0;
@@ -122,7 +124,7 @@ private:
     bool m_Dialogue = false;
     bool m_LoadBlocked = false;
     int m_Radius = 3;
-    std::string m_Message = "L: 레벨 1 파밍 원정 입장 / E: 대화 / 동쪽 등불 길: 산중 사찰";
+    std::string m_Message = "솔내마을: E 대화 / Q 사냥 / J PK / TAB 관찰 / R·Y·U 시장 거래";
     std::string m_Speaker;
     std::string m_Line;
 };

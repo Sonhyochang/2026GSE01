@@ -22,6 +22,8 @@
     <Text Include="..\레벨1_파밍_안내.txt" />
     <Text Include="..\렌더링_구조.txt" />
     <None Include="..\ACTOR_SCENE_GRAPH.md" />
+    <None Include="..\doc\open_world_npc_weight_spec.md" />
+    <None Include="..\doc\OPEN_WORLD_PROTOTYPE.md" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h">
@@ -42,6 +44,7 @@
     <ClInclude Include="ShaderProgram.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="LivingWorld.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="Prototype.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
@@ -101,6 +104,10 @@
     <ClCompile Include="ShaderProgram.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="LivingWorld.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="NpcSimulation.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="LivingWorldInteraction.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="LivingWorldView.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="Prototype.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>

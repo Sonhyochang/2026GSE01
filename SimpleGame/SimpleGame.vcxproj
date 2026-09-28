@@ -164,12 +164,15 @@
     <Text Include="..\레벨1_파밍_안내.txt" />
     <Text Include="..\렌더링_구조.txt" />
     <None Include="..\ACTOR_SCENE_GRAPH.md" />
+    <None Include="..\doc\open_world_npc_weight_spec.md" />
+    <None Include="..\doc\OPEN_WORLD_PROTOTYPE.md" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="FrameProfiler.h" />
     <ClInclude Include="MeshCache.h" />
     <ClInclude Include="ShaderProgram.h" />
+    <ClInclude Include="LivingWorld.h" />
     <ClInclude Include="Prototype.h" />
     <ClInclude Include="LevelOne.h" />
     <ClInclude Include="RenderActor.h" />
@@ -191,6 +194,10 @@
     <ClCompile Include="FrameProfiler.cpp" />
     <ClCompile Include="MeshCache.cpp" />
     <ClCompile Include="ShaderProgram.cpp" />
+    <ClCompile Include="LivingWorld.cpp" />
+    <ClCompile Include="NpcSimulation.cpp" />
+    <ClCompile Include="LivingWorldInteraction.cpp" />
+    <ClCompile Include="LivingWorldView.cpp" />
     <ClCompile Include="Prototype.cpp" />
     <ClCompile Include="LevelOne.cpp" />
     <ClCompile Include="PrototypeScene.cpp" />
