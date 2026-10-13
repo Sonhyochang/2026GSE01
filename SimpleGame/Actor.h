@@ -65,6 +65,8 @@ public:
     ActorLayer layer = ActorLayer::World;
     ActorPhase phase = ActorPhase::None;
     int sortOrder = 0;
+    // Unzoomed screen-space extent, including roofs above an actor's ground position.
+    float visibilityMargin = 180;
 
 private:
     friend class SceneGraph;

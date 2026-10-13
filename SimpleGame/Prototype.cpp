@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "FrameProfiler.h"
 #include "Prototype.h"
+#include "TempleArchitecture.h"
 #include <algorithm>
 #include <cmath>
 #include <cctype>
@@ -84,8 +85,10 @@ Prototype::Tile Prototype::Generate(Coord x, Coord y)
     const Cell temple = NearestTemple(static_cast<double>(x), static_cast<double>(y));
     const Coord dx = std::abs(x - temple.first);
     const Coord dy = std::abs(y - temple.second);
-    const bool courtyard = dx <= 2 && dy <= 2;
-    const bool village = std::abs(x) <= 4 && std::abs(y) <= 4;
+    const int courtyardRadius =
+        TempleArchitecture::CourtyardRadiusForSite(temple.first, temple.second);
+    const bool courtyard = dx <= courtyardRadius && dy <= courtyardRadius;
+    const bool village = LivingWorld::VillageFloor(static_cast<double>(x), static_cast<double>(y));
     // Roads are world-coordinate functions, so both sides of a chunk agree.
     const Coord diagonal = Mod(x + y, 48);
     const bool road = diagonal <= 1 || diagonal >= 47;
@@ -101,11 +104,6 @@ Prototype::Tile Prototype::Generate(Coord x, Coord y)
     {
         t.ground = Ground::Road;
         t.height = 6;
-    }
-    if (courtyard)
-    {
-        t.ground = Ground::Stone;
-        t.height = 12;
     }
     if (village)
     {
@@ -123,6 +121,13 @@ Prototype::Tile Prototype::Generate(Coord x, Coord y)
                        ? Ground::Road
                        : Ground::Grass;
         t.height = courtyard ? 12 : 6;
+        t.tree = t.rock = false;
+    }
+    // The whole precinct shares one elevation, including borders near another settlement.
+    if (courtyard)
+    {
+        t.ground = Ground::Stone;
+        t.height = 12;
         t.tree = t.rock = false;
     }
     return t;
@@ -191,13 +196,22 @@ bool Prototype::Walkable(double x, double y) const
         }
     }
     // Village huts and the temple building are solid; the south courtyard stays accessible.
-    if (Distance(x, y, -3, 0) < 0.85f || Distance(x, y, 0, 3) < 0.85f)
+    for (const auto& village : LivingWorld::Villages())
     {
-        return false;
+        if (Distance(x, y, village.center.x - 3, village.center.y) < 0.85f ||
+            Distance(x, y, village.center.x, village.center.y + 3) < 0.85f)
+        {
+            return false;
+        }
     }
     const Cell temple = NearestTemple(x, y);
-    if (Distance(x, y, static_cast<double>(temple.first), static_cast<double>(temple.second)) <
-        0.85f)
+    const double templeX = x - temple.first;
+    const double templeY = y - temple.second;
+    const int courtyardRadius =
+        TempleArchitecture::CourtyardRadiusForSite(temple.first, temple.second);
+    if (std::abs(templeX) <= courtyardRadius + 0.5 && std::abs(templeY) <= courtyardRadius + 0.5 &&
+        TempleArchitecture::Blocked(
+            TempleArchitecture::ForSite(temple.first, temple.second), templeX, templeY))
     {
         return false;
     }
@@ -251,7 +265,7 @@ void Prototype::Notify(const std::string& message)
 void Prototype::Update(float dt)
 {
     // Off-screen NPCs keep simulating, including during the separate farming expedition.
-    m_LivingWorld.Update(dt, {m_X, m_Y}, !m_LevelOne.Active());
+    m_LivingWorld.Update(dt, {m_X, m_Y}, !m_LevelOne.Active(), !m_Dialogue);
     if (!m_LevelOne.Active() && m_LivingWorld.PlayerDead())
     {
         Die();
@@ -471,14 +485,18 @@ void Prototype::Interact()
         return;
     }
     const Cell temple = NearestTemple(m_X, m_Y);
+    const int interactionRadius =
+        TempleArchitecture::CourtyardRadiusForSite(temple.first, temple.second) + 1;
     if (Distance(m_X, m_Y, static_cast<double>(temple.first), static_cast<double>(temple.second)) <
-        3.2f)
+        interactionRadius)
     {
-        m_Speaker = "산중 사찰";
+        const auto design = TempleArchitecture::ForSite(temple.first, temple.second);
+        m_Speaker = design.name;
         if (m_Claimed.insert(temple).second)
         {
             ++m_Life.shrines;
-            m_Line = "작은 불씨가 아직 꺼지지 않고 남아 있다. 기억의 방울 하나를 얻었다.";
+            m_Line = std::string(design.character) +
+                     ". 긴 길 끝에도 불씨는 남아 있다. 기억의 방울 하나를 얻었다.";
             Save();
         }
         else
@@ -789,12 +807,12 @@ void Prototype::DrawTree(Point p, unsigned variation, float zoom)
     }
 }
 
-void Prototype::DrawHouse(Point p, bool shrine, float zoom)
+void Prototype::DrawHouse(Point p, float zoom)
 {
     auto& r = m_Renderer;
     const float z = zoom;
-    const float w = (shrine ? 67.0f : 40.0f) * z;
-    const float h = (shrine ? 53.0f : 34.0f) * z;
+    const float w = 40.0f * z;
+    const float h = 34.0f * z;
     r.Ellipse(p.x, p.y + 8 * z, w * 1.2f, 18 * z, {0.025f, 0.035f, 0.035f, 0.4f});
     r.Quad({p.x - w * 0.8f, p.y - h},
            {p.x, p.y - h - 15 * z},
@@ -811,25 +829,9 @@ void Prototype::DrawHouse(Point p, bool shrine, float zoom)
            {p.x + w * 0.8f, p.y - 5 * z},
            {p.x, p.y + 12 * z},
            {0.51f, 0.43f, 0.29f, 1});
-    if (shrine)
-    {
-        for (int i = -1; i <= 1; ++i)
-        {
-            r.Rect(p.x + i * 32 * z - 3 * z,
-                   p.y - h + 8 * z,
-                   6 * z,
-                   h - 3 * z,
-                   {0.42f, 0.19f, 0.13f, 1});
-        }
-        r.Rect(p.x + 7 * z, p.y - 29 * z, 19 * z, 32 * z, {0.13f, 0.13f, 0.10f, 1});
-        r.Rect(p.x + 12 * z, p.y - 24 * z, 9 * z, 21 * z, {0.94f, 0.62f, 0.27f, 1, 5.0f});
-    }
-    else
-    {
-        r.Rect(p.x + 5 * z, p.y - 22 * z, 12 * z, 24 * z, {0.17f, 0.17f, 0.13f, 1});
-        r.Rect(p.x - 22 * z, p.y - 23 * z, 10 * z, 10 * z, {0.80f, 0.54f, 0.25f, 1, 2.8f});
-    }
-    const Color roof = shrine ? Color{0.14f, 0.23f, 0.25f, 1} : Color{0.32f, 0.29f, 0.20f, 1};
+    r.Rect(p.x + 5 * z, p.y - 22 * z, 12 * z, 24 * z, {0.17f, 0.17f, 0.13f, 1});
+    r.Rect(p.x - 22 * z, p.y - 23 * z, 10 * z, 10 * z, {0.80f, 0.54f, 0.25f, 1, 2.8f});
+    const Color roof{0.32f, 0.29f, 0.20f, 1};
     r.Quad({p.x - w, p.y - h + 4 * z},
            {p.x - 8 * z, p.y - h - 33 * z},
            {p.x + w, p.y - h - 8 * z},
@@ -854,22 +856,6 @@ void Prototype::DrawHouse(Point p, bool shrine, float zoom)
                {p.x + 7 * z + (w - 7 * z) * t, p.y - h + 21 * z - 29 * z * t},
                Shade(roof, 1.28f),
                z);
-    }
-    if (shrine)
-    {
-        // Window radiance is spread by post-process bloom, not a translucent world-space halo.
-        // Small stone pagoda silhouette beside the building; historical art is provisional.
-        const float tx = p.x - w - 22 * z;
-        r.Rect(tx - 5 * z, p.y - 44 * z, 10 * z, 48 * z, {0.46f, 0.49f, 0.43f, 1});
-        for (int i = 0; i < 3; ++i)
-        {
-            const float py = p.y - i * 14 * z;
-            r.Quad({tx - 15 * z, py},
-                   {tx, py - 8 * z},
-                   {tx + 15 * z, py},
-                   {tx, py + 4 * z},
-                   {0.57f, 0.57f, 0.48f, 1});
-        }
     }
 }
 

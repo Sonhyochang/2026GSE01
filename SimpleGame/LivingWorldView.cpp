@@ -126,11 +126,26 @@ void LivingWorld::DrawAnimal(const WorldAnimalActor& animal, const SceneView& vi
     }
 }
 
+void LivingWorld::DrawLabels(const SceneView& view) const
+{
+    for (const auto id : m_Npcs)
+    {
+        const auto* npc = Npc(id);
+        if (!npc || !view.Visible(npc->WorldPosition(), 40) ||
+            (id != m_Selected && ActorDistance(npc->WorldPosition(), m_Player) > 6))
+        {
+            continue;
+        }
+        const auto p = view.Project(npc->WorldPosition(), Elevation(npc->WorldPosition()) + 59);
+        view.renderer.Text(p.x - 22, p.y, npc->Name(), id == m_Selected ? Gold : Pale);
+    }
+}
+
 void LivingWorld::DrawHud(Renderer& r) const
 {
     const float width = float(r.Width()), height = float(r.Height());
     r.Rect(0, 0, width, 82, Ink);
-    r.Text(22, 28, "솔내마을 · 살아가는 사람들", Gold, true);
+    r.Text(22, 28, std::string(NearestVillage(m_Player).name) + " · 살아가는 사람들", Gold, true);
     std::string status = "체력 " + std::to_string(int(m_PlayerHp)) + "/" +
                          std::to_string(int(m_PlayerMaxHp)) + "   소지금 " +
                          std::to_string(m_PlayerInventory.money) + "전   무기 +" +
@@ -156,15 +171,29 @@ void LivingWorld::DrawHud(Renderer& r) const
            "마을 치안 " + std::to_string(int(m_Stability)) + "   거래 " + std::to_string(m_Trades) +
                "회",
            Pale);
-    r.Text(width - 370, 73, "N 주민 목록  /  TAB 관찰 대상 변경", Muted);
+    std::ostringstream bowStatus;
+    bowStatus << "활 자동공격 " << (m_AutoAttack ? "켜짐" : "멈춤") << " · 사거리 " << std::fixed
+              << std::setprecision(1) << BowRange() << "타일 · Q 전환";
+    r.Text(width - 370, 73, bowStatus.str(), m_AutoAttack ? Gold : Muted);
     if (m_Inspect)
     {
-        const int count = std::min(int(m_Npcs.size()), std::max(1, int((height - 330) / 25)));
+        std::vector<const WorldNpcActor*> local;
+        for (const auto id : m_Npcs)
+        {
+            if (const auto* npc = Npc(id))
+            {
+                if (npc->state.villageId == NearestVillage(m_Player).id)
+                {
+                    local.push_back(npc);
+                }
+            }
+        }
+        const int count = std::min(int(local.size()), std::max(1, int((height - 330) / 25)));
         r.Rect(18, 94, 250, float(count * 25 + 42), Ink);
         r.Text(30, 118, "주민 · 직업 · 현재 행동", Gold);
         for (int i = 0; i < count; ++i)
         {
-            const auto* npc = Npc(m_Npcs[i]);
+            const auto* npc = local[i];
             if (!npc)
             {
                 continue;
@@ -200,7 +229,7 @@ void LivingWorld::DrawHud(Renderer& r) const
                Pale);
         r.Text(x,
                191,
-               "자산 " + std::to_string(Assets(s.inventory)) + "전  장비 +" +
+               "자산 " + std::to_string(Assets(s.inventory, s.villageId)) + "전  장비 +" +
                    std::to_string(s.equipment) + "  숙련 " + std::to_string(int(s.skill)),
                Pale);
         r.Text(x,
@@ -258,7 +287,10 @@ void LivingWorld::DrawHud(Renderer& r) const
     r.Line({mapX - 48, mapY}, {mapX + 48, mapY}, Muted);
     r.Line({mapX, mapY - 54}, {mapX, mapY + 15}, Muted);
     r.Line({mapX + 36, mapY - 36}, {mapX + 36, mapY + 9}, Muted);
-    mark(Village, 8, Gold);
+    for (const auto& village : Villages())
+    {
+        mark(village.center, 8, Gold);
+    }
     mark(Forest, 6, {0.3f, 0.7f, 0.3f, 1});
     mark(HuntingGround, 6, {0.3f, 0.7f, 0.3f, 1});
     mark(Battlefield, 6, {0.9f, 0.3f, 0.2f, 1});
@@ -272,7 +304,7 @@ void LivingWorld::DrawHud(Renderer& r) const
     }
     mark(m_Player, 6, Pale);
     r.Text(mapX - 72, mapY + 91, "금:마을 보라:절 빨강:전장", Muted);
-    if (ActorDistance(m_Player, Market) < 5)
+    if (ActorDistance(m_Player, MarketFor(NearestVillage(m_Player).id)) < 5)
     {
         r.Text(285,
                108,
@@ -290,7 +322,7 @@ void LivingWorld::DrawHud(Renderer& r) const
     r.Rect(0, height - 104, width, 104, Ink);
     r.Text(20,
            height - 80,
-           "WASD 이동 / SPACE 달리기 / Q 공격 / J PK 전환 / E 대화 / X 유품 회수 / Z 음식",
+           "WASD 이동 / SPACE 달리기 / Q 자동공격 전환 / J PK / E 대화 / X 유품 / Z 음식",
            Pale);
     r.Text(20,
            height - 56,

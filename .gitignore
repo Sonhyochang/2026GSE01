@@ -30,3 +30,11 @@ prototype_world_v1.txt.tmp
 # Runtime mesh atlas and per-session profiling output
 **/Cache/
 **/Logs/
+
+# Generated local monitoring dashboard copies (keep /monitoring source tracked)
+/Debug/Monitoring/
+/Release/Monitoring/
+/x64/Debug/Monitoring/
+/x64/Release/Monitoring/
+/SimpleGame/Debug/Monitoring/
+/SimpleGame/Release/Monitoring/

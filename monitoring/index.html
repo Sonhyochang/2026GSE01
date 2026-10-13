@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>마을 관측소 · 월드 모니터</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="dashboard.js" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <div><div class="eyebrow">THE LIVES WE LEAVE / WORLD OBSERVATORY</div><h1>마을 관측소</h1><p>사람들의 선택과 마을의 변화를 실시간으로 살펴봅니다.</p></div>
+        <div class="connection"><span id="status" class="badge waiting" role="status">연결 대기</span><div id="updated">게임을 실행하면 상태가 표시됩니다.</div><div id="worldTime" class="muted">수신된 데이터 없음</div></div>
+    </header>
+    <main>
+        <section class="toolbar" aria-label="연결 설정">
+            <label for="endpoint">로컬 게임 주소</label><input id="endpoint" type="url" spellcheck="false" aria-label="로컬 게임 서버 주소">
+            <button id="connect">연결 / 재연결</button><button id="download" disabled>JSON 저장</button><button id="importButton">JSON 불러오기</button><input id="import" type="file" accept=".json,application/json" hidden>
+        </section>
+        <p id="notice" class="notice">게임 실행 후 http://127.0.0.1:8765/에서 확인하세요. 약 1초마다 JSON 상태를 수신합니다.</p>
+        <section id="totals" class="totals" aria-label="전체 월드 상태"></section>
+        <div class="section-title"><h2>마을별 상태</h2><span class="muted">소속 주민과 현재 마을 안의 인원을 구분합니다.</span></div>
+        <section id="villages" class="villages" aria-label="마을별 집계"><div class="empty">게임의 마을 목록을 기다리는 중입니다.</div></section>
+        <section class="workspace">
+            <div class="panel npc-panel">
+                <div class="section-title"><h2>NPC 상태</h2><span id="npcCount" class="muted">0명</span></div>
+                <div class="filters">
+                    <input id="search" type="search" placeholder="이름·직업·행동 검색" aria-label="NPC 검색">
+                    <select id="villageFilter" aria-label="소속 마을"><option value="">모든 마을</option></select>
+                    <select id="jobFilter" aria-label="직업"><option value="">모든 직업</option><option value="hunter">사냥꾼</option><option value="raider">약탈자</option><option value="merchant">상인</option><option value="monk">수행자</option><option value="guard">경비병</option><option value="citizen">주민</option></select>
+                    <select id="sort" aria-label="정렬"><option value="name">이름순</option><option value="hp">체력 낮은 순</option><option value="assets">자산 높은 순</option><option value="wanted">수배 높은 순</option></select>
+                </div>
+                <div class="table-scroll"><table><thead><tr><th>이름 / 마을</th><th>직업</th><th>행동</th><th>체력</th><th>총자산</th><th>수배</th><th>깨달음</th></tr></thead><tbody id="npcRows"><tr><td colspan="7" class="empty">아직 수신된 NPC 상태가 없습니다.</td></tr></tbody></table></div>
+                <p class="muted footnote">이름을 선택하면 가중치, 인벤토리, 목표와 행동 점수를 확인할 수 있습니다.</p>
+            </div>
+            <aside class="panel detail-panel"><h2>선택한 NPC</h2><div id="detail" class="empty">NPC 목록에서 이름을 선택하세요.</div></aside>
+        </section>
+        <section class="workspace secondary">
+            <div class="panel"><div class="section-title"><h2>월드 분포</h2><span class="muted">세계 좌표 / 청록:주민 · 빨강:약탈자 · 황색:몹</span></div><svg id="map" viewBox="-25 -25 50 50" role="img" aria-label="마을, NPC, 몹의 현재 위치"></svg><p class="footnote muted">점 위에 마우스를 올리면 이름을 볼 수 있습니다. NPC 점을 누르면 상세 상태가 열립니다.</p></div>
+            <div class="panel"><div class="section-title"><h2>몹과 리젠</h2><span id="mobCount" class="muted">0개체</span></div><div class="mob-scroll"><table><thead><tr><th>이름 / ID</th><th>소속 권역</th><th>상태</th><th>체력</th></tr></thead><tbody id="mobRows"></tbody></table></div></div>
+        </section>
+        <section class="panel events"><div class="section-title"><h2>최근 월드 사건</h2><span class="muted">게임의 최근 알림</span></div><ol id="events"><li class="muted">수신 대기</li></ol></section>
+        <details class="panel"><summary>수신 JSON 원문</summary><pre id="raw">수신 대기</pre></details>
+        <footer>마을 관측소 · 오픈월드 상태만 집계하며, 레벨 1 원정 중에도 NPC 사회의 갱신을 계속 받습니다.</footer>
+    </main>
+</body>
+</html>

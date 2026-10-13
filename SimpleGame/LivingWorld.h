@@ -1,6 +1,9 @@
 #pragma once
 #include "SceneGraph.h"
 #include "SceneView.h"
+#include "WorldMonitor.h"
+#include <chrono>
+#include <map>
 #include <array>
 #include <deque>
 #include <functional>
@@ -9,6 +12,26 @@
 #include <vector>
 
 class LivingWorld;
+
+class WorldArrowActor : public Actor
+{
+public:
+    WorldArrowActor(LivingWorld& world,
+                    ActorPosition origin,
+                    ActorPosition velocity,
+                    ActorId target,
+                    float range,
+                    float damage);
+    void Update(float dt) override;
+    void Draw(const SceneView& view) const override;
+
+private:
+    LivingWorld& m_World;
+    ActorPosition m_Velocity;
+    ActorId m_Target;
+    float m_RemainingRange;
+    float m_Damage;
+};
 
 enum class NpcJob
 {
@@ -82,6 +105,7 @@ struct NpcState
 {
     NpcJob job = NpcJob::Citizen;
     int faction = 0;
+    std::string villageId = "solnae";
     float hp = 100, maxHp = 100, stamina = 100;
     float enlightenment = 0, faith = 0, skill = 0;
     int equipment = 0, relationship = 0;
@@ -158,6 +182,20 @@ private:
     LivingWorld& m_World;
 };
 
+struct WorldVillage
+{
+    const char* id;
+    const char* name;
+    ActorPosition center;
+    float radius = 4;
+};
+
+struct VillageEconomy
+{
+    std::array<int, 4> prices{10, 20, 15, 100};
+    std::uint64_t trades = 0;
+};
+
 // The simulation is independent of visible chunks. All entity placement remains in SceneGraph.
 class LivingWorld
 {
@@ -169,18 +207,21 @@ public:
     static constexpr ActorPosition Forest{-12, 0};
     static constexpr ActorPosition HuntingGround{0, -14};
     static constexpr ActorPosition Battlefield{14, 3};
-    static constexpr ActorPosition Temple{12, -10};
+    // Meditation takes place in the open southeast courtyard, clear of the enlarged hall.
+    static constexpr ActorPosition Temple{14, -8};
 
     LivingWorld(SceneGraph& scene,
                 std::function<bool(double, double)> walkable,
                 std::function<float(double, double)> elevation);
     void Initialize();
-    void Update(float dt, ActorPosition player, bool playerPresent);
+    void Update(float dt, ActorPosition player, bool playerPresent, bool playerCanAttack = true);
     void UpdateNpc(WorldNpcActor& npc, float dt);
     void UpdateAnimal(WorldAnimalActor& animal, float dt);
     void DrawNpc(const WorldNpcActor& npc, const SceneView& view) const;
     void DrawAnimal(const WorldAnimalActor& animal, const SceneView& view) const;
     void DrawHud(Renderer& renderer) const;
+    void DrawLabels(const SceneView& view) const;
+    void DrawPlayerBow(const SceneView& view, ActorPosition position) const;
     bool Key(unsigned char key);
     bool Talk(std::string& speaker, std::string& line);
     void RespawnPlayer();
@@ -197,6 +238,11 @@ public:
         return m_Selected;
     }
 
+    static const std::array<WorldVillage, 6>& Villages();
+    static const WorldVillage& VillageById(const std::string& id);
+    static const WorldVillage& NearestVillage(ActorPosition position);
+    static bool VillageFloor(double x, double y);
+    static ActorPosition MarketFor(const std::string& id);
     static bool SettlementFloor(double x, double y);
     static bool SettlementRoad(double x, double y);
     static const char* JobName(NpcJob job);
@@ -211,6 +257,13 @@ public:
         std::uint64_t id, ActorPosition position, int tone, int shrines, int talks, bool runner);
 
 private:
+    friend class WorldArrowActor;
+    bool BowTargetAllowed(ActorId target) const;
+    ActorId FindBowTarget() const;
+    void UpdatePlayerBow(float dt);
+    void ClearPlayerArrows();
+    float BowRange() const;
+    float BowCooldown() const;
     WorldNpcActor* Npc(ActorId id) const;
     WorldAnimalActor* Animal(ActorId id) const;
     ActorPosition Position(ActorId id) const;
@@ -229,12 +282,14 @@ private:
     void Loot(WorldInventory& recipient, WorldLootActor& corpse, ActorId taker);
     void Trade(WorldNpcActor& npc);
     bool Transfer(WorldInventory& seller, WorldInventory& buyer, WorldItem item, int price);
-    int Price(WorldItem item, bool retail) const;
-    int Assets(const WorldInventory& inventory) const;
+    int Price(WorldItem item, bool retail, const std::string& villageId = "") const;
+    int Assets(const WorldInventory& inventory, const std::string& villageId = "") const;
     void Need(WorldNpcActor& npc);
     void Grow(WorldNpcActor& npc);
     void Meditate(WorldNpcActor& npc, float amount);
     void Economy();
+    void PublishMonitoring();
+    std::string MonitoringJson();
     void WorldPulse();
     void Log(const std::string& message, bool visible = true);
     float Random(float low, float high);
@@ -251,12 +306,20 @@ private:
     float m_PlayerCrime = 0, m_PlayerWanted = 0, m_PlayerCooldown = 0, m_PlayerCombatTimer = 0,
           m_Grace = 4;
     int m_PlayerEquipment = 0;
+    bool m_AutoAttack = true, m_PlayerCanAttack = true;
+    float m_BowTimer = 0;
+    ActorId m_BowTarget = 0;
+    ActorPosition m_BowDirection{1, 0};
     bool m_PlayerPresent = true, m_Pk = false, m_Inspect = true, m_Initialized = false;
     ActorId m_Selected = 0;
     ActorId m_PlayerAssaultTarget = 0;
     float m_PlayerAssaultTimer = 0;
     float m_Time = 0, m_EconomyTimer = 0, m_WorldTimer = 0, m_PlayerNeedTimer = 0;
     float m_Stability = 100;
-    std::array<int, 4> m_Prices{10, 20, 15, 100};
+    std::map<std::string, VillageEconomy> m_VillageEconomies;
     std::uint64_t m_Trades = 0, m_Kills = 0;
+    std::uint64_t m_MonitorSequence = 0;
+    std::string m_MonitorSession;
+    std::chrono::steady_clock::time_point m_LastMonitorPublish;
+    WorldMonitor m_Monitor;
 };

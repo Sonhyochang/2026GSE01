@@ -141,7 +141,7 @@ void SceneGraph::Draw(const SceneView& view, ActorLayer first, ActorLayer last) 
             {
                 const ActorPosition position = actor->WorldPosition();
                 if ((actor->layer == ActorLayer::Ground || actor->layer == ActorLayer::World) &&
-                    !view.Visible(position, 180 * actor->WorldScale()))
+                    !view.Visible(position, actor->visibilityMargin * actor->WorldScale()))
                 {
                     FrameProfiler::Add(FrameProfiler::Counter::SceneCulled);
                     continue;

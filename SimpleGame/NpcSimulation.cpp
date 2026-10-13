@@ -72,9 +72,10 @@ void LivingWorld::Perceive(WorldNpcActor& npc)
         }
         else if (s.job != NpcJob::Guard && other->state.faction != s.faction)
         {
-            const float score = (1 - other->state.hp / other->state.maxHp) * 50 +
-                                std::min(60.0f, Assets(other->state.inventory) * 0.1f) -
-                                distance * 3;
+            const float score =
+                (1 - other->state.hp / other->state.maxHp) * 50 +
+                std::min(60.0f, Assets(other->state.inventory, other->state.villageId) * 0.1f) -
+                distance * 3;
             if (score > opportunity)
             {
                 s.opportunity = id;
@@ -127,19 +128,21 @@ void LivingWorld::Decide(WorldNpcActor& npc)
     };
     score(A::Idle, 0);
     score(A::Rest, injury * 180 + (100 - s.stamina) * 0.8f + s.Weight(W::Survival) * 0.2f - 25);
-    score(
-        A::Trade,
-        s.Weight(W::Trade) + cargo * 28 +
-            (s.inventory.Item(I::Meat) == 0 && s.inventory.money >= Price(I::Meat, true) ? 90 : 0) +
-            (s.inventory.money > 160 && s.equipment < 5 ? 35 : 0) - injury * 60 -
-            (danger ? 100 : 0));
+    score(A::Trade,
+          s.Weight(W::Trade) + cargo * 28 +
+              (s.inventory.Item(I::Meat) == 0 &&
+                       s.inventory.money >= Price(I::Meat, true, s.villageId)
+                   ? 90
+                   : 0) +
+              (s.inventory.money > 160 && s.equipment < 5 ? 35 : 0) - injury * 60 -
+              (danger ? 100 : 0));
     score(A::Meditate,
           s.Weight(W::Enlightenment) + s.Weight(W::Faith) * 0.25f - (danger ? 120 : 0) -
               (s.inventory.Item(I::Meat) == 0 ? 40 : 0));
     score(A::Explore,
           s.Weight(W::Exploration) * 0.8f + s.Weight(W::Wealth) * 0.2f +
-              (s.inventory.money < Price(I::Meat, true) ? 25 : 0) - cargo * 15 - injury * 70 -
-              (danger ? 100 : 0));
+              (s.inventory.money < Price(I::Meat, true, s.villageId) ? 25 : 0) - cargo * 15 -
+              injury * 70 - (danger ? 100 : 0));
     if (s.job == NpcJob::Guard)
     {
         score(A::Patrol, 50 + s.Weight(W::Loyalty) * 0.4f);
@@ -174,7 +177,8 @@ void LivingWorld::Decide(WorldNpcActor& npc)
         const auto* victim = Npc(s.opportunity);
         const float hpRatio =
             victim ? victim->state.hp / victim->state.maxHp : m_PlayerHp / m_PlayerMaxHp;
-        const int wealth = victim ? Assets(victim->state.inventory) : Assets(m_PlayerInventory);
+        const int wealth = victim ? Assets(victim->state.inventory, victim->state.villageId)
+                                  : Assets(m_PlayerInventory);
         const float plunder = s.Weight(W::Plunder) + s.Weight(W::Greed) * 0.5f +
                               std::min(40.0f, wealth * 0.1f) + (1 - hpRatio) * 40 - s.guardRisk -
                               s.Weight(W::Fear) * 0.5f - s.Weight(W::Mercy) * 0.5f - injury * 100;
@@ -277,8 +281,9 @@ void LivingWorld::Act(WorldNpcActor& npc, float dt)
             break;
         }
         case A::Trade:
-            Move(npc, ActivitySpot(Market, npc.Id()), dt);
-            if (ActorDistance(npc.WorldPosition(), Market) < 3 && s.actionTimer >= 3)
+            Move(npc, ActivitySpot(MarketFor(s.villageId), npc.Id()), dt);
+            if (ActorDistance(npc.WorldPosition(), MarketFor(s.villageId)) < 3 &&
+                s.actionTimer >= 3)
             {
                 s.actionTimer = 0;
                 Trade(npc);
@@ -304,8 +309,7 @@ void LivingWorld::Act(WorldNpcActor& npc, float dt)
             break;
         case A::Escape:
         {
-            ActorPosition safe =
-                s.faction == 1 ? (npc.WorldPosition().x < 0 ? Forest : Battlefield) : Village;
+            ActorPosition safe = s.faction == 1 ? s.home : VillageById(s.villageId).center;
             if (ActorDistance(npc.WorldPosition(), safe) < 2 && s.threat)
             {
                 const auto threat = Position(s.threat), p = npc.WorldPosition();
@@ -317,8 +321,11 @@ void LivingWorld::Act(WorldNpcActor& npc, float dt)
         }
         case A::Patrol:
             Move(npc,
-                 (static_cast<int>(m_Time / 12 + npc.Id()) % 2) ? ActorPosition{-4, 1}
-                                                                : ActorPosition{4, -1},
+                 (static_cast<int>(m_Time / 12 + npc.Id()) % 2)
+                     ? ActorPosition{VillageById(s.villageId).center.x - 3,
+                                     VillageById(s.villageId).center.y + 1}
+                     : ActorPosition{VillageById(s.villageId).center.x + 3,
+                                     VillageById(s.villageId).center.y - 1},
                  dt);
             break;
         case A::Explore:
@@ -703,19 +710,27 @@ void LivingWorld::Loot(WorldInventory& recipient, WorldLootActor& corpse, ActorI
     corpse.Destroy();
 }
 
-int LivingWorld::Assets(const WorldInventory& inventory) const
+int LivingWorld::Assets(const WorldInventory& inventory, const std::string& villageId) const
 {
+    const auto id = villageId.empty() ? NearestVillage(m_Player).id : villageId;
+    const auto found = m_VillageEconomies.find(id);
+    const std::array<int, 4> base{10, 20, 15, 100};
+    const auto& prices = found == m_VillageEconomies.end() ? base : found->second.prices;
     int value = inventory.money;
     for (int i = 0; i < 4; ++i)
     {
-        value += inventory.items[i] * m_Prices[i];
+        value += inventory.items[i] * prices[i];
     }
     return value;
 }
 
-int LivingWorld::Price(WorldItem item, bool retail) const
+int LivingWorld::Price(WorldItem item, bool retail, const std::string& villageId) const
 {
-    return std::max(1, int(m_Prices[static_cast<int>(item)] * (retail ? 1.15f : 0.8f)));
+    const auto id = villageId.empty() ? NearestVillage(m_Player).id : villageId;
+    const auto found = m_VillageEconomies.find(id);
+    const std::array<int, 4> base{10, 20, 15, 100};
+    const auto& prices = found == m_VillageEconomies.end() ? base : found->second.prices;
+    return std::max(1, int(prices[static_cast<int>(item)] * (retail ? 1.15f : 0.8f)));
 }
 
 bool LivingWorld::Transfer(WorldInventory& seller, WorldInventory& buyer, WorldItem item, int price)
@@ -757,8 +772,9 @@ void LivingWorld::Trade(WorldNpcActor& npc)
     {
         auto* merchant = Npc(id);
         if (!merchant || !merchant->state.alive || merchant->state.job != NpcJob::Merchant ||
+            merchant->state.villageId != s.villageId ||
             ActorDistance(npc.WorldPosition(), merchant->WorldPosition()) > 3 ||
-            ActorDistance(merchant->WorldPosition(), Market) > 4)
+            ActorDistance(merchant->WorldPosition(), MarketFor(s.villageId)) > 4)
         {
             continue;
         }
@@ -769,7 +785,7 @@ void LivingWorld::Trade(WorldNpcActor& npc)
             const int reserve = item == I::Meat ? 3 : item == I::Herb ? 1 : 0;
             for (int n = 0; n < 8 && s.inventory.Item(item) > reserve; ++n)
             {
-                if (!Transfer(s.inventory, stock, item, Price(item, false)))
+                if (!Transfer(s.inventory, stock, item, Price(item, false, s.villageId)))
                 {
                     break;
                 }
@@ -777,14 +793,14 @@ void LivingWorld::Trade(WorldNpcActor& npc)
         }
         if (s.inventory.Item(I::Meat) < 3)
         {
-            Transfer(stock, s.inventory, I::Meat, Price(I::Meat, true));
+            Transfer(stock, s.inventory, I::Meat, Price(I::Meat, true, s.villageId));
         }
         if (s.inventory.Item(I::Herb) < 1)
         {
-            Transfer(stock, s.inventory, I::Herb, Price(I::Herb, true));
+            Transfer(stock, s.inventory, I::Herb, Price(I::Herb, true, s.villageId));
         }
-        if (s.equipment < 5 && s.inventory.money > Price(I::Weapon, true) + 30 &&
-            Transfer(stock, s.inventory, I::Weapon, Price(I::Weapon, true)))
+        if (s.equipment < 5 && s.inventory.money > Price(I::Weapon, true, s.villageId) + 30 &&
+            Transfer(stock, s.inventory, I::Weapon, Price(I::Weapon, true, s.villageId)))
         {
             --s.inventory.Item(I::Weapon);
             ++s.equipment;
@@ -792,6 +808,7 @@ void LivingWorld::Trade(WorldNpcActor& npc)
         }
         if (m_Trades != before)
         {
+            m_VillageEconomies[s.villageId].trades += m_Trades - before;
             Log(npc.Name() + " ↔ " + merchant->Name() + " 거래 / 소지금 " +
                 std::to_string(s.inventory.money) + "전");
         }
@@ -801,66 +818,73 @@ void LivingWorld::Trade(WorldNpcActor& npc)
 
 void LivingWorld::Economy()
 {
-    std::array<int, 4> supply{};
-    int hungry = 0;
-    for (const auto id : m_Npcs)
+    for (const auto& village : Villages())
     {
-        const auto* npc = Npc(id);
-        if (!npc || !npc->state.alive)
-        {
-            continue;
-        }
-        hungry += npc->state.inventory.Item(I::Meat) < 2 ? 1 : 0;
-        if (npc->state.job == NpcJob::Merchant)
-        {
-            for (int i = 0; i < 4; ++i)
-            {
-                supply[i] += npc->state.inventory.items[i];
-            }
-        }
-    }
-    const int base[] = {10, 20, 15, 100};
-    for (int i = 0; i < 4; ++i)
-    {
-        const float demand = i == 0 ? 1.0f + hungry * 0.05f : 1.0f;
-        m_Prices[i] =
-            std::max(1, int(base[i] * std::clamp(1.35f - supply[i] * 0.025f, 0.6f, 1.6f) * demand));
-    }
-    // An explicit external caravan buys exports and wholesales supplies; no hidden money mint per trade.
-    if (static_cast<int>(m_Time / 15) % 4 == 0)
-    {
+        auto& prices = m_VillageEconomies[village.id].prices;
+        std::array<int, 4> supply{};
+        int hungry = 0;
         for (const auto id : m_Npcs)
         {
-            auto* merchant = Npc(id);
-            if (!merchant || !merchant->state.alive || merchant->state.job != NpcJob::Merchant ||
-                ActorDistance(merchant->WorldPosition(), Market) > 4)
+            const auto* npc = Npc(id);
+            if (!npc || !npc->state.alive || npc->state.villageId != village.id)
             {
                 continue;
             }
-            auto& stock = merchant->state.inventory;
-            const int hides = std::min(5, stock.Item(I::Hide));
-            stock.Item(I::Hide) -= hides;
-            stock.money += hides * m_Prices[1];
-            if (stock.money >= 60 && stock.Item(I::Meat) < 8)
+            hungry += npc->state.inventory.Item(I::Meat) < 2 ? 1 : 0;
+            if (npc->state.job == NpcJob::Merchant)
             {
-                stock.money -= 60;
-                stock.Item(I::Meat) += 8;
+                for (int i = 0; i < 4; ++i)
+                {
+                    supply[i] += npc->state.inventory.items[i];
+                }
             }
-            if (stock.money >= 65 && stock.Item(I::Weapon) < 2)
-            {
-                stock.money -= 65;
-                ++stock.Item(I::Weapon);
-            }
-            if (stock.money >= 30 && stock.Item(I::Herb) < 4)
-            {
-                stock.money -= 30;
-                stock.Item(I::Herb) += 3;
-            }
-            Log("외부 행상 ↔ " + merchant->Name() + " / 가죽 수출 " + std::to_string(hides) + "개",
-                false);
         }
+        const int base[] = {10, 20, 15, 100};
+        for (int i = 0; i < 4; ++i)
+        {
+            const float demand = i == 0 ? 1.0f + hungry * 0.05f : 1.0f;
+            prices[i] = std::max(
+                1, int(base[i] * std::clamp(1.35f - supply[i] * 0.025f, 0.6f, 1.6f) * demand));
+        }
+        if (static_cast<int>(m_Time / 15) % 4 == 0)
+        {
+            for (const auto id : m_Npcs)
+            {
+                auto* merchant = Npc(id);
+                if (!merchant || !merchant->state.alive ||
+                    merchant->state.job != NpcJob::Merchant ||
+                    merchant->state.villageId != village.id ||
+                    ActorDistance(merchant->WorldPosition(), MarketFor(village.id)) > 4)
+                {
+                    continue;
+                }
+                auto& stock = merchant->state.inventory;
+                const int hides = std::min(5, stock.Item(I::Hide));
+                stock.Item(I::Hide) -= hides;
+                stock.money += hides * prices[1];
+                if (stock.money >= 60 && stock.Item(I::Meat) < 8)
+                {
+                    stock.money -= 60;
+                    stock.Item(I::Meat) += 8;
+                }
+                if (stock.money >= 65 && stock.Item(I::Weapon) < 2)
+                {
+                    stock.money -= 65;
+                    ++stock.Item(I::Weapon);
+                }
+                if (stock.money >= 30 && stock.Item(I::Herb) < 4)
+                {
+                    stock.money -= 30;
+                    stock.Item(I::Herb) += 3;
+                }
+                Log("외부 행상 ↔ " + merchant->Name() + " / 마을 " + village.name +
+                        " / 가죽 수출 " + std::to_string(hides),
+                    false);
+            }
+        }
+        Log(std::string("market village=") + village.id + " meat=" + std::to_string(prices[0]) +
+                " hide=" + std::to_string(prices[1]) + " herb=" + std::to_string(prices[2]) +
+                " weapon=" + std::to_string(prices[3]),
+            false);
     }
-    Log("market meat=" + std::to_string(m_Prices[0]) + " hide=" + std::to_string(m_Prices[1]) +
-            " herb=" + std::to_string(m_Prices[2]) + " weapon=" + std::to_string(m_Prices[3]),
-        false);
 }

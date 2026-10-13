@@ -91,7 +91,7 @@ private:
     void AddChunkActors(const Cell& cell, const Chunk& chunk);
     void DrawTile(const Tile& tile, const SceneView& view, const Actor& actor);
     void DrawTree(Point p, unsigned variation, float zoom);
-    void DrawHouse(Point p, bool shrine, float zoom);
+    void DrawHouse(Point p, float zoom);
     void DrawPerson(Point p, Color cloak, bool player, float zoom);
     void DrawHud();
     void Interact();
@@ -124,7 +124,8 @@ private:
     bool m_Dialogue = false;
     bool m_LoadBlocked = false;
     int m_Radius = 3;
-    std::string m_Message = "솔내마을: E 대화 / Q 사냥 / J PK / TAB 관찰 / R·Y·U 시장 거래";
+    std::string m_Message =
+        "솔내마을: E 대화 / 자동 활 사냥 / Q 전환 / J PK / TAB 관찰 / R·Y·U 시장 거래";
     std::string m_Speaker;
     std::string m_Line;
 };

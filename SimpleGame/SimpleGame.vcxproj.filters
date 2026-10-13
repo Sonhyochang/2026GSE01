@@ -24,6 +24,10 @@
     <None Include="..\ACTOR_SCENE_GRAPH.md" />
     <None Include="..\doc\open_world_npc_weight_spec.md" />
     <None Include="..\doc\OPEN_WORLD_PROTOTYPE.md" />
+    <None Include="..\doc\WORLD_MONITORING.md" />
+    <None Include="..\monitoring\index.html" />
+    <None Include="..\monitoring\dashboard.js" />
+    <None Include="..\monitoring\style.css" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h">
@@ -44,7 +48,9 @@
     <ClInclude Include="ShaderProgram.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="WorldMonitor.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="LivingWorld.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="TempleArchitecture.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="Prototype.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
@@ -104,10 +110,14 @@
     <ClCompile Include="ShaderProgram.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="WorldMonitor.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="LivingWorldMonitoring.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="LivingWorld.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="NpcSimulation.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="OverworldBow.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="LivingWorldInteraction.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="LivingWorldView.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="TempleArchitecture.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="Prototype.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>

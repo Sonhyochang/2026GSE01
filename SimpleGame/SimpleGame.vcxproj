@@ -166,14 +166,20 @@
     <None Include="..\ACTOR_SCENE_GRAPH.md" />
     <None Include="..\doc\open_world_npc_weight_spec.md" />
     <None Include="..\doc\OPEN_WORLD_PROTOTYPE.md" />
+    <None Include="..\doc\WORLD_MONITORING.md" />
+    <None Include="..\monitoring\index.html" />
+    <None Include="..\monitoring\dashboard.js" />
+    <None Include="..\monitoring\style.css" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="FrameProfiler.h" />
     <ClInclude Include="MeshCache.h" />
     <ClInclude Include="ShaderProgram.h" />
+    <ClInclude Include="WorldMonitor.h" />
     <ClInclude Include="LivingWorld.h" />
     <ClInclude Include="Prototype.h" />
+    <ClInclude Include="TempleArchitecture.h" />
     <ClInclude Include="LevelOne.h" />
     <ClInclude Include="RenderActor.h" />
     <ClInclude Include="Actor.h" />
@@ -194,11 +200,15 @@
     <ClCompile Include="FrameProfiler.cpp" />
     <ClCompile Include="MeshCache.cpp" />
     <ClCompile Include="ShaderProgram.cpp" />
+    <ClCompile Include="WorldMonitor.cpp" />
+    <ClCompile Include="LivingWorldMonitoring.cpp" />
     <ClCompile Include="LivingWorld.cpp" />
     <ClCompile Include="NpcSimulation.cpp" />
+    <ClCompile Include="OverworldBow.cpp" />
     <ClCompile Include="LivingWorldInteraction.cpp" />
     <ClCompile Include="LivingWorldView.cpp" />
     <ClCompile Include="Prototype.cpp" />
+    <ClCompile Include="TempleArchitecture.cpp" />
     <ClCompile Include="LevelOne.cpp" />
     <ClCompile Include="PrototypeScene.cpp" />
     <ClCompile Include="Actor.cpp" />
@@ -235,6 +245,12 @@
     <Copy SourceFiles="@(ShaderFile)"
           DestinationFolder="$(TargetDir)Shaders"
           SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="CopyMonitoringFiles" AfterTargets="Build">
+    <ItemGroup>
+      <MonitoringFile Include="$(ProjectDir)..\monitoring\index.html;$(ProjectDir)..\monitoring\dashboard.js;$(ProjectDir)..\monitoring\style.css" />
+    </ItemGroup>
+    <Copy SourceFiles="@(MonitoringFile)" DestinationFolder="$(TargetDir)Monitoring" SkipUnchangedFiles="true" />
   </Target>
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

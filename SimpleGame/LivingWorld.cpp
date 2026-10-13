@@ -139,19 +139,98 @@ LivingWorld::LivingWorld(SceneGraph& scene,
 {
 }
 
+const std::array<WorldVillage, 6>& LivingWorld::Villages()
+{
+    static const std::array<WorldVillage, 6> villages = {{{"solnae", "솔내마을", {0, 0}},
+                                                          {"haedam", "해담마을", {-14, 10}},
+                                                          {"cheongwol", "청월마을", {0, 14}},
+                                                          {"baramjae", "바람재마을", {14, 14}},
+                                                          {"sanmil", "산밀마을", {-14, -14}},
+                                                          {"yeonha", "연하마을", {14, -4}}}};
+    return villages;
+}
+
+const WorldVillage& LivingWorld::VillageById(const std::string& id)
+{
+    for (const auto& village : Villages())
+    {
+        if (id == village.id)
+        {
+            return village;
+        }
+    }
+    return Villages().front();
+}
+
+const WorldVillage& LivingWorld::NearestVillage(ActorPosition position)
+{
+    return *std::min_element(Villages().begin(),
+                             Villages().end(),
+                             [position](const auto& a, const auto& b)
+                             {
+                                 return ActorDistance(position, a.center) <
+                                        ActorDistance(position, b.center);
+                             });
+}
+
+ActorPosition LivingWorld::MarketFor(const std::string& id)
+{
+    const auto p = VillageById(id).center;
+    return {p.x + 2, p.y + 1};
+}
+
+bool LivingWorld::VillageFloor(double x, double y)
+{
+    for (const auto& village : Villages())
+    {
+        if (std::abs(x - village.center.x) <= village.radius &&
+            std::abs(y - village.center.y) <= village.radius)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool LivingWorld::SettlementRoad(double x, double y)
 {
-    return (std::abs(y) <= 1 && x >= -16 && x <= 16) || (std::abs(x) <= 1 && y >= -18 && y <= 5) ||
-           (std::abs(x - 12) <= 1 && y >= -12 && y <= 3);
+    if ((std::abs(y) <= 1 && x >= -16 && x <= 16) || (std::abs(x) <= 1 && y >= -18 && y <= 18) ||
+        (std::abs(x - 12) <= 1 && y >= -12 && y <= 3))
+    {
+        return true;
+    }
+    for (const auto& village : Villages())
+    {
+        if (std::abs(x - village.center.x) <= 1 && y >= std::min(0.0, village.center.y) - 1 &&
+            y <= std::max(0.0, village.center.y) + 1)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 bool LivingWorld::SettlementFloor(double x, double y)
 {
-    return SettlementRoad(x, y) || (std::abs(x) <= 5 && std::abs(y) <= 5) ||
-           (std::abs(x + 12) <= 4 && std::abs(y) <= 4) ||
-           (std::abs(x) <= 4 && std::abs(y + 14) <= 4) ||
-           (std::abs(x - 14) <= 4 && std::abs(y - 3) <= 4) ||
-           (std::abs(x - 12) <= 3 && std::abs(y + 11) <= 3);
+    if (VillageFloor(x, y) || SettlementRoad(x, y) || (std::abs(x + 12) <= 4 && std::abs(y) <= 4) ||
+        (std::abs(x) <= 4 && std::abs(y + 14) <= 4) ||
+        (std::abs(x - 14) <= 4 && std::abs(y - 3) <= 4) ||
+        (std::abs(x - 12) <= 3 && std::abs(y + 11) <= 3))
+    {
+        return true;
+    }
+    for (const auto& village : Villages())
+    {
+        for (const double offset : {-6.0, 6.0})
+        {
+            if (std::abs(x - village.center.x - offset) <= 1 &&
+                std::abs(y - village.center.y - 2) <= 1)
+            {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 float LivingWorld::Random(float low, float high)
@@ -171,18 +250,78 @@ void LivingWorld::Initialize()
         const auto p = PointAt(cell);
         m_NavWalkable[cell] = m_Walkable(p.x, p.y);
     }
-    const char* names[] = {"도윤",
-                           "세린",
-                           "무진",
-                           "백호",
-                           "연화",
-                           "하진",
-                           "법운",
-                           "도현",
-                           "유신",
-                           "준서",
-                           "시우",
-                           "아라"};
+    const char* names[6][12] = {{"도윤",
+                                 "세린",
+                                 "무진",
+                                 "백호",
+                                 "연화",
+                                 "하진",
+                                 "법운",
+                                 "도현",
+                                 "유신",
+                                 "준서",
+                                 "시우",
+                                 "아라"},
+                                {"태겸",
+                                 "보라",
+                                 "흑산",
+                                 "차돌",
+                                 "미령",
+                                 "은재",
+                                 "혜원",
+                                 "소명",
+                                 "지훈",
+                                 "건우",
+                                 "다솜",
+                                 "나린"},
+                                {"하람",
+                                 "지아",
+                                 "독영",
+                                 "막수",
+                                 "수연",
+                                 "도하",
+                                 "지담",
+                                 "청운",
+                                 "승현",
+                                 "태준",
+                                 "가온",
+                                 "유라"},
+                                {"해준",
+                                 "윤슬",
+                                 "적호",
+                                 "철웅",
+                                 "소연",
+                                 "지율",
+                                 "명진",
+                                 "선우",
+                                 "강진",
+                                 "윤호",
+                                 "여울",
+                                 "채린"},
+                                {"서준",
+                                 "서아",
+                                 "무영",
+                                 "강쇠",
+                                 "은서",
+                                 "주원",
+                                 "정혜",
+                                 "해인",
+                                 "민규",
+                                 "도진",
+                                 "온유",
+                                 "별하"},
+                                {"민재",
+                                 "수아",
+                                 "암룡",
+                                 "산호",
+                                 "예림",
+                                 "재하",
+                                 "원묵",
+                                 "담원",
+                                 "태오",
+                                 "현우",
+                                 "이든",
+                                 "라온"}};
     const NpcJob jobs[] = {NpcJob::Hunter,
                            NpcJob::Hunter,
                            NpcJob::Raider,
@@ -197,12 +336,12 @@ void LivingWorld::Initialize()
                            NpcJob::Citizen};
     const ActorPosition positions[] = {{-2, -1},
                                        {0, -3},
-                                       {-10, 2},
-                                       {10, 2},
+                                       {-6, 2},
+                                       {6, 2},
                                        {2, 1},
                                        {3, 2},
-                                       {12, -10},
                                        {1, -2},
+                                       {2, -2},
                                        {-4, 1},
                                        {4, -1},
                                        {-1, 2},
@@ -228,32 +367,38 @@ void LivingWorld::Initialize()
                         W::Enlightenment,
                         W::Greed,
                         W::Mercy};
-    for (int i = 0; i < 12; ++i)
+    for (std::size_t v = 0; v < Villages().size(); ++v)
     {
-        NpcState state;
-        state.job = jobs[i];
-        state.faction = jobs[i] == NpcJob::Raider ? 1 : 0;
-        state.weights = Weights(jobs[i]);
-        for (int j = 0; j < 9; ++j)
+        const auto& village = Villages()[v];
+        m_VillageEconomies.emplace(village.id, VillageEconomy{});
+        for (int i = 0; i < 12; ++i)
         {
-            state.weights[static_cast<int>(fields[j])] = overrides[i][j];
+            NpcState state;
+            state.job = jobs[i];
+            state.villageId = village.id;
+            const ActorPosition position{village.center.x + positions[i].x,
+                                         village.center.y + positions[i].y};
+            state.faction = jobs[i] == NpcJob::Raider ? 1 : 0;
+            state.weights = Weights(jobs[i]);
+            for (int j = 0; j < 9; ++j)
+            {
+                state.weights[static_cast<int>(fields[j])] = overrides[i][j];
+            }
+            state.home = jobs[i] == NpcJob::Raider ? position : village.center;
+            state.maxHp = state.hp = jobs[i] == NpcJob::Guard    ? 160.0f
+                                     : jobs[i] == NpcJob::Raider ? 115.0f
+                                                                 : 100.0f;
+            state.inventory.money = jobs[i] == NpcJob::Merchant ? 420 : 70;
+            if (jobs[i] == NpcJob::Merchant)
+            {
+                state.inventory.items = {14, 2, 8, 4};
+            }
+            state.decisionTimer = i * 0.12f;
+            state.perceptionTimer = (v * 12 + i) * 0.004f;
+            state.needTimer = i * 0.15f;
+            m_Npcs.push_back(
+                m_Scene.Spawn<WorldNpcActor>(0, *this, names[v][i], position, state).Id());
         }
-        state.home = jobs[i] == NpcJob::Raider ? positions[i]
-                     : jobs[i] == NpcJob::Monk ? Temple
-                                               : Village;
-        state.maxHp = state.hp = jobs[i] == NpcJob::Guard    ? 160.0f
-                                 : jobs[i] == NpcJob::Raider ? 115.0f
-                                                             : 100.0f;
-        state.inventory.money = jobs[i] == NpcJob::Merchant ? 420 : 70;
-        if (jobs[i] == NpcJob::Merchant)
-        {
-            state.inventory.items = {14, 2, 8, 4};
-        }
-        state.decisionTimer = i * 0.12f;
-        state.perceptionTimer = i * 0.02f;
-        state.needTimer = i * 0.15f;
-        m_Npcs.push_back(
-            m_Scene.Spawn<WorldNpcActor>(0, *this, names[i], positions[i], state).Id());
     }
     for (int i = 0; i < 8; ++i)
     {
@@ -261,7 +406,19 @@ void LivingWorld::Initialize()
         const ActorPosition p{center.x + (i % 3) - 1, center.y + (i % 2) * 2 - 1};
         m_Animals.push_back(m_Scene.Spawn<WorldAnimalActor>(0, *this, p, i >= 6).Id());
     }
-    Log("솔내마을의 하루가 시작되었습니다. 사냥꾼은 숲으로, 상인은 시장으로 향합니다.");
+    for (const auto& village : Villages())
+    {
+        for (const double offset : {-6.0, 6.0})
+        {
+            const ActorPosition p{village.center.x + offset, village.center.y + 2};
+            m_Animals.push_back(m_Scene.Spawn<WorldAnimalActor>(0, *this, p, false).Id());
+        }
+    }
+    Log("여섯 마을의 하루가 시작되었습니다. 이름을 가진 주민 72명이 살아갑니다.");
+    m_MonitorSession = std::to_string(GetCurrentProcessId()) + "-" +
+                       std::to_string(std::chrono::system_clock::now().time_since_epoch().count());
+    m_Monitor.Start(Renderer::ExecutableDirectory() + L"Monitoring");
+    PublishMonitoring();
 }
 
 ActorId LivingWorld::AddHeir(
@@ -284,7 +441,9 @@ ActorId LivingWorld::AddHeir(
         position = {1, -1};
     }
     const auto actor =
-        m_Scene.Spawn<WorldNpcActor>(0, *this, "전승자 #" + std::to_string(id), position, state)
+        m_Scene
+            .Spawn<WorldNpcActor>(
+                0, *this, "나래 " + std::to_string(id) + "세 · 전승자", position, state)
             .Id();
     m_Npcs.push_back(actor);
     return actor;
@@ -433,11 +592,12 @@ void LivingWorld::Move(WorldNpcActor& npc, ActorPosition goal, float dt)
     }
 }
 
-void LivingWorld::Update(float dt, ActorPosition player, bool playerPresent)
+void LivingWorld::Update(float dt, ActorPosition player, bool playerPresent, bool playerCanAttack)
 {
     Initialize();
     m_Player = player;
     m_PlayerPresent = playerPresent;
+    m_PlayerCanAttack = playerCanAttack;
     // Fixed-size substeps keep combat and navigation stable while preserving ordinary elapsed time.
     float remaining = std::clamp(dt, 0.0f, 1.0f);
     while (remaining > 0)
@@ -455,6 +615,8 @@ void LivingWorld::Update(float dt, ActorPosition player, bool playerPresent)
         m_PlayerCooldown = std::max(0.0f, m_PlayerCooldown - step);
         m_Scene.Update(ActorPhase::Enemy, step);
         m_Scene.Update(ActorPhase::Hazard, step);
+        UpdatePlayerBow(step);
+        m_Scene.Update(ActorPhase::Projectile, step);
         m_Scene.Update(ActorPhase::Pickup, step);
         m_PlayerNeedTimer += step;
         if (m_PlayerNeedTimer >= 5)
@@ -487,6 +649,7 @@ void LivingWorld::Update(float dt, ActorPosition player, bool playerPresent)
                                 }),
                  m_Loot.end());
     m_Scene.CollectGarbage();
+    PublishMonitoring();
 }
 
 void LivingWorld::UpdateNpc(WorldNpcActor& npc, float dt)
@@ -656,8 +819,8 @@ void LivingWorld::WorldPulse()
             crimes += npc->state.wanted >= 20 ? 1 : 0;
         }
     }
-    m_Stability =
-        std::clamp(100.0f - crimes * 18.0f - (12 - std::min(12, living)) * 4.0f, 0.0f, 100.0f);
+    m_Stability = std::clamp(
+        100.0f - crimes * 18.0f - (static_cast<int>(m_Npcs.size()) - living) * 4.0f, 0.0f, 100.0f);
     Log("월드 집계: 생존 " + std::to_string(living) + "명 / 치안 " +
             std::to_string(int(m_Stability)) + " / 거래 " + std::to_string(m_Trades) +
             "회 / 사망 " + std::to_string(m_Kills) + "명",
@@ -672,7 +835,7 @@ void LivingWorld::WorldPulse()
         const auto& s = npc->state;
         Log("snapshot name=" + npc->Name() + " alive=" + std::to_string(s.alive) +
                 " hp=" + std::to_string(s.hp) + " money=" + std::to_string(s.inventory.money) +
-                " assets=" + std::to_string(Assets(s.inventory)) + " enlightenment=" +
+                " assets=" + std::to_string(Assets(s.inventory, s.villageId)) + " enlightenment=" +
                 std::to_string(s.enlightenment) + " wanted=" + std::to_string(s.wanted),
             false);
     }
@@ -685,6 +848,7 @@ bool LivingWorld::CanRecall() const
 
 void LivingWorld::RespawnPlayer()
 {
+    ClearPlayerArrows();
     m_PlayerHp = m_PlayerMaxHp;
     m_PlayerWanted = m_PlayerCrime = 0;
     m_Player = Village;

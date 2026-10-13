@@ -108,7 +108,7 @@ bool LivingWorld::Key(unsigned char key)
     if (key == 'j')
     {
         m_Pk = !m_Pk;
-        Log(m_Pk ? "PK 모드 켜짐: Q로 중립 주민도 공격합니다."
+        Log(m_Pk ? "PK 모드 켜짐: 활 자동공격이 중립 주민도 겨냥합니다."
                  : "PK 모드 꺼짐: 사냥과 정당방위만 가능합니다.");
         return true;
     }
@@ -118,88 +118,17 @@ bool LivingWorld::Key(unsigned char key)
     }
     if (key == 'q')
     {
-        if (m_PlayerCooldown > 0)
-        {
-            return true;
-        }
-        ActorId target = 0;
-        float distance = 2.2f;
-        auto* selected = Npc(m_Selected);
-        if (selected && ActorDistance(m_Player, selected->WorldPosition()) < distance)
-        {
-            const bool hostile =
-                selected->state.wanted > 50 || (selected->state.action == NpcAction::Attack &&
-                                                selected->state.target == PlayerTarget);
-            if (!m_Pk && !hostile)
-            {
-                Log("중립 NPC 공격은 J로 PK 모드를 켠 뒤 가능합니다.");
-                return true;
-            }
-            if (selected->state.respawnGrace > 0)
-            {
-                Log("부활 보호 중인 NPC입니다.");
-                return true;
-            }
-            target = selected->Id();
-        }
-        if (!target)
-        {
-            for (const auto id : m_Animals)
-            {
-                const auto* animal = Animal(id);
-                if (!animal || animal->hp <= 0)
-                {
-                    continue;
-                }
-                const float d = ActorDistance(m_Player, animal->WorldPosition());
-                if (d < distance && Sight(m_Player, animal->WorldPosition()))
-                {
-                    distance = d;
-                    target = id;
-                }
-            }
-            for (const auto id : m_Npcs)
-            {
-                auto* npc = Npc(id);
-                if (!npc || !npc->state.alive || npc->state.respawnGrace > 0)
-                {
-                    continue;
-                }
-                const bool hostile =
-                    npc->state.wanted > 50 ||
-                    (npc->state.action == NpcAction::Attack && npc->state.target == PlayerTarget);
-                const float d = ActorDistance(m_Player, npc->WorldPosition());
-                if ((m_Pk || hostile) && d < distance && Sight(m_Player, npc->WorldPosition()))
-                {
-                    distance = d;
-                    target = id;
-                }
-            }
-        }
-        if (!target || !Sight(m_Player, Position(target)))
-        {
-            Log("공격할 대상이 없습니다. 사거리 2.2타일 안으로 접근하세요.");
-            return true;
-        }
-        m_PlayerCooldown = 0.65f;
-        m_PlayerCombatTimer = 5;
-        const float damage = 24.0f + m_PlayerEquipment * 6;
-        if (auto* npc = Npc(target))
-        {
-            HurtNpc(*npc, PlayerTarget, damage);
-        }
-        else if (auto* animal = Animal(target))
-        {
-            HurtAnimal(*animal, PlayerTarget, damage);
-        }
+        m_AutoAttack = !m_AutoAttack;
+        Log(m_AutoAttack ? "활 자동공격 켜짐: 사거리 안의 대상을 자동 조준합니다."
+                         : "활 자동공격 멈춤");
         return true;
     }
     if (key == 'r' || key == 'y' || key == 'u')
     {
         auto* merchant = NearbyNpc(true);
-        if (!merchant || ActorDistance(m_Player, Market) > 5)
+        if (!merchant || ActorDistance(m_Player, MarketFor(merchant->state.villageId)) > 5)
         {
-            Log("솔내마을 시장의 상인 가까이에서 거래하세요.");
+            Log("마을 시장의 상인 가까이에서 거래하세요.");
             return true;
         }
         if (m_PlayerWanted >= 20 || merchant->state.relationship <= -50)
@@ -216,7 +145,10 @@ bool LivingWorld::Key(unsigned char key)
                 const int reserve = item == I::Meat || item == I::Herb ? 1 : 0;
                 while (m_PlayerInventory.Item(item) > reserve)
                 {
-                    if (!Transfer(m_PlayerInventory, stock, item, Price(item, false)))
+                    if (!Transfer(m_PlayerInventory,
+                                  stock,
+                                  item,
+                                  Price(item, false, merchant->state.villageId)))
                     {
                         break;
                     }
@@ -225,13 +157,17 @@ bool LivingWorld::Key(unsigned char key)
         }
         else if (key == 'y')
         {
-            Transfer(stock, m_PlayerInventory, I::Meat, Price(I::Meat, true));
+            Transfer(
+                stock, m_PlayerInventory, I::Meat, Price(I::Meat, true, merchant->state.villageId));
         }
         else if (m_PlayerEquipment < 5)
         {
             if (m_PlayerInventory.Item(I::Weapon) == 0)
             {
-                Transfer(stock, m_PlayerInventory, I::Weapon, Price(I::Weapon, true));
+                Transfer(stock,
+                         m_PlayerInventory,
+                         I::Weapon,
+                         Price(I::Weapon, true, merchant->state.villageId));
             }
             if (m_PlayerInventory.Item(I::Weapon) > 0)
             {
@@ -239,12 +175,14 @@ bool LivingWorld::Key(unsigned char key)
                 ++m_PlayerEquipment;
                 m_PlayerMaxHp += 8;
                 m_PlayerHp = std::min(m_PlayerMaxHp, m_PlayerHp + 8);
+                m_VillageEconomies[merchant->state.villageId].trades += m_Trades - before;
                 Log("무기 강화 완료: " + std::to_string(m_PlayerEquipment) + "단계");
                 return true;
             }
         }
         if (before != m_Trades)
         {
+            m_VillageEconomies[merchant->state.villageId].trades += m_Trades - before;
             merchant->state.relationship = std::min(100, merchant->state.relationship + 5);
             Log(merchant->Name() + "과(와) 거래했습니다. 소지금 " +
                 std::to_string(m_PlayerInventory.money) + "전");
