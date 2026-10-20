@@ -1,0 +1,1873 @@
+{
+  "schema_version": 1,
+  "kit_version": "1.0",
+  "style": "Korean Three Kingdoms inspired, fictional geography, not a historical reconstruction",
+  "units": "meter",
+  "authoring_axes": {
+    "up": "+Z",
+    "forward": "-Y",
+    "right": "+X"
+  },
+  "glb_axes": {
+    "up": "+Y",
+    "forward": "+Z",
+    "right": "+X"
+  },
+  "base_character_height": 3.0,
+  "head_height": 1.0,
+  "head_interval_z": [
+    2.0,
+    3.0
+  ],
+  "origin": "feet center for NPC modules; ground center for environment",
+  "indices": "slot-local stable 1-based; 0 absent; never use object order or glTF mesh array index",
+  "required_slots": [
+    "body",
+    "head",
+    "face",
+    "torso",
+    "legs",
+    "feet"
+  ],
+  "optional_slots": [
+    "hair",
+    "headwear",
+    "back",
+    "weapon"
+  ],
+  "slot_order": [
+    "body",
+    "head",
+    "face",
+    "hair",
+    "torso",
+    "legs",
+    "feet",
+    "headwear",
+    "back",
+    "weapon"
+  ],
+  "compatibility": {
+    "headwear_1_allowed_hair": [
+      0,
+      1
+    ],
+    "headwear_2_allowed_hair": [
+      0
+    ],
+    "back_1_disallowed_hair": [
+      2,
+      4
+    ],
+    "body_compatibility": "all torsos, legs and footwear share a common fit envelope",
+    "notes": "Validated static presets. Animation deformation and unlisted theoretical combinations require later review."
+  },
+  "materials": {
+    "cloth_palettes": [
+      {
+        "index": 0,
+        "material": "MAT_ClothPalette_0",
+        "linear_rgb": [
+          0.22,
+          0.32,
+          0.34
+        ]
+      },
+      {
+        "index": 1,
+        "material": "MAT_ClothPalette_1",
+        "linear_rgb": [
+          0.36,
+          0.22,
+          0.18
+        ]
+      },
+      {
+        "index": 2,
+        "material": "MAT_ClothPalette_2",
+        "linear_rgb": [
+          0.27,
+          0.28,
+          0.41
+        ]
+      },
+      {
+        "index": 3,
+        "material": "MAT_ClothPalette_3",
+        "linear_rgb": [
+          0.34,
+          0.38,
+          0.22
+        ]
+      },
+      {
+        "index": 4,
+        "material": "MAT_ClothPalette_4",
+        "linear_rgb": [
+          0.38,
+          0.29,
+          0.2
+        ]
+      },
+      {
+        "index": 5,
+        "material": "MAT_ClothPalette_5",
+        "linear_rgb": [
+          0.34,
+          0.24,
+          0.33
+        ]
+      },
+      {
+        "index": 6,
+        "material": "MAT_ClothPalette_6",
+        "linear_rgb": [
+          0.34,
+          0.37,
+          0.38
+        ]
+      }
+    ],
+    "skin_palettes": [
+      {
+        "index": 0,
+        "material": "MAT_Skin",
+        "linear_rgb": [
+          0.6100000143051147,
+          0.38999998569488525,
+          0.23000000417232513
+        ]
+      },
+      {
+        "index": 1,
+        "material": "MAT_Skin_Light",
+        "linear_rgb": [
+          0.7599999904632568,
+          0.550000011920929,
+          0.36000001430511475
+        ]
+      },
+      {
+        "index": 2,
+        "material": "MAT_Skin_Deep",
+        "linear_rgb": [
+          0.38999998569488525,
+          0.23999999463558197,
+          0.15000000596046448
+        ]
+      }
+    ],
+    "replacement": "replace MAT_Cloth with cloth palette and MAT_Skin with skin palette per instance; other materials stay shared"
+  },
+  "assets": [
+    {
+      "mesh": "NPC_Body_Male_01",
+      "slot": "body",
+      "index": 1,
+      "triangles": 108,
+      "vertices": 64,
+      "file": "meshes/NPC_Body_Male_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.86554,
+          -0.14058,
+          1.01
+        ],
+        "max": [
+          0.86554,
+          0.13,
+          2.04
+        ]
+      },
+      "material_slots": [
+        "MAT_Skin"
+      ]
+    },
+    {
+      "mesh": "NPC_Body_Female_01",
+      "slot": "body",
+      "index": 2,
+      "triangles": 108,
+      "vertices": 64,
+      "file": "meshes/NPC_Body_Female_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.79028,
+          -0.14058,
+          1.01
+        ],
+        "max": [
+          0.79028,
+          0.13,
+          2.04
+        ]
+      },
+      "material_slots": [
+        "MAT_Skin"
+      ]
+    },
+    {
+      "mesh": "NPC_Head_Neutral_01",
+      "slot": "head",
+      "index": 1,
+      "triangles": 228,
+      "vertices": 122,
+      "file": "meshes/NPC_Head_Neutral_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.53155,
+          -0.45229,
+          2.0
+        ],
+        "max": [
+          0.53155,
+          0.395,
+          3.0
+        ]
+      },
+      "material_slots": [
+        "MAT_Skin"
+      ]
+    },
+    {
+      "mesh": "NPC_Face_Calm_01",
+      "slot": "face",
+      "index": 1,
+      "triangles": 60,
+      "vertices": 40,
+      "file": "meshes/NPC_Face_Calm_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.2131,
+          -0.3975,
+          2.2905
+        ],
+        "max": [
+          0.2131,
+          -0.357,
+          2.66636
+        ]
+      },
+      "material_slots": [
+        "MAT_Ink",
+        "MAT_Hair",
+        "MAT_Leather"
+      ]
+    },
+    {
+      "mesh": "NPC_Face_Stern_01",
+      "slot": "face",
+      "index": 2,
+      "triangles": 60,
+      "vertices": 40,
+      "file": "meshes/NPC_Face_Stern_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.21396,
+          -0.3975,
+          2.2905
+        ],
+        "max": [
+          0.21396,
+          -0.357,
+          2.67303
+        ]
+      },
+      "material_slots": [
+        "MAT_Ink",
+        "MAT_Hair",
+        "MAT_Leather"
+      ]
+    },
+    {
+      "mesh": "NPC_Face_Kind_01",
+      "slot": "face",
+      "index": 3,
+      "triangles": 60,
+      "vertices": 40,
+      "file": "meshes/NPC_Face_Kind_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.2131,
+          -0.3975,
+          2.2905
+        ],
+        "max": [
+          0.2131,
+          -0.357,
+          2.66636
+        ]
+      },
+      "material_slots": [
+        "MAT_Ink",
+        "MAT_Hair",
+        "MAT_Leather"
+      ]
+    },
+    {
+      "mesh": "NPC_Hair_Short_01",
+      "slot": "hair",
+      "index": 1,
+      "triangles": 58,
+      "vertices": 36,
+      "file": "meshes/NPC_Hair_Short_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.46,
+          -0.4048,
+          2.3
+        ],
+        "max": [
+          0.46,
+          0.4048,
+          3.015
+        ]
+      },
+      "material_slots": [
+        "MAT_Hair"
+      ]
+    },
+    {
+      "mesh": "NPC_Hair_Long_01",
+      "slot": "hair",
+      "index": 2,
+      "triangles": 110,
+      "vertices": 68,
+      "file": "meshes/NPC_Hair_Long_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.49416,
+          -0.4048,
+          1.79
+        ],
+        "max": [
+          0.49416,
+          0.42,
+          3.015
+        ]
+      },
+      "material_slots": [
+        "MAT_Hair"
+      ]
+    },
+    {
+      "mesh": "NPC_Hair_Topknot_01",
+      "slot": "hair",
+      "index": 3,
+      "triangles": 106,
+      "vertices": 64,
+      "file": "meshes/NPC_Hair_Topknot_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.46,
+          -0.4048,
+          2.3
+        ],
+        "max": [
+          0.46,
+          0.4048,
+          3.24
+        ]
+      },
+      "material_slots": [
+        "MAT_Hair",
+        "MAT_Trim"
+      ]
+    },
+    {
+      "mesh": "NPC_Hair_Ponytail_01",
+      "slot": "hair",
+      "index": 4,
+      "triangles": 90,
+      "vertices": 56,
+      "file": "meshes/NPC_Hair_Ponytail_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.46,
+          -0.4048,
+          1.83
+        ],
+        "max": [
+          0.46,
+          0.57461,
+          3.015
+        ]
+      },
+      "material_slots": [
+        "MAT_Hair",
+        "MAT_Trim"
+      ]
+    },
+    {
+      "mesh": "NPC_Hair_Braided_01",
+      "slot": "hair",
+      "index": 5,
+      "triangles": 218,
+      "vertices": 132,
+      "file": "meshes/NPC_Hair_Braided_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.52391,
+          -0.4048,
+          1.74
+        ],
+        "max": [
+          0.52391,
+          0.4048,
+          3.015
+        ]
+      },
+      "material_slots": [
+        "MAT_Hair"
+      ]
+    },
+    {
+      "mesh": "NPC_Torso_WrapTunic_01",
+      "slot": "torso",
+      "index": 1,
+      "triangles": 116,
+      "vertices": 72,
+      "file": "meshes/NPC_Torso_WrapTunic_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.68442,
+          -0.43,
+          0.94
+        ],
+        "max": [
+          0.68442,
+          0.43,
+          1.79291
+        ]
+      },
+      "material_slots": [
+        "MAT_Cloth",
+        "MAT_Leather",
+        "MAT_Ivory",
+        "MAT_Bronze"
+      ]
+    },
+    {
+      "mesh": "NPC_Torso_Archer_01",
+      "slot": "torso",
+      "index": 2,
+      "triangles": 140,
+      "vertices": 88,
+      "file": "meshes/NPC_Torso_Archer_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.68442,
+          -0.45468,
+          0.94
+        ],
+        "max": [
+          0.68442,
+          0.43,
+          1.80265
+        ]
+      },
+      "material_slots": [
+        "MAT_Cloth",
+        "MAT_Leather",
+        "MAT_Ivory",
+        "MAT_Bronze"
+      ]
+    },
+    {
+      "mesh": "NPC_Torso_Lamellar_01",
+      "slot": "torso",
+      "index": 3,
+      "triangles": 580,
+      "vertices": 368,
+      "file": "meshes/NPC_Torso_Lamellar_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.68442,
+          -0.43,
+          0.94
+        ],
+        "max": [
+          0.68442,
+          0.43,
+          1.79291
+        ]
+      },
+      "material_slots": [
+        "MAT_Cloth",
+        "MAT_Leather",
+        "MAT_Ivory",
+        "MAT_Bronze",
+        "MAT_Iron"
+      ]
+    },
+    {
+      "mesh": "NPC_Torso_MonkRobe_01",
+      "slot": "torso",
+      "index": 4,
+      "triangles": 128,
+      "vertices": 80,
+      "file": "meshes/NPC_Torso_MonkRobe_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.68442,
+          -0.48949,
+          0.75
+        ],
+        "max": [
+          0.68442,
+          0.43,
+          1.80852
+        ]
+      },
+      "material_slots": [
+        "MAT_Cloth",
+        "MAT_Leather",
+        "MAT_Ivory",
+        "MAT_Bronze",
+        "MAT_Trim"
+      ]
+    },
+    {
+      "mesh": "NPC_Torso_MerchantCoat_01",
+      "slot": "torso",
+      "index": 5,
+      "triangles": 140,
+      "vertices": 88,
+      "file": "meshes/NPC_Torso_MerchantCoat_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.68442,
+          -0.44476,
+          0.81
+        ],
+        "max": [
+          0.68442,
+          0.43,
+          1.79291
+        ]
+      },
+      "material_slots": [
+        "MAT_Cloth",
+        "MAT_Leather",
+        "MAT_Ivory",
+        "MAT_Bronze",
+        "MAT_Trim"
+      ]
+    },
+    {
+      "mesh": "NPC_Torso_Courier_01",
+      "slot": "torso",
+      "index": 6,
+      "triangles": 128,
+      "vertices": 80,
+      "file": "meshes/NPC_Torso_Courier_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.68442,
+          -0.4597,
+          0.94
+        ],
+        "max": [
+          0.68442,
+          0.43,
+          1.79291
+        ]
+      },
+      "material_slots": [
+        "MAT_Cloth",
+        "MAT_Leather",
+        "MAT_Ivory",
+        "MAT_Bronze",
+        "MAT_Trim"
+      ]
+    },
+    {
+      "mesh": "NPC_Legs_LoosePants_01",
+      "slot": "legs",
+      "index": 1,
+      "triangles": 56,
+      "vertices": 32,
+      "file": "meshes/NPC_Legs_LoosePants_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.44,
+          -0.23,
+          0.23
+        ],
+        "max": [
+          0.44,
+          0.23,
+          1.01
+        ]
+      },
+      "material_slots": [
+        "MAT_Cloth"
+      ]
+    },
+    {
+      "mesh": "NPC_Legs_WrappedPants_01",
+      "slot": "legs",
+      "index": 2,
+      "triangles": 224,
+      "vertices": 128,
+      "file": "meshes/NPC_Legs_WrappedPants_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.44,
+          -0.23,
+          0.23
+        ],
+        "max": [
+          0.44,
+          0.23,
+          1.01
+        ]
+      },
+      "material_slots": [
+        "MAT_Cloth",
+        "MAT_Ivory"
+      ]
+    },
+    {
+      "mesh": "NPC_Legs_ArmoredPants_01",
+      "slot": "legs",
+      "index": 3,
+      "triangles": 248,
+      "vertices": 144,
+      "file": "meshes/NPC_Legs_ArmoredPants_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.44,
+          -0.23,
+          0.23
+        ],
+        "max": [
+          0.44,
+          0.23,
+          1.01
+        ]
+      },
+      "material_slots": [
+        "MAT_Cloth",
+        "MAT_Ivory",
+        "MAT_Iron"
+      ]
+    },
+    {
+      "mesh": "NPC_Feet_StrawShoes_01",
+      "slot": "feet",
+      "index": 1,
+      "triangles": 40,
+      "vertices": 24,
+      "file": "meshes/NPC_Feet_StrawShoes_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.39336,
+          -0.3537,
+          -0.0
+        ],
+        "max": [
+          0.39336,
+          0.1737,
+          0.23
+        ]
+      },
+      "material_slots": [
+        "MAT_Thatch"
+      ]
+    },
+    {
+      "mesh": "NPC_Feet_LeatherBoots_01",
+      "slot": "feet",
+      "index": 2,
+      "triangles": 96,
+      "vertices": 56,
+      "file": "meshes/NPC_Feet_LeatherBoots_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.39336,
+          -0.3537,
+          -0.0
+        ],
+        "max": [
+          0.39336,
+          0.1737,
+          0.455
+        ]
+      },
+      "material_slots": [
+        "MAT_Leather"
+      ]
+    },
+    {
+      "mesh": "NPC_Headwear_StrawHat_01",
+      "slot": "headwear",
+      "index": 1,
+      "triangles": 44,
+      "vertices": 24,
+      "file": "meshes/NPC_Headwear_StrawHat_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.6,
+          -0.6,
+          2.895
+        ],
+        "max": [
+          0.6,
+          0.6,
+          3.135
+        ]
+      },
+      "material_slots": [
+        "MAT_Thatch"
+      ]
+    },
+    {
+      "mesh": "NPC_Headwear_Helmet_01",
+      "slot": "headwear",
+      "index": 2,
+      "triangles": 50,
+      "vertices": 29,
+      "file": "meshes/NPC_Headwear_Helmet_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.46602,
+          -0.49,
+          2.685
+        ],
+        "max": [
+          0.46602,
+          0.49,
+          3.22
+        ]
+      },
+      "material_slots": [
+        "MAT_Iron",
+        "MAT_Bronze"
+      ]
+    },
+    {
+      "mesh": "NPC_Back_Quiver_01",
+      "slot": "back",
+      "index": 1,
+      "triangles": 188,
+      "vertices": 116,
+      "file": "meshes/NPC_Back_Quiver_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          0.15,
+          0.19,
+          1.12
+        ],
+        "max": [
+          0.45,
+          0.49,
+          2.18
+        ]
+      },
+      "material_slots": [
+        "MAT_Leather",
+        "MAT_Wood",
+        "MAT_Ivory"
+      ]
+    },
+    {
+      "mesh": "NPC_Back_TradePack_01",
+      "slot": "back",
+      "index": 2,
+      "triangles": 24,
+      "vertices": 16,
+      "file": "meshes/NPC_Back_TradePack_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.35,
+          0.215,
+          1.055
+        ],
+        "max": [
+          0.35,
+          0.585,
+          1.735
+        ]
+      },
+      "material_slots": [
+        "MAT_Leather",
+        "MAT_Trim"
+      ]
+    },
+    {
+      "mesh": "NPC_Back_CourierSatchel_01",
+      "slot": "back",
+      "index": 3,
+      "triangles": 24,
+      "vertices": 16,
+      "file": "meshes/NPC_Back_CourierSatchel_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.24,
+          0.265,
+          1.16
+        ],
+        "max": [
+          0.24,
+          0.5655,
+          1.64
+        ]
+      },
+      "material_slots": [
+        "MAT_Leather",
+        "MAT_Ivory"
+      ]
+    },
+    {
+      "mesh": "NPC_Weapon_Bow_01",
+      "slot": "weapon",
+      "index": 1,
+      "triangles": 92,
+      "vertices": 56,
+      "file": "meshes/NPC_Weapon_Bow_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -1.16401,
+          -0.09031,
+          0.53017
+        ],
+        "max": [
+          -0.80102,
+          -0.02969,
+          1.83963
+        ]
+      },
+      "material_slots": [
+        "MAT_Wood",
+        "MAT_Ivory"
+      ]
+    },
+    {
+      "mesh": "NPC_Weapon_Sword_01",
+      "slot": "weapon",
+      "index": 2,
+      "triangles": 44,
+      "vertices": 28,
+      "file": "meshes/NPC_Weapon_Sword_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          0.605,
+          -0.095,
+          0.475
+        ],
+        "max": [
+          0.895,
+          0.015,
+          1.34
+        ]
+      },
+      "material_slots": [
+        "MAT_Iron",
+        "MAT_Bronze",
+        "MAT_Leather"
+      ]
+    },
+    {
+      "mesh": "NPC_Weapon_Spear_01",
+      "slot": "weapon",
+      "index": 3,
+      "triangles": 40,
+      "vertices": 24,
+      "file": "meshes/NPC_Weapon_Spear_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          0.72397,
+          -0.03828,
+          0.1
+        ],
+        "max": [
+          0.87603,
+          0.03828,
+          3.1
+        ]
+      },
+      "material_slots": [
+        "MAT_Wood",
+        "MAT_Iron"
+      ]
+    },
+    {
+      "mesh": "NPC_Weapon_Staff_01",
+      "slot": "weapon",
+      "index": 4,
+      "triangles": 48,
+      "vertices": 28,
+      "file": "meshes/NPC_Weapon_Staff_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          0.7,
+          -0.1,
+          0.1
+        ],
+        "max": [
+          0.9,
+          0.1,
+          2.425
+        ]
+      },
+      "material_slots": [
+        "MAT_Wood",
+        "MAT_Bronze"
+      ]
+    },
+    {
+      "mesh": "ENV_Building_ThatchHouse_01",
+      "slot": "building",
+      "index": 1,
+      "triangles": 428,
+      "vertices": 264,
+      "file": "meshes/ENV_Building_ThatchHouse_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -2.5,
+          -2.35,
+          0.0
+        ],
+        "max": [
+          2.5,
+          2.0,
+          3.85
+        ]
+      },
+      "material_slots": [
+        "MAT_Stone",
+        "MAT_Wood",
+        "MAT_Plaster",
+        "MAT_Leather",
+        "MAT_Thatch"
+      ]
+    },
+    {
+      "mesh": "ENV_Building_TileHouse_01",
+      "slot": "building",
+      "index": 2,
+      "triangles": 1148,
+      "vertices": 744,
+      "file": "meshes/ENV_Building_TileHouse_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -2.5,
+          -2.35,
+          0.0
+        ],
+        "max": [
+          2.5,
+          2.00272,
+          3.85
+        ]
+      },
+      "material_slots": [
+        "MAT_Stone",
+        "MAT_Wood",
+        "MAT_Plaster",
+        "MAT_Leather",
+        "MAT_Tile"
+      ]
+    },
+    {
+      "mesh": "ENV_Building_TempleHall_01",
+      "slot": "building",
+      "index": 3,
+      "triangles": 1664,
+      "vertices": 1080,
+      "file": "meshes/ENV_Building_TempleHall_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -4.2,
+          -3.41,
+          0.0
+        ],
+        "max": [
+          4.2,
+          2.6021,
+          5.25
+        ]
+      },
+      "material_slots": [
+        "MAT_Stone",
+        "MAT_Wood",
+        "MAT_Plaster",
+        "MAT_Tile",
+        "MAT_Bronze"
+      ]
+    },
+    {
+      "mesh": "ENV_Building_TempleGate_01",
+      "slot": "building",
+      "index": 4,
+      "triangles": 1016,
+      "vertices": 656,
+      "file": "meshes/ENV_Building_TempleGate_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -2.5,
+          -2.35,
+          0.0
+        ],
+        "max": [
+          2.5,
+          2.00272,
+          3.85
+        ]
+      },
+      "material_slots": [
+        "MAT_Stone",
+        "MAT_Wood",
+        "MAT_Plaster",
+        "MAT_Tile"
+      ]
+    },
+    {
+      "mesh": "ENV_Building_MarketStall_01",
+      "slot": "building",
+      "index": 5,
+      "triangles": 228,
+      "vertices": 136,
+      "file": "meshes/ENV_Building_MarketStall_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -1.85,
+          -1.0,
+          0.0
+        ],
+        "max": [
+          1.85,
+          1.0,
+          3.45
+        ]
+      },
+      "material_slots": [
+        "MAT_Wood",
+        "MAT_Thatch",
+        "MAT_Dry",
+        "MAT_Hope"
+      ]
+    },
+    {
+      "mesh": "ENV_Building_WoodPagoda_01",
+      "slot": "building",
+      "index": 6,
+      "triangles": 1328,
+      "vertices": 860,
+      "file": "meshes/ENV_Building_WoodPagoda_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -1.375,
+          -1.32907,
+          0.0
+        ],
+        "max": [
+          1.375,
+          1.32907,
+          5.4
+        ]
+      },
+      "material_slots": [
+        "MAT_Stone",
+        "MAT_Wood",
+        "MAT_Tile",
+        "MAT_Bronze"
+      ]
+    },
+    {
+      "mesh": "ENV_Building_WarRuin_01",
+      "slot": "building",
+      "index": 7,
+      "triangles": 200,
+      "vertices": 124,
+      "file": "meshes/ENV_Building_WarRuin_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -1.29,
+          -0.7159,
+          -0.04
+        ],
+        "max": [
+          1.29,
+          0.94802,
+          2.00917
+        ]
+      },
+      "material_slots": [
+        "MAT_Stone",
+        "MAT_Wood"
+      ]
+    },
+    {
+      "mesh": "ENV_Tree_PineTall_01",
+      "slot": "tree",
+      "index": 1,
+      "triangles": 136,
+      "vertices": 80,
+      "file": "meshes/ENV_Tree_PineTall_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -1.28691,
+          -1.18928,
+          -0.00557
+        ],
+        "max": [
+          1.2869,
+          1.32,
+          4.547
+        ]
+      },
+      "material_slots": [
+        "MAT_Wood",
+        "MAT_Pine"
+      ]
+    },
+    {
+      "mesh": "ENV_Tree_PineBent_01",
+      "slot": "tree",
+      "index": 2,
+      "triangles": 136,
+      "vertices": 80,
+      "file": "meshes/ENV_Tree_PineBent_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -1.28691,
+          -1.18928,
+          -0.0068
+        ],
+        "max": [
+          1.49944,
+          1.32,
+          4.123
+        ]
+      },
+      "material_slots": [
+        "MAT_Wood",
+        "MAT_Pine"
+      ]
+    },
+    {
+      "mesh": "ENV_Tree_Broadleaf_01",
+      "slot": "tree",
+      "index": 3,
+      "triangles": 384,
+      "vertices": 206,
+      "file": "meshes/ENV_Tree_Broadleaf_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -1.69616,
+          -1.4,
+          -0.0068
+        ],
+        "max": [
+          1.74616,
+          1.45,
+          4.75
+        ]
+      },
+      "material_slots": [
+        "MAT_Wood",
+        "MAT_Leaf",
+        "MAT_Pine"
+      ]
+    },
+    {
+      "mesh": "ENV_Tree_DeadTree_01",
+      "slot": "tree",
+      "index": 4,
+      "triangles": 104,
+      "vertices": 62,
+      "file": "meshes/ENV_Tree_DeadTree_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.95974,
+          -0.43383,
+          -0.0068
+        ],
+        "max": [
+          0.90686,
+          0.18054,
+          3.60755
+        ]
+      },
+      "material_slots": [
+        "MAT_Wood"
+      ]
+    },
+    {
+      "mesh": "ENV_Rock_Cluster_01",
+      "slot": "rock",
+      "index": 1,
+      "triangles": 40,
+      "vertices": 24,
+      "file": "meshes/ENV_Rock_Cluster_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.74237,
+          -0.55292,
+          -0.02
+        ],
+        "max": [
+          0.74237,
+          0.55292,
+          0.82
+        ]
+      },
+      "material_slots": [
+        "MAT_Stone",
+        "MAT_Moss"
+      ]
+    },
+    {
+      "mesh": "ENV_Rock_Cluster_02",
+      "slot": "rock",
+      "index": 2,
+      "triangles": 40,
+      "vertices": 24,
+      "file": "meshes/ENV_Rock_Cluster_02.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.90337,
+          -0.63798,
+          -0.04
+        ],
+        "max": [
+          0.90337,
+          0.63798,
+          1.64
+        ]
+      },
+      "material_slots": [
+        "MAT_Stone",
+        "MAT_Moss"
+      ]
+    },
+    {
+      "mesh": "ENV_Rock_Cluster_03",
+      "slot": "rock",
+      "index": 3,
+      "triangles": 100,
+      "vertices": 54,
+      "file": "meshes/ENV_Rock_Cluster_03.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -1.13176,
+          -0.85,
+          -0.06
+        ],
+        "max": [
+          1.13176,
+          0.85,
+          2.46
+        ]
+      },
+      "material_slots": [
+        "MAT_Stone",
+        "MAT_Moss"
+      ]
+    },
+    {
+      "mesh": "ENV_Foliage_Grass_01",
+      "slot": "foliage",
+      "index": 1,
+      "triangles": 18,
+      "vertices": 54,
+      "file": "meshes/ENV_Foliage_Grass_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.28079,
+          -0.28253,
+          0.0
+        ],
+        "max": [
+          0.37702,
+          0.23518,
+          0.63157
+        ]
+      },
+      "material_slots": [
+        "MAT_Leaf"
+      ]
+    },
+    {
+      "mesh": "ENV_Foliage_DryGrass_01",
+      "slot": "foliage",
+      "index": 2,
+      "triangles": 18,
+      "vertices": 54,
+      "file": "meshes/ENV_Foliage_DryGrass_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.42485,
+          -0.26221,
+          0.0
+        ],
+        "max": [
+          0.419,
+          0.29776,
+          0.59643
+        ]
+      },
+      "material_slots": [
+        "MAT_Dry"
+      ]
+    },
+    {
+      "mesh": "ENV_Foliage_Reeds_01",
+      "slot": "foliage",
+      "index": 3,
+      "triangles": 198,
+      "vertices": 162,
+      "file": "meshes/ENV_Foliage_Reeds_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.42351,
+          -0.31533,
+          0.0
+        ],
+        "max": [
+          0.27608,
+          0.32225,
+          0.99639
+        ]
+      },
+      "material_slots": [
+        "MAT_Dry",
+        "MAT_Thatch"
+      ]
+    },
+    {
+      "mesh": "ENV_Foliage_Wildflowers_01",
+      "slot": "foliage",
+      "index": 4,
+      "triangles": 198,
+      "vertices": 162,
+      "file": "meshes/ENV_Foliage_Wildflowers_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.19068,
+          -0.28807,
+          0.0
+        ],
+        "max": [
+          0.52124,
+          0.39037,
+          0.68216
+        ]
+      },
+      "material_slots": [
+        "MAT_Leaf",
+        "MAT_Hope"
+      ]
+    },
+    {
+      "mesh": "ENV_Shrub_01",
+      "slot": "shrub",
+      "index": 1,
+      "triangles": 100,
+      "vertices": 60,
+      "file": "meshes/ENV_Shrub_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.90069,
+          -0.52334,
+          -0.05
+        ],
+        "max": [
+          0.89171,
+          0.61149,
+          0.75
+        ]
+      },
+      "material_slots": [
+        "MAT_Pine"
+      ]
+    },
+    {
+      "mesh": "ENV_Shrub_02",
+      "slot": "shrub",
+      "index": 2,
+      "triangles": 100,
+      "vertices": 60,
+      "file": "meshes/ENV_Shrub_02.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.58651,
+          -0.69914,
+          -0.05
+        ],
+        "max": [
+          0.94081,
+          0.60516,
+          0.75
+        ]
+      },
+      "material_slots": [
+        "MAT_Leaf"
+      ]
+    },
+    {
+      "mesh": "ENV_Prop_Fence_01",
+      "slot": "prop",
+      "index": 1,
+      "triangles": 80,
+      "vertices": 48,
+      "file": "meshes/ENV_Prop_Fence_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -1.57361,
+          -0.085,
+          0.0
+        ],
+        "max": [
+          1.57361,
+          0.085,
+          1.3
+        ]
+      },
+      "material_slots": [
+        "MAT_Wood"
+      ]
+    },
+    {
+      "mesh": "ENV_Prop_Footbridge_01",
+      "slot": "prop",
+      "index": 2,
+      "triangles": 228,
+      "vertices": 144,
+      "file": "meshes/ENV_Prop_Footbridge_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -1.2,
+          -1.6,
+          0.0
+        ],
+        "max": [
+          1.2,
+          1.6,
+          1.1
+        ]
+      },
+      "material_slots": [
+        "MAT_Wood"
+      ]
+    },
+    {
+      "mesh": "ENV_Prop_StoneLantern_01",
+      "slot": "prop",
+      "index": 3,
+      "triangles": 264,
+      "vertices": 168,
+      "file": "meshes/ENV_Prop_StoneLantern_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.475,
+          -0.43644,
+          0.0
+        ],
+        "max": [
+          0.475,
+          0.43644,
+          2.8
+        ]
+      },
+      "material_slots": [
+        "MAT_Stone",
+        "MAT_Hope",
+        "MAT_Tile"
+      ]
+    },
+    {
+      "mesh": "ENV_Prop_Well_01",
+      "slot": "prop",
+      "index": 4,
+      "triangles": 200,
+      "vertices": 128,
+      "file": "meshes/ENV_Prop_Well_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.96062,
+          -0.825,
+          -0.0
+        ],
+        "max": [
+          0.96062,
+          0.825,
+          2.18
+        ]
+      },
+      "material_slots": [
+        "MAT_Stone",
+        "MAT_Wood",
+        "MAT_Thatch"
+      ]
+    },
+    {
+      "mesh": "ENV_Prop_Crate_01",
+      "slot": "prop",
+      "index": 5,
+      "triangles": 36,
+      "vertices": 24,
+      "file": "meshes/ENV_Prop_Crate_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.47,
+          -0.45,
+          0.0
+        ],
+        "max": [
+          0.47,
+          0.4,
+          0.84
+        ]
+      },
+      "material_slots": [
+        "MAT_Wood",
+        "MAT_Leather"
+      ]
+    },
+    {
+      "mesh": "ENV_Prop_StorageJar_01",
+      "slot": "prop",
+      "index": 6,
+      "triangles": 108,
+      "vertices": 60,
+      "file": "meshes/ENV_Prop_StorageJar_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -0.38042,
+          -0.4,
+          0.0
+        ],
+        "max": [
+          0.38042,
+          0.4,
+          0.845
+        ]
+      },
+      "material_slots": [
+        "MAT_Plaster",
+        "MAT_Leather"
+      ]
+    },
+    {
+      "mesh": "ENV_Terrain_GroundPatch_01",
+      "slot": "terrain",
+      "index": 1,
+      "triangles": 14,
+      "vertices": 9,
+      "file": "meshes/ENV_Terrain_GroundPatch_01.glb",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "bounds_blender": {
+        "min": [
+          -3.0,
+          -3.0,
+          -0.3
+        ],
+        "max": [
+          3.0,
+          3.0,
+          0.15
+        ]
+      },
+      "material_slots": [
+        "MAT_Earth"
+      ]
+    }
+  ],
+  "npc_preset_count": 210,
+  "source_names": "LivingWorld.cpp and LivingWorldSettlements.cpp snapshot 2026-10-20",
+  "runtime_integration": false,
+  "rigged": false,
+  "animated": false
+}

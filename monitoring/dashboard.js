@@ -6,7 +6,7 @@
     const escape = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[c]);
     const number = value => Number.isFinite(value) ? value.toLocaleString("ko-KR", {maximumFractionDigits: 1}) : "—";
     const weights = {survival:"생존", wealth:"재산", aggression:"공격성", plunder:"약탈", trade:"거래", hunt:"사냥", exploration:"탐험", enlightenment:"깨달음", faith:"신앙", loyalty:"충성", fear:"공포", greed:"탐욕", mercy:"자비", social:"교류", crime:"범죄"};
-    const actions = {idle:"대기", hunt:"사냥", trade:"거래", attack:"전투", plunder:"유품 회수", escape:"도주", rest:"휴식", meditate:"수행", patrol:"순찰", explore:"채집", heal:"치료"};
+    const actions = {idle:"대기", hunt:"사냥", trade:"거래", attack:"전투", plunder:"유품 회수", escape:"도주", rest:"휴식", meditate:"수행", patrol:"순찰", explore:"채집", heal:"치료", deliver:"편지 배달", migrate:"이주"};
     let state = null;
     let stream = null;
     let selected = "";
@@ -52,7 +52,7 @@
             !data.npcs.every(n => typeof n.id === "string" && typeof n.name === "string" && typeof n.village_id === "string" &&
                 typeof n.village_name === "string" && typeof n.job === "string" && typeof n.action === "string" && typeof n.alive === "boolean" &&
                 numeric(n, ["hp", "max_hp", "stamina", "money", "assets", "equipment", "skill", "enlightenment", "faith", "relationship", "crime", "wanted", "guard_risk", "respawn_protection_s"]) && n.max_hp > 0 &&
-                position(n.position) && position(n.home) && inventory(n.inventory) && numeric(n.weights, Object.keys(weights)) && numeric(n.scores, Object.keys(actions)) && n.target && typeof n.target.name === "string") ||
+                position(n.position) && position(n.home) && inventory(n.inventory) && numeric(n.weights, Object.keys(weights)) && numeric(n.scores, Object.keys(actions).filter(key => !["deliver", "migrate"].includes(key))) && n.target && typeof n.target.name === "string") ||
             !data.mobs.every(m => typeof m.id === "string" && typeof m.name === "string" && typeof m.alive === "boolean" && position(m.position) && numeric(m, ["hp", "max_hp", "respawn_s"])))
         {
             throw new Error("개체 또는 마을 데이터가 올바르지 않습니다.");
@@ -60,6 +60,15 @@
         if (data.totals.villages !== data.villages.length || data.totals.npcs !== data.npcs.length || data.totals.mobs !== data.mobs.length ||
             new Set(data.npcs.map(n => n.id)).size !== data.npcs.length)
             throw new Error("전체 개수 또는 NPC 식별자가 맞지 않습니다.");
+        const news = items => items === undefined || (Array.isArray(items) && items.every(n =>
+            typeof n.village_name === "string" && typeof n.via === "string" && typeof n.fresh === "boolean" &&
+            numeric(n, ["age_s", "security", "commerce", "hunting", "spirituality", "vacant_homes"])));
+        if ((data.navigation_radius !== undefined && (!Number.isFinite(data.navigation_radius) || data.navigation_radius < 1 || data.navigation_radius > 10000)) ||
+            (data.roads !== undefined && (!Array.isArray(data.roads) || !data.roads.every(r => position(r.from) && position(r.to)))) ||
+            (data.houses !== undefined && (!Array.isArray(data.houses) || !data.houses.every(h => position(h.position) && typeof h.id === "string"))) ||
+            (data.letters !== undefined && (!Array.isArray(data.letters) || !data.letters.every(l => typeof l.id === "string" && Number.isFinite(l.elapsed_s) && ["queued", "carried", "delivered"].includes(l.state)))) ||
+            !data.npcs.every(n => news(n.known_news)) || !data.villages.every(v => news(v.known_news)))
+            throw new Error("주택·우편·소식 데이터가 올바르지 않습니다.");
         return data;
     }
 
@@ -131,7 +140,10 @@
             ["생존 몹", t.mobs_alive, `전체 ${number(t.mobs)}개체`],
             ["리젠 대기", t.mobs_respawning, "멧돼지 5초 · 원혼 7초"],
             ["누적 거래", t.trades, "이번 실행의 물품 이전"],
-            ["NPC 사망", t.npc_deaths, "누적 사망 · 인구 유지"]
+            ["NPC 사망", t.npc_deaths, "누적 사망 · 인구 유지"],
+            ["주택", t.houses, `입주 ${number(t.homes_occupied)} · 예약 ${number(t.homes_reserved)}`],
+            ["편지 배달", t.letters_delivered, `미배달 ${number(t.letters_pending)}통`],
+            ["이주 완료", t.migrations, "도착 후 소속·집 변경"]
         ];
         $("totals").innerHTML = cards.map(([label, value, hint]) => `<div class="stat"><div class="label">${label}</div><strong>${number(value)}</strong><div class="hint">${escape(hint)}</div></div>`).join("");
         const signature = JSON.stringify(state.villages.map(v => [v.id, v.name]));
@@ -146,11 +158,13 @@
             <button class="village ${$("villageFilter").value === v.id ? "selected" : ""}" data-village="${escape(v.id)}" aria-label="${escape(v.name)} 주민 보기">
                 <div class="village-head"><span class="village-name">${escape(v.name)}</span><span class="security ${v.security_index < 70 ? "danger" : ""}">치안 ${number(v.security_index)}</span></div>
                 ${progress(v.avg_hp_pct)}
-                <div class="village-grid"><span>소속 주민<b>${number(v.residents)}명</b></span><span>현재 체류<b>${number(v.present_npcs)}명</b></span><span>총자산<b>${number(v.assets)}전</b></span><span>평균 체력<b>${number(v.avg_hp_pct)}%</b></span><span>경비 / 수배<b>${number(v.guards_present)} / ${number(v.wanted_present)}</b></span><span>누적 거래<b>${number(v.trades)}회</b></span><span>평균 깨달음<b>${number(v.avg_enlightenment)}</b></span><span>권역 몹<b>${number(v.mobs_alive)} / ${number(v.mobs)}</b></span></div>
+                <div class="village-grid"><span>소속 주민<b>${number(v.residents)}명</b></span><span>현재 체류<b>${number(v.present_npcs)}명</b></span><span>총자산<b>${number(v.assets)}전</b></span><span>평균 체력<b>${number(v.avg_hp_pct)}%</b></span><span>경비 / 수배<b>${number(v.guards_present)} / ${number(v.wanted_present)}</b></span><span>누적 거래<b>${number(v.trades)}회</b></span><span>평균 깨달음<b>${number(v.avg_enlightenment)}</b></span><span>권역 몹<b>${number(v.mobs_alive)} / ${number(v.mobs)}</b></span><span>집 / 빈집<b>${number(v.houses)} / ${number(v.vacant_homes)}</b></span><span>전입 / 전출 예정<b>${number(v.incoming)} / ${number(v.outgoing)}</b></span></div>
+                <div class="prices">전해 들은 소식: ${escape((v.known_news ?? []).filter(n => n.fresh).map(n => n.village_name).join(" · ") || "—")}</div>
                 <div class="prices">기준 시세 · 고기 ${number(v.prices.meat)} / 가죽 ${number(v.prices.hide)} / 약초 ${number(v.prices.herb)} / 무기 ${number(v.prices.weapon)}</div>
             </button>`).join("");
         renderNpcs();
         renderMap();
+        renderLetters();
         $("mobCount").textContent = `생존 ${t.mobs_alive} / 전체 ${t.mobs}`;
         $("mobRows").innerHTML = state.mobs.map(m => `<tr><td>${escape(m.name)} <span class="muted">#${escape(m.id)}</span></td><td>${escape(state.villages.find(v => v.id === m.village_id)?.name ?? "—")}</td><td class="${m.alive ? "" : "danger-text"}">${m.alive ? "생존" : `리젠 ${number(m.respawn_s)}초`}</td><td>${number(m.hp)} / ${number(m.max_hp)}</td></tr>`).join("");
         $("events").innerHTML = state.events.length ? state.events.map(text => `<li>${escape(text)}</li>`).join("") : '<li class="muted">최근 사건 없음</li>';
@@ -185,28 +199,58 @@
     {
         const n = state?.npcs.find(n => n.id === selected);
         if (!n) { $("detail").textContent = "NPC 목록에서 이름을 선택하세요."; return; }
-        const values = [["소속 마을", n.village_name], ["직업", n.job], ["현재 행동", n.action], ["목표", n.target.name || "거점 / 자유 행동"], ["소지금", `${number(n.money)}전`], ["총자산", `${number(n.assets)}전`], ["기력", number(n.stamina)], ["깨달음 / 신앙", `${number(n.enlightenment)} / ${number(n.faith)}`], ["장비 / 숙련", `+${n.equipment} / ${number(n.skill)}`], ["플레이어 관계", number(n.relationship)], ["범죄 / 수배", `${number(n.crime)} / ${number(n.wanted)}`], ["경비 위험", number(n.guard_risk)]];
+        const values = [["소속 마을", n.village_name], ["개인 주택", n.home_id ? `${n.home_id}번지` : "—"], ["이주 목적지", n.migration_target_name || "없음"], ["운반 중 편지", n.letter_id ? `#${n.letter_id}` : "없음"], ["직업", n.job], ["현재 행동", n.action], ["목표", n.target.name || "거점 / 자유 행동"], ["소지금", `${number(n.money)}전`], ["총자산", `${number(n.assets)}전`], ["기력", number(n.stamina)], ["깨달음 / 신앙", `${number(n.enlightenment)} / ${number(n.faith)}`], ["장비 / 숙련", `+${n.equipment} / ${number(n.skill)}`], ["플레이어 관계", number(n.relationship)], ["범죄 / 수배", `${number(n.crime)} / ${number(n.wanted)}`], ["경비 위험", number(n.guard_risk)]];
         $("detail").innerHTML = `<div class="detail-title">${escape(n.name)}</div><div class="muted">ID ${escape(n.id)} · ${n.alive ? "생존" : "사망"} ${n.respawn_protection_s > 0 ? `/ 부활 보호 ${number(n.respawn_protection_s)}초` : ""}</div><div class="detail-grid">${values.map(([label, value]) => `<div><div class="label">${label}</div><b>${escape(value)}</b></div>`).join("")}</div><div class="muted">위치 (${number(n.position.x)}, ${number(n.position.y)}) · 거점 (${number(n.home.x)}, ${number(n.home.y)})</div><div class="subheading">인벤토리</div><div>고기 ${number(n.inventory.meat)} · 가죽 ${number(n.inventory.hide)} · 약초 ${number(n.inventory.herb)} · 무기 ${number(n.inventory.weapon)}</div><div class="subheading">행동 가중치</div>${Object.entries(weights).map(([key, label]) => `<div class="weight"><span>${label}</span>${progress(n.weights[key])}<span>${number(n.weights[key])}</span></div>`).join("")}<div class="subheading">판단 점수 · 높은 순</div>${Object.entries(n.scores).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([key, score]) => `<div>${escape(actions[key] ?? key)} <span class="muted">${number(score)}</span></div>`).join("")}`;
+        $("detail").innerHTML += `<div class="subheading">이주 판단 / 들은 소식</div><p>${escape(n.migration_reason || "아직 이주를 결정하지 않았습니다.")}</p>` +
+            (n.known_news ?? []).map(info => `<div class="news-item"><b>${escape(info.village_name)}</b> · ${number(info.age_s)}초 전 ${info.fresh ? "" : "(오래된 소식)"}<div class="muted">${escape(info.via)}</div><div>장사 ${number(info.commerce)} · 사냥 ${number(info.hunting)} · 수행 ${number(info.spirituality)} · 치안 ${number(info.security)} · 빈집 ${number(info.vacant_homes)}</div></div>`).join("");
+    }
+
+    function renderLetters()
+    {
+        const letters = [...(state.letters ?? [])].sort((a, b) =>
+            Number(a.state === "delivered") - Number(b.state === "delivered") || Number(b.id) - Number(a.id));
+        const villageName = id => state.villages.find(v => v.id === id)?.name ?? id;
+        const labels = {queued:"역참 대기", carried:"운반 중", delivered:"전달 완료"};
+        $("letterCount").textContent = `미배달 ${number(state.totals.letters_pending)} · 누적 배달 ${number(state.totals.letters_delivered)}통`;
+        $("letterRows").innerHTML = letters.slice(0, 24).map(l => `<tr><td>#${escape(l.id)}</td><td>${escape(villageName(l.from))} → ${escape(villageName(l.to))}</td><td>${escape(l.carrier_name || "배정 대기")}</td><td>${labels[l.state]}</td><td>${number(l.elapsed_s)}초</td></tr>`).join("") || '<tr><td colspan="5" class="empty">첫 편지는 월드 시간 30초에 발송됩니다.</td></tr>';
     }
 
     function renderMap()
     {
-        const point = p => p && Number.isFinite(p.x) && Number.isFinite(p.y) && Math.abs(p.x) <= 24 && Math.abs(p.y) <= 24;
-        let content = '<path d="M-22 0H22M0-22V22" stroke="#263943" stroke-width=".12"/><rect x="-22" y="-22" width="44" height="44" fill="none" stroke="#30444d" stroke-width=".12"/>';
+        const radius = state.navigation_radius ?? 22;
+        const unit = radius / 22;
+        const bound = radius + 5 * unit;
+        $("map").setAttribute("viewBox", `${-bound} ${-bound} ${bound * 2} ${bound * 2}`);
+        $("map").style.setProperty("--map-label-size", `${1.35 * unit}px`);
+        const point = p => p && Number.isFinite(p.x) && Number.isFinite(p.y) && Math.abs(p.x) <= radius && Math.abs(p.y) <= radius;
+        let content = `<rect x="${-radius}" y="${-radius}" width="${radius * 2}" height="${radius * 2}" fill="none" stroke="#30444d" stroke-width="${.12 * unit}"/>`;
         for (const v of state.villages)
         {
             if (!point(v.position)) continue;
-            content += `<rect x="${v.position.x - v.radius}" y="${v.position.y - v.radius}" width="${v.radius * 2}" height="${v.radius * 2}" rx=".5" fill="#22423e" opacity=".6"/><text x="${v.position.x}" y="${v.position.y - v.radius - .7}">${escape(v.name)}</text>`;
+            content += `<rect x="${v.position.x - v.radius}" y="${v.position.y - v.radius}" width="${v.radius * 2}" height="${v.radius * 2}" rx="1" fill="#22423e" opacity=".6"/>`;
+        }
+        for (const road of state.roads ?? [])
+        {
+            if (point(road.from) && point(road.to)) content += `<path d="M${road.from.x} ${road.from.y}L${road.to.x} ${road.to.y}" fill="none" stroke="#665d46" stroke-width="${.2 * unit}"/>`;
+        }
+        for (const h of state.houses ?? [])
+        {
+            if (!point(h.position)) continue;
+            content += `<rect x="${h.position.x - .8}" y="${h.position.y - .8}" width="1.6" height="1.6" fill="${h.resident_id ? "#bba079" : h.reserved_by ? "#bd94d9" : "#52665e"}"><title>#${escape(h.id)} ${escape(h.owner_name || "빈집")}${h.reserved_by ? " · 입주 예정" : ""}</title></rect>`;
         }
         for (const m of state.mobs)
         {
-            if (point(m.position)) content += `<circle cx="${m.position.x}" cy="${m.position.y}" r=".32" fill="${m.alive ? "#e9bd77" : "none"}" stroke="#e9bd77" stroke-width=".12"><title>${escape(m.name)} #${escape(m.id)} ${m.alive ? "생존" : "리젠 대기"}</title></circle>`;
+            if (point(m.position)) content += `<circle cx="${m.position.x}" cy="${m.position.y}" r="${.23 * unit}" fill="${m.alive ? "#e9bd77" : "none"}" stroke="#e9bd77" stroke-width="${.1 * unit}"><title>${escape(m.name)} #${escape(m.id)} ${m.alive ? "생존" : "리젠 대기"}</title></circle>`;
         }
         for (const n of state.npcs)
         {
-            if (point(n.position)) content += `<circle class="npc" data-npc="${escape(n.id)}" cx="${n.position.x}" cy="${n.position.y}" r="${n.id === selected ? .6 : .35}" fill="${n.job_key === "raider" ? "#e58c76" : "#73d9c2"}" stroke="${n.id === selected ? "#fff" : "none"}" stroke-width=".15"><title>${escape(n.name)} · ${escape(n.action)}</title></circle>`;
+            if (point(n.position)) content += `<circle class="npc" data-npc="${escape(n.id)}" cx="${n.position.x}" cy="${n.position.y}" r="${(n.id === selected ? .65 : .3) * unit}" fill="${n.job_key === "raider" ? "#e58c76" : n.job_key === "courier" ? "#bd94d9" : "#73d9c2"}" stroke="${n.id === selected ? "#fff" : "none"}" stroke-width="${.15 * unit}"><title>${escape(n.name)} · ${escape(n.action)} · 집 #${escape(n.home_id ?? "—")}</title></circle>`;
         }
-        if (state.player?.present && point(state.player.position)) content += `<circle cx="${state.player.position.x}" cy="${state.player.position.y}" r=".45" fill="#fff"><title>플레이어</title></circle>`;
+        if (state.player?.present && point(state.player.position)) content += `<circle cx="${state.player.position.x}" cy="${state.player.position.y}" r="${.45 * unit}" fill="#fff"><title>플레이어</title></circle>`;
+        for (const v of state.villages)
+        {
+            if (point(v.position)) content += `<text x="${v.position.x}" y="${v.position.y - v.radius - .7 * unit}">${escape(v.name)}</text>`;
+        }
         $("map").innerHTML = content;
     }
 

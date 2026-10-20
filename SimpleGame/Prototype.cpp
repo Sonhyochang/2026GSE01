@@ -46,6 +46,11 @@ Prototype::Prototype(Renderer& renderer)
 {
     Load();
     m_LivingWorld.Initialize();
+    if (!Walkable(m_X, m_Y))
+    {
+        m_X = 0;
+        m_Y = 0;
+    }
     m_CameraX = m_X;
     m_CameraY = m_Y;
     Stream();
@@ -116,10 +121,11 @@ Prototype::Tile Prototype::Generate(Coord x, Coord y)
     // Keep the existing chunk scale; carve connected local activity regions and roads.
     if (LivingWorld::SettlementFloor(static_cast<double>(x), static_cast<double>(y)))
     {
-        t.ground = village || courtyard ? Ground::Stone
+        t.ground = courtyard ? Ground::Stone
                    : LivingWorld::SettlementRoad(static_cast<double>(x), static_cast<double>(y))
                        ? Ground::Road
-                       : Ground::Grass;
+                   : village ? Ground::Stone
+                             : Ground::Grass;
         t.height = courtyard ? 12 : 6;
         t.tree = t.rock = false;
     }
@@ -195,14 +201,9 @@ bool Prototype::Walkable(double x, double y) const
             }
         }
     }
-    // Village huts and the temple building are solid; the south courtyard stays accessible.
-    for (const auto& village : LivingWorld::Villages())
+    if (m_LivingWorld.HousingBlocked(x, y))
     {
-        if (Distance(x, y, village.center.x - 3, village.center.y) < 0.85f ||
-            Distance(x, y, village.center.x, village.center.y + 3) < 0.85f)
-        {
-            return false;
-        }
+        return false;
     }
     const Cell temple = NearestTemple(x, y);
     const double templeX = x - temple.first;
@@ -804,58 +805,6 @@ void Prototype::DrawTree(Point p, unsigned variation, float zoom)
                    {p.x + width, bottom},
                    {p.x + 2 * z, bottom},
                    {0.14f, 0.26f, 0.21f, 1});
-    }
-}
-
-void Prototype::DrawHouse(Point p, float zoom)
-{
-    auto& r = m_Renderer;
-    const float z = zoom;
-    const float w = 40.0f * z;
-    const float h = 34.0f * z;
-    r.Ellipse(p.x, p.y + 8 * z, w * 1.2f, 18 * z, {0.025f, 0.035f, 0.035f, 0.4f});
-    r.Quad({p.x - w * 0.8f, p.y - h},
-           {p.x, p.y - h - 15 * z},
-           {p.x + w * 0.8f, p.y - h},
-           {p.x, p.y - h + 16 * z},
-           {0.42f, 0.37f, 0.26f, 1});
-    r.Quad({p.x - w * 0.8f, p.y - h},
-           {p.x, p.y - h + 16 * z},
-           {p.x, p.y + 12 * z},
-           {p.x - w * 0.8f, p.y - 5 * z},
-           {0.39f, 0.32f, 0.23f, 1});
-    r.Quad({p.x, p.y - h + 16 * z},
-           {p.x + w * 0.8f, p.y - h},
-           {p.x + w * 0.8f, p.y - 5 * z},
-           {p.x, p.y + 12 * z},
-           {0.51f, 0.43f, 0.29f, 1});
-    r.Rect(p.x + 5 * z, p.y - 22 * z, 12 * z, 24 * z, {0.17f, 0.17f, 0.13f, 1});
-    r.Rect(p.x - 22 * z, p.y - 23 * z, 10 * z, 10 * z, {0.80f, 0.54f, 0.25f, 1, 2.8f});
-    const Color roof{0.32f, 0.29f, 0.20f, 1};
-    r.Quad({p.x - w, p.y - h + 4 * z},
-           {p.x - 8 * z, p.y - h - 33 * z},
-           {p.x + w, p.y - h - 8 * z},
-           {p.x + 7 * z, p.y - h + 21 * z},
-           roof);
-    r.Triangle({p.x - w, p.y - h + 4 * z},
-               {p.x - w - 8 * z, p.y - h - 5 * z},
-               {p.x - w + 19 * z, p.y - h - 2 * z},
-               roof);
-    r.Triangle({p.x + w, p.y - h - 8 * z},
-               {p.x + w + 8 * z, p.y - h - 17 * z},
-               {p.x + w - 18 * z, p.y - h - 13 * z},
-               roof);
-    r.Line({p.x - 8 * z, p.y - h - 33 * z},
-           {p.x + w, p.y - h - 8 * z},
-           {0.48f, 0.52f, 0.43f, 1},
-           2 * z);
-    for (int i = 1; i < 7; ++i)
-    {
-        const float t = i / 7.0f;
-        r.Line({p.x - w + (w - 8 * z) * t, p.y - h + 4 * z - 37 * z * t},
-               {p.x + 7 * z + (w - 7 * z) * t, p.y - h + 21 * z - 29 * z * t},
-               Shade(roof, 1.28f),
-               z);
     }
 }
 

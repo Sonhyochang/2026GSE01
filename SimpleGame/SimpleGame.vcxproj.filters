@@ -25,6 +25,8 @@
     <None Include="..\doc\open_world_npc_weight_spec.md" />
     <None Include="..\doc\OPEN_WORLD_PROTOTYPE.md" />
     <None Include="..\doc\WORLD_MONITORING.md" />
+    <None Include="..\doc\ASSET_LOADING.md" />
+    <None Include="..\doc\ASSET_AUTHORING_CONTRACT.md" />
     <None Include="..\monitoring\index.html" />
     <None Include="..\monitoring\dashboard.js" />
     <None Include="..\monitoring\style.css" />
@@ -42,9 +44,12 @@
     <ClInclude Include="FrameProfiler.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
-    <ClInclude Include="MeshCache.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
+    <ClInclude Include="MeshCache.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="ModelMath.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="GltfAsset.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="AssetLibrary.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="ModelRenderer.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="GltfModelActor.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="ShaderProgram.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
@@ -104,14 +109,18 @@
     <ClCompile Include="FrameProfiler.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="MeshCache.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
+    <ClCompile Include="MeshCache.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="GltfAsset.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="AssetLibrary.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="ModelRenderer.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="GltfModelActor.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="ShaderProgram.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="WorldMonitor.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="LivingWorldMonitoring.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="LivingWorldSettlements.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="LivingWorldSociety.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="LivingWorld.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="NpcSimulation.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="OverworldBow.cpp"><Filter>소스 파일</Filter></ClCompile>
@@ -162,6 +171,8 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <None Include="Shaders\Model.vs"><Filter>소스 파일\Shaders</Filter></None>
+    <None Include="Shaders\Model.fs"><Filter>소스 파일\Shaders</Filter></None>
     <None Include="Shaders\SolidRect.fs">
       <Filter>소스 파일\Shaders</Filter>
     </None>

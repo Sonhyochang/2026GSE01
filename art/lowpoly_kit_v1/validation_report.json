@@ -1,0 +1,24 @@
+{
+  "asset_count": 58,
+  "npc_unique_meshes": 31,
+  "environment_unique_meshes": 27,
+  "preset_count": 210,
+  "unique_appearance_signatures": 210,
+  "npc_triangles_min": 666,
+  "npc_triangles_max": 1450,
+  "degenerate_triangle_assets": [],
+  "finite_vertices": true,
+  "origins_at_zero": true,
+  "applied_transforms": true,
+  "preset_references_valid": true,
+  "compatibility_rules_pass": true,
+  "visual_review": [
+    "preview_npc.png",
+    "preview_village.png"
+  ],
+  "game_build_run": false,
+  "game_import_test": false,
+  "animation_test": false,
+  "glb_headers_mesh_counts_extras_triangles_valid": 58,
+  "blender_glb_roundtrip_representative_assets": 4
+}

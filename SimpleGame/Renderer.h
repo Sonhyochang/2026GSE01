@@ -6,6 +6,7 @@
 #include "Dependencies/glew.h"
 #include "PostProcess.h"
 #include "MeshCache.h"
+#include "ModelRenderer.h"
 #include <string>
 #include <cstdint>
 #include <vector>
@@ -43,6 +44,20 @@ public:
                m_Fonts[1].handle;
     }
 
+    AssetLibrary& Assets();
+    bool ReloadAssets();
+    bool Model(const std::string& assetId,
+               const ModelProjection& projection,
+               const ModelStyle& style = {},
+               const std::string& clip = "",
+               float time = 0,
+               const GltfPose* pose = nullptr);
+    bool Appearance(const std::string& key,
+                    const std::string& sourceName,
+                    const ModelProjection& projection,
+                    const std::string& clip,
+                    float time,
+                    const ModelMath::Vec4& tint = {1, 1, 1, 1});
     void Resize(int width, int height);
     void Begin();
     void FinishWorld();
@@ -125,6 +140,9 @@ private:
     GLint m_LinearOutput = -1;
     PostProcess m_PostProcess;
     MeshCache m_MeshCache;
+    AssetLibrary m_Assets;
+    ModelRenderer m_Models;
+    GltfPose m_ModelPose;
     bool m_RenderingHdr = false;
     bool m_InWorld = false;
     bool m_MixedBatching = true;

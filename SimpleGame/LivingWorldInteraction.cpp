@@ -59,6 +59,12 @@ bool LivingWorld::Talk(std::string& speaker, std::string& line)
     {
         switch (s.job)
         {
+            case NpcJob::Courier:
+                line = s.letterId
+                           ? "다른 마을에 소식을 전하러 가는 길입니다. 편지는 제가 직접 전합니다."
+                           : "역참에서 편지를 기다리고 있어요. 길에서 들은 소식도 주민들에게 "
+                             "전하지요.";
+                break;
             case NpcJob::Hunter:
                 line =
                     "숲과 북쪽 사냥터에서 고기와 가죽을 구해요. 마을에서 팔아 장비를 마련하지요.";
@@ -71,7 +77,8 @@ bool LivingWorld::Talk(std::string& speaker, std::string& line)
                     "마을 시장에서는 R로 전리품 판매, Y로 음식 구매, U로 무기 강화를 할 수 있어요.";
                 break;
             case NpcJob::Monk:
-                line = "월명사에서 M을 누르고 마음을 고르시오. 가진 것을 나누는 일도 수행이오.";
+                line = "절이나 마을 수행터에서 M을 누르고 마음을 고르시오. 가진 것을 나누는 일도 "
+                       "수행이오.";
                 break;
             case NpcJob::Guard:
                 line = "살해와 약탈을 목격하면 신고하시오. 수배 20부터 제지하며, 50을 넘으면 "
@@ -86,6 +93,8 @@ bool LivingWorld::Talk(std::string& speaker, std::string& line)
     line += " 지금은 " + std::string(ActionName(s.action)) + " 중입니다. 소지금 " +
             std::to_string(s.inventory.money) + "전, 깨달음 " +
             std::to_string(int(s.enlightenment)) + ".";
+    line += " 제 집은 " + std::string(VillageById(s.villageId).name) + " " +
+            std::to_string(s.homeId) + "번지입니다.";
     return true;
 }
 
@@ -270,9 +279,9 @@ bool LivingWorld::Key(unsigned char key)
     }
     if (key == 'm')
     {
-        if (ActorDistance(m_Player, Temple) > 3)
+        if (ActorDistance(m_Player, MeditationFor(NearestVillage(m_Player).id)) > 3)
         {
-            Log("월명사 마당에서 수행할 수 있습니다. 지도의 절 표식을 따라가세요.");
+            Log("월명사 마당이나 각 마을 수행터에서 수행할 수 있습니다.");
         }
         else if (m_PlayerCooldown <= 0)
         {

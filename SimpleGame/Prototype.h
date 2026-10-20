@@ -91,7 +91,6 @@ private:
     void AddChunkActors(const Cell& cell, const Chunk& chunk);
     void DrawTile(const Tile& tile, const SceneView& view, const Actor& actor);
     void DrawTree(Point p, unsigned variation, float zoom);
-    void DrawHouse(Point p, float zoom);
     void DrawPerson(Point p, Color cloak, bool player, float zoom);
     void DrawHud();
     void Interact();
@@ -118,6 +117,7 @@ private:
     float m_Zoom = 1.0f;
     float m_Time = 0;
     float m_SaveTimer = 0;
+    float m_HeirRetryAt = 0;
     float m_MessageTimer = 10;
     std::uint64_t m_Deaths = 0;
     bool m_Grid = false;

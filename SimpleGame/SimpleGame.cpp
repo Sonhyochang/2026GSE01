@@ -75,6 +75,10 @@ namespace
 
     void SpecialKey(int key, int, int)
     {
+        if (renderer && key == GLUT_KEY_F8)
+        {
+            renderer->ReloadAssets();
+        }
         if (renderer && key == GLUT_KEY_F9)
         {
             renderer->ToggleBatching();
@@ -136,7 +140,7 @@ int main(int argc, char** argv)
     glutInitContextVersion(3, 3);
     // Compatibility is required for the Windows Unicode bitmap font display lists.
     glutInitContextProfile(GLUT_COMPATIBILITY_PROFILE);
-    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA);
+    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH);
     glutInitWindowSize(1280, 800);
     glutCreateWindow("2026GSE01 | The Lives We Leave | Rendering Prototype");
     glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE, GLUT_ACTION_GLUTMAINLOOP_RETURNS);
@@ -167,7 +171,7 @@ int main(int argc, char** argv)
            "T return to village\n"
         << "R sell | Y buy food | U upgrade | H heal | G gift | M meditate | X loot | Z eat\n"
         << "NPC: instant respawn | Boar: 5 seconds | Spirit: 7 seconds\n"
-        << "F9: toggle mixed/reference batching for profiling\n"
+        << "F8: reload GLB catalog and models | F9: toggle mixed/reference batching for profiling\n"
         << "Dialogue is local scripted text. No AI service is connected.\n";
     glutDisplayFunc(Display);
     glutReshapeFunc(Resize);

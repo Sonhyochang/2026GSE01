@@ -24,6 +24,8 @@ namespace
                 return {0.54f, 0.57f, 0.7f, 1};
             case NpcJob::Guard:
                 return {0.25f, 0.49f, 0.73f, 1};
+            case NpcJob::Courier:
+                return {0.7f, 0.43f, 0.8f, 1};
             default:
                 return {0.54f, 0.46f, 0.39f, 1};
         }
@@ -32,7 +34,7 @@ namespace
 
 const char* LivingWorld::JobName(NpcJob job)
 {
-    const char* names[] = {"사냥꾼", "약탈자", "상인", "수행자", "경비병", "주민"};
+    const char* names[] = {"사냥꾼", "약탈자", "상인", "수행자", "경비병", "주민", "전령"};
     return names[static_cast<int>(job)];
 }
 
@@ -48,7 +50,9 @@ const char* LivingWorld::ActionName(NpcAction action)
                            "수행",
                            "순찰",
                            "약초 채집",
-                           "치료"};
+                           "치료",
+                           "편지 배달",
+                           "이주"};
     return names[static_cast<int>(action)];
 }
 
@@ -58,6 +62,19 @@ void LivingWorld::DrawNpc(const WorldNpcActor& npc, const SceneView& view) const
     const auto& s = npc.state;
     const auto p = view.Project(npc.WorldPosition(), Elevation(npc.WorldPosition()));
     const float z = view.zoom;
+    const std::string& clip = s.visualClip;
+    const ModelMath::Vec4 tint =
+        s.flash > 0 ? ModelMath::Vec4{1.5f, 1.2f, 1.1f, 1} : ModelMath::Vec4{1, 1, 1, 1};
+    if (r.Appearance(
+            s.appearanceKey,
+            s.appearanceSourceName,
+            view.ModelAt(npc.WorldPosition(), Elevation(npc.WorldPosition()), 0.5f, s.visualYaw),
+            clip,
+            s.animationTime,
+            tint))
+    {
+        return;
+    }
     const Color cloak = s.flash > 0 ? Color{1, 0.8f, 0.6f, 1} : JobColor(s.job);
     r.Ellipse(p.x, p.y + 2 * z, 10 * z, 4 * z, {0, 0, 0, 0.32f});
     r.Quad({p.x - 6 * z, p.y - 26 * z},
@@ -83,21 +100,19 @@ void LivingWorld::DrawNpc(const WorldNpcActor& npc, const SceneView& view) const
     {
         r.Rect(p.x - 13 * z, p.y - 19 * z, 8 * z, 13 * z, {0.42f, 0.26f, 0.12f, 1});
     }
+    if (s.job == NpcJob::Courier)
+    {
+        r.Rect(p.x + 5 * z, p.y - 24 * z, 12 * z, 9 * z, Pale);
+        r.Line({p.x + 5 * z, p.y - 24 * z}, {p.x + 11 * z, p.y - 19 * z}, Gold, z);
+        r.Line({p.x + 11 * z, p.y - 19 * z}, {p.x + 17 * z, p.y - 24 * z}, Gold, z);
+    }
+    if (s.action == NpcAction::Migrate)
+    {
+        r.Ellipse(p.x - 11 * z, p.y - 22 * z, 7 * z, 9 * z, {0.56f, 0.4f, 0.24f, 1});
+    }
     if (s.action == NpcAction::Meditate)
     {
         r.Ellipse(p.x, p.y - 45 * z, 3 * z, 3 * z, {0.7f, 0.83f, 0.48f, 1, 2});
-    }
-    if (s.respawnGrace > 0)
-    {
-        view.Ring(npc.WorldPosition(), 0.4f, {0.4f, 0.9f, 1, 0.8f, 2});
-    }
-    if (s.hp < s.maxHp || npc.Id() == m_Selected)
-    {
-        view.Bar(p.x - 17 * z, p.y - 48 * z, 34 * z, s.hp / s.maxHp, cloak);
-    }
-    if (npc.Id() == m_Selected)
-    {
-        view.Ring(npc.WorldPosition(), 0.55f, Gold, 1.5f);
     }
 }
 
@@ -109,6 +124,18 @@ void LivingWorld::DrawAnimal(const WorldAnimalActor& animal, const SceneView& vi
     if (animal.hp <= 0)
     {
         r.Ellipse(p.x, p.y, 7 * z, 3 * z, {0.2f, 0.12f, 0.1f, 0.4f});
+        return;
+    }
+    const auto binding = r.Assets().Binding(animal.spirit ? "spirit" : "boar");
+    if (!binding.empty() && view.Model(binding,
+                                       animal.WorldPosition(),
+                                       Elevation(animal.WorldPosition()),
+                                       0.5f,
+                                       0,
+                                       {},
+                                       animal.attacker ? "attack" : "idle",
+                                       view.time))
+    {
         return;
     }
     const Color body = animal.flash > 0 ? Pale
@@ -128,6 +155,18 @@ void LivingWorld::DrawAnimal(const WorldAnimalActor& animal, const SceneView& vi
 
 void LivingWorld::DrawLabels(const SceneView& view) const
 {
+    for (const auto& house : m_Houses)
+    {
+        if (ActorDistance(house.entrance, m_Player) > 4 || !view.Visible(house.position, 90))
+        {
+            continue;
+        }
+        const auto* owner = Npc(house.resident ? house.resident : house.reservedBy);
+        const std::string label =
+            owner ? owner->Name() + (house.resident ? "의 집" : " · 입주 예정") : "빈집";
+        const auto p = view.Project(house.position, Elevation(house.position) + 83);
+        view.renderer.Text(p.x - 38, p.y, label + " #" + std::to_string(house.id), Muted);
+    }
     for (const auto id : m_Npcs)
     {
         const auto* npc = Npc(id);
@@ -135,6 +174,21 @@ void LivingWorld::DrawLabels(const SceneView& view) const
             (id != m_Selected && ActorDistance(npc->WorldPosition(), m_Player) > 6))
         {
             continue;
+        }
+        const auto& s = npc->state;
+        const auto foot = view.Project(npc->WorldPosition(), Elevation(npc->WorldPosition()));
+        const float z = view.zoom;
+        if (s.respawnGrace > 0)
+        {
+            view.Ring(npc->WorldPosition(), 0.4f, {0.4f, 0.9f, 1, 0.8f, 2});
+        }
+        if (s.hp < s.maxHp || id == m_Selected)
+        {
+            view.Bar(foot.x - 17 * z, foot.y - 55 * z, 34 * z, s.hp / s.maxHp, JobColor(s.job));
+        }
+        if (id == m_Selected)
+        {
+            view.Ring(npc->WorldPosition(), 0.55f, Gold, 1.5f);
         }
         const auto p = view.Project(npc->WorldPosition(), Elevation(npc->WorldPosition()) + 59);
         view.renderer.Text(p.x - 22, p.y, npc->Name(), id == m_Selected ? Gold : Pale);
@@ -262,8 +316,11 @@ void LivingWorld::DrawHud(Renderer& r) const
                Muted);
         r.Text(x,
                330,
-               "행동점수 " + std::to_string(int(s.scores[static_cast<int>(s.action)])) +
-                   " / 목표를 실시간 평가",
+               std::string(VillageById(s.villageId).name) + " " + std::to_string(s.homeId) +
+                   "번지" +
+                   (s.migrationTarget.empty()
+                        ? ""
+                        : " → " + std::string(VillageById(s.migrationTarget).name)),
                Gold);
         r.Text(x,
                354,
@@ -271,11 +328,11 @@ void LivingWorld::DrawHud(Renderer& r) const
                Muted);
     }
     // Compact geographic map; simulation continues beyond the visible chunk window.
-    const float mapX = width - 180, mapY = height - 302, scale = 3.0f;
-    r.Rect(mapX - 77, mapY - 71, 154, 142, Ink);
+    const float mapX = width - 180, mapY = height - 302, scale = 68.0f / NavRadius;
+    r.Rect(mapX - 77, mapY - 71, 154, 154, Ink);
     const auto mark = [&](ActorPosition p, float size, Color c)
     {
-        if (std::abs(p.x) <= 22 && std::abs(p.y) <= 22)
+        if (std::abs(p.x) <= NavRadius && std::abs(p.y) <= NavRadius)
         {
             r.Rect(mapX + float(p.x) * scale - size / 2,
                    mapY + float(p.y) * scale - size / 2,
@@ -284,12 +341,16 @@ void LivingWorld::DrawHud(Renderer& r) const
                    c);
         }
     };
-    r.Line({mapX - 48, mapY}, {mapX + 48, mapY}, Muted);
-    r.Line({mapX, mapY - 54}, {mapX, mapY + 15}, Muted);
-    r.Line({mapX + 36, mapY - 36}, {mapX + 36, mapY + 9}, Muted);
+    for (const auto& road : Roads())
+    {
+        r.Line({mapX + float(road.first.x) * scale, mapY + float(road.first.y) * scale},
+               {mapX + float(road.second.x) * scale, mapY + float(road.second.y) * scale},
+               Muted);
+    }
     for (const auto& village : Villages())
     {
-        mark(village.center, 8, Gold);
+        mark(village.center, 5, Gold);
+        mark(MeditationFor(village.id), 3, {0.7f, 0.7f, 1, 1});
     }
     mark(Forest, 6, {0.3f, 0.7f, 0.3f, 1});
     mark(HuntingGround, 6, {0.3f, 0.7f, 0.3f, 1});
@@ -299,7 +360,7 @@ void LivingWorld::DrawHud(Renderer& r) const
     {
         if (const auto* npc = Npc(id))
         {
-            mark(npc->WorldPosition(), 3, JobColor(npc->state.job));
+            mark(npc->WorldPosition(), 2, JobColor(npc->state.job));
         }
     }
     mark(m_Player, 6, Pale);

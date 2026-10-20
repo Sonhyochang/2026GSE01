@@ -175,6 +175,11 @@
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="FrameProfiler.h" />
     <ClInclude Include="MeshCache.h" />
+    <ClInclude Include="ModelMath.h" />
+    <ClInclude Include="GltfAsset.h" />
+    <ClInclude Include="AssetLibrary.h" />
+    <ClInclude Include="ModelRenderer.h" />
+    <ClInclude Include="GltfModelActor.h" />
     <ClInclude Include="ShaderProgram.h" />
     <ClInclude Include="WorldMonitor.h" />
     <ClInclude Include="LivingWorld.h" />
@@ -199,9 +204,15 @@
     <ClCompile Include="Renderer.cpp" />
     <ClCompile Include="FrameProfiler.cpp" />
     <ClCompile Include="MeshCache.cpp" />
+    <ClCompile Include="GltfAsset.cpp" />
+    <ClCompile Include="AssetLibrary.cpp" />
+    <ClCompile Include="ModelRenderer.cpp" />
+    <ClCompile Include="GltfModelActor.cpp" />
     <ClCompile Include="ShaderProgram.cpp" />
     <ClCompile Include="WorldMonitor.cpp" />
     <ClCompile Include="LivingWorldMonitoring.cpp" />
+    <ClCompile Include="LivingWorldSettlements.cpp" />
+    <ClCompile Include="LivingWorldSociety.cpp" />
     <ClCompile Include="LivingWorld.cpp" />
     <ClCompile Include="NpcSimulation.cpp" />
     <ClCompile Include="OverworldBow.cpp" />
@@ -232,6 +243,10 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Shaders\SolidRect.fs" />
+    <None Include="Shaders\Model.vs" />
+    <None Include="Shaders\Model.fs" />
+    <None Include="..\doc\ASSET_LOADING.md" />
+    <None Include="..\doc\ASSET_AUTHORING_CONTRACT.md" />
     <None Include="Shaders\SolidRect.vs" />
     <None Include="Shaders\PostProcess.vs" />
     <None Include="Shaders\PostFilter.fs" />
@@ -251,6 +266,12 @@
       <MonitoringFile Include="$(ProjectDir)..\monitoring\index.html;$(ProjectDir)..\monitoring\dashboard.js;$(ProjectDir)..\monitoring\style.css" />
     </ItemGroup>
     <Copy SourceFiles="@(MonitoringFile)" DestinationFolder="$(TargetDir)Monitoring" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="CopyModelAssets" AfterTargets="Build">
+    <ItemGroup>
+      <ModelAsset Include="$(ProjectDir)..\art\lowpoly_kit_v1\**\*.glb;$(ProjectDir)..\art\lowpoly_kit_v1\**\*.gltf;$(ProjectDir)..\art\lowpoly_kit_v1\**\*.bin;$(ProjectDir)..\art\lowpoly_kit_v1\**\*.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ModelAsset)" DestinationFiles="@(ModelAsset->'$(TargetDir)Assets\lowpoly_kit_v1\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

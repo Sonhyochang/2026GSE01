@@ -42,7 +42,7 @@ bool PostProcess::Initialize(int width, int height)
     return m_Ready;
 }
 
-bool PostProcess::Allocate(Target& target, int width, int height)
+bool PostProcess::Allocate(Target& target, int width, int height, bool depth)
 {
     target.width = width;
     target.height = height;
@@ -56,6 +56,19 @@ bool PostProcess::Allocate(Target& target, int width, int height)
     glGenFramebuffers(1, &target.fbo);
     glBindFramebuffer(GL_FRAMEBUFFER, target.fbo);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, target.texture, 0);
+    if (depth)
+    {
+        glGenRenderbuffers(1, &target.depth);
+        glBindRenderbuffer(GL_RENDERBUFFER, target.depth);
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, width, height);
+        glFramebufferRenderbuffer(
+            GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, target.depth);
+        glBindRenderbuffer(GL_RENDERBUFFER, 0);
+        if (!target.depth)
+        {
+            return false;
+        }
+    }
     glDrawBuffer(GL_COLOR_ATTACHMENT0);
     return target.texture && target.fbo &&
            glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
@@ -70,6 +83,10 @@ void PostProcess::Release(Target& target)
     if (target.texture)
     {
         glDeleteTextures(1, &target.texture);
+    }
+    if (target.depth)
+    {
+        glDeleteRenderbuffers(1, &target.depth);
     }
     target = Target{};
 }
@@ -129,7 +146,7 @@ void PostProcess::Resize(int width, int height)
         std::cerr << "Window exceeds HDR texture size limit; rendering directly.\n";
         return;
     }
-    bool ok = Allocate(m_Scene, width, height);
+    bool ok = Allocate(m_Scene, width, height, true);
     const int halfWidth = std::max(1, (width + 1) / 2);
     const int halfHeight = std::max(1, (height + 1) / 2);
     for (auto& target : m_Blurred)

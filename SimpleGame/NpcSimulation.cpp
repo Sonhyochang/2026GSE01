@@ -158,7 +158,7 @@ void LivingWorld::Decide(WorldNpcActor& npc)
         }
         const float d =
             ActorDistance(npc.WorldPosition(), animal->WorldPosition()) + (animal->spirit ? 5 : 0);
-        if (d < closest)
+        if (d < closest && d <= 35)
         {
             closest = d;
             prey = id;
@@ -298,8 +298,9 @@ void LivingWorld::Act(WorldNpcActor& npc, float dt)
             }
             break;
         case A::Meditate:
-            Move(npc, ActivitySpot(Temple, npc.Id()), dt);
-            if (ActorDistance(npc.WorldPosition(), Temple) < 2 && s.actionTimer >= 4)
+            Move(npc, ActivitySpot(MeditationFor(s.villageId), npc.Id()), dt);
+            if (ActorDistance(npc.WorldPosition(), MeditationFor(s.villageId)) < 2 &&
+                s.actionTimer >= 4)
             {
                 s.actionTimer = 0;
                 Meditate(npc, 1);
@@ -313,8 +314,11 @@ void LivingWorld::Act(WorldNpcActor& npc, float dt)
             if (ActorDistance(npc.WorldPosition(), safe) < 2 && s.threat)
             {
                 const auto threat = Position(s.threat), p = npc.WorldPosition();
-                safe = {std::clamp(p.x + (p.x - threat.x) * 2, -18.0, 18.0),
-                        std::clamp(p.y + (p.y - threat.y) * 2, -18.0, 18.0)};
+                safe = {
+                    std::clamp(
+                        p.x + (p.x - threat.x) * 2, -double(NavRadius - 2), double(NavRadius - 2)),
+                    std::clamp(
+                        p.y + (p.y - threat.y) * 2, -double(NavRadius - 2), double(NavRadius - 2))};
             }
             Move(npc, safe, dt);
             break;
@@ -322,15 +326,16 @@ void LivingWorld::Act(WorldNpcActor& npc, float dt)
         case A::Patrol:
             Move(npc,
                  (static_cast<int>(m_Time / 12 + npc.Id()) % 2)
-                     ? ActorPosition{VillageById(s.villageId).center.x - 3,
+                     ? ActorPosition{VillageById(s.villageId).center.x - 14,
                                      VillageById(s.villageId).center.y + 1}
-                     : ActorPosition{VillageById(s.villageId).center.x + 3,
+                     : ActorPosition{VillageById(s.villageId).center.x + 14,
                                      VillageById(s.villageId).center.y - 1},
                  dt);
             break;
         case A::Explore:
-            Move(npc, Forest, dt);
-            if (ActorDistance(npc.WorldPosition(), Forest) < 3 && s.actionTimer >= 6)
+            Move(npc, ForageFor(s.villageId), dt);
+            if (ActorDistance(npc.WorldPosition(), ForageFor(s.villageId)) < 3 &&
+                s.actionTimer >= 6)
             {
                 ++s.inventory.Item(I::Herb);
                 s.actionTimer = 0;
@@ -418,6 +423,7 @@ void LivingWorld::Attack(WorldNpcActor& npc, ActorId target)
             other->state.inventory.money -= std::min(40, other->state.inventory.money);
             other->state.wanted = 0;
             other->state.threat = 0;
+            CancelJourney(*other, "guard_detention");
             other->SetWorldPosition(other->state.home);
         }
         Log(npc.Name() + "이(가) 용의자를 제지하고 벌금을 징수했습니다.");
@@ -534,6 +540,7 @@ void LivingWorld::HurtNpc(WorldNpcActor& victim, ActorId attacker, float damage)
         return;
     }
     Crime(attacker, victim.Id(), true);
+    CancelJourney(victim, "death");
     WorldInventory dropped;
     dropped.money = s.inventory.money / 2;
     s.inventory.money -= dropped.money;
@@ -584,7 +591,7 @@ void LivingWorld::HurtNpc(WorldNpcActor& victim, ActorId attacker, float damage)
     s.decisionTimer = 1.5f;
     s.wanted = 0;
     victim.SetWorldPosition(s.home);
-    Log(victim.Name() + " 사망 → 거점에서 즉시 부활. 유품은 사망 지점에 남습니다.");
+    Log(victim.Name() + " 사망 → 자기 집에서 즉시 부활. 유품은 사망 지점에 남습니다.");
 }
 
 void LivingWorld::HurtPlayer(ActorId attacker, float damage)

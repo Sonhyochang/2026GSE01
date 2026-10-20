@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <queue>
+#include <limits>
 #include <sstream>
 
 namespace
@@ -39,6 +40,8 @@ namespace
                 return {90, 100, 10, 5, 100, 5, 40, 15, 25, 35, 75, 85, 40, 90, 10};
             case NpcJob::Monk:
                 return {55, 5, 10, 0, 15, 5, 35, 100, 100, 60, 25, 0, 100, 55, 0};
+            case NpcJob::Courier:
+                return {85, 45, 5, 0, 45, 5, 95, 10, 10, 70, 90, 0, 70, 95, 0};
             case NpcJob::Guard:
                 return {65, 25, 70, 0, 15, 10, 30, 15, 30, 100, 20, 10, 35, 30, 0};
             default:
@@ -139,100 +142,6 @@ LivingWorld::LivingWorld(SceneGraph& scene,
 {
 }
 
-const std::array<WorldVillage, 6>& LivingWorld::Villages()
-{
-    static const std::array<WorldVillage, 6> villages = {{{"solnae", "솔내마을", {0, 0}},
-                                                          {"haedam", "해담마을", {-14, 10}},
-                                                          {"cheongwol", "청월마을", {0, 14}},
-                                                          {"baramjae", "바람재마을", {14, 14}},
-                                                          {"sanmil", "산밀마을", {-14, -14}},
-                                                          {"yeonha", "연하마을", {14, -4}}}};
-    return villages;
-}
-
-const WorldVillage& LivingWorld::VillageById(const std::string& id)
-{
-    for (const auto& village : Villages())
-    {
-        if (id == village.id)
-        {
-            return village;
-        }
-    }
-    return Villages().front();
-}
-
-const WorldVillage& LivingWorld::NearestVillage(ActorPosition position)
-{
-    return *std::min_element(Villages().begin(),
-                             Villages().end(),
-                             [position](const auto& a, const auto& b)
-                             {
-                                 return ActorDistance(position, a.center) <
-                                        ActorDistance(position, b.center);
-                             });
-}
-
-ActorPosition LivingWorld::MarketFor(const std::string& id)
-{
-    const auto p = VillageById(id).center;
-    return {p.x + 2, p.y + 1};
-}
-
-bool LivingWorld::VillageFloor(double x, double y)
-{
-    for (const auto& village : Villages())
-    {
-        if (std::abs(x - village.center.x) <= village.radius &&
-            std::abs(y - village.center.y) <= village.radius)
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
-bool LivingWorld::SettlementRoad(double x, double y)
-{
-    if ((std::abs(y) <= 1 && x >= -16 && x <= 16) || (std::abs(x) <= 1 && y >= -18 && y <= 18) ||
-        (std::abs(x - 12) <= 1 && y >= -12 && y <= 3))
-    {
-        return true;
-    }
-    for (const auto& village : Villages())
-    {
-        if (std::abs(x - village.center.x) <= 1 && y >= std::min(0.0, village.center.y) - 1 &&
-            y <= std::max(0.0, village.center.y) + 1)
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
-bool LivingWorld::SettlementFloor(double x, double y)
-{
-    if (VillageFloor(x, y) || SettlementRoad(x, y) || (std::abs(x + 12) <= 4 && std::abs(y) <= 4) ||
-        (std::abs(x) <= 4 && std::abs(y + 14) <= 4) ||
-        (std::abs(x - 14) <= 4 && std::abs(y - 3) <= 4) ||
-        (std::abs(x - 12) <= 3 && std::abs(y + 11) <= 3))
-    {
-        return true;
-    }
-    for (const auto& village : Villages())
-    {
-        for (const double offset : {-6.0, 6.0})
-        {
-            if (std::abs(x - village.center.x - offset) <= 1 &&
-                std::abs(y - village.center.y - 2) <= 1)
-            {
-                return true;
-            }
-        }
-    }
-    return false;
-}
-
 float LivingWorld::Random(float low, float high)
 {
     return std::uniform_real_distribution<float>(low, high)(m_Random);
@@ -245,176 +154,100 @@ void LivingWorld::Initialize()
         return;
     }
     m_Initialized = true;
+    InitializeHousing();
+    m_NavWalkable.resize(Side * Side);
     for (int cell = 0; cell < Side * Side; ++cell)
     {
         const auto p = PointAt(cell);
-        m_NavWalkable[cell] = m_Walkable(p.x, p.y);
+        m_NavWalkable[cell] = m_Walkable(p.x, p.y) ? 1 : 0;
     }
-    const char* names[6][12] = {{"도윤",
-                                 "세린",
-                                 "무진",
-                                 "백호",
-                                 "연화",
-                                 "하진",
-                                 "법운",
-                                 "도현",
-                                 "유신",
-                                 "준서",
-                                 "시우",
-                                 "아라"},
-                                {"태겸",
-                                 "보라",
-                                 "흑산",
-                                 "차돌",
-                                 "미령",
-                                 "은재",
-                                 "혜원",
-                                 "소명",
-                                 "지훈",
-                                 "건우",
-                                 "다솜",
-                                 "나린"},
-                                {"하람",
-                                 "지아",
-                                 "독영",
-                                 "막수",
-                                 "수연",
-                                 "도하",
-                                 "지담",
-                                 "청운",
-                                 "승현",
-                                 "태준",
-                                 "가온",
-                                 "유라"},
-                                {"해준",
-                                 "윤슬",
-                                 "적호",
-                                 "철웅",
-                                 "소연",
-                                 "지율",
-                                 "명진",
-                                 "선우",
-                                 "강진",
-                                 "윤호",
-                                 "여울",
-                                 "채린"},
-                                {"서준",
-                                 "서아",
-                                 "무영",
-                                 "강쇠",
-                                 "은서",
-                                 "주원",
-                                 "정혜",
-                                 "해인",
-                                 "민규",
-                                 "도진",
-                                 "온유",
-                                 "별하"},
-                                {"민재",
-                                 "수아",
-                                 "암룡",
-                                 "산호",
-                                 "예림",
-                                 "재하",
-                                 "원묵",
-                                 "담원",
-                                 "태오",
-                                 "현우",
-                                 "이든",
-                                 "라온"}};
-    const NpcJob jobs[] = {NpcJob::Hunter,
-                           NpcJob::Hunter,
-                           NpcJob::Raider,
-                           NpcJob::Raider,
-                           NpcJob::Merchant,
-                           NpcJob::Merchant,
-                           NpcJob::Monk,
-                           NpcJob::Monk,
-                           NpcJob::Guard,
-                           NpcJob::Guard,
-                           NpcJob::Citizen,
-                           NpcJob::Citizen};
-    const ActorPosition positions[] = {{-2, -1},
-                                       {0, -3},
-                                       {-6, 2},
-                                       {6, 2},
-                                       {2, 1},
-                                       {3, 2},
-                                       {1, -2},
-                                       {2, -2},
-                                       {-4, 1},
-                                       {4, -1},
-                                       {-1, 2},
-                                       {1, 2}};
-    const float overrides[12][9] = {{85, 55, 45, 10, 40, 95, 15, 35, 45},
-                                    {75, 65, 55, 20, 45, 90, 10, 50, 35},
-                                    {65, 95, 90, 100, 15, 25, 0, 100, 0},
-                                    {80, 80, 75, 90, 20, 40, 5, 80, 10},
-                                    {85, 100, 10, 5, 100, 5, 15, 85, 40},
-                                    {90, 85, 5, 0, 95, 0, 25, 60, 60},
-                                    {60, 5, 5, 0, 10, 5, 100, 0, 100},
-                                    {65, 15, 15, 0, 20, 10, 90, 5, 90},
-                                    {70, 20, 80, 0, 10, 10, 15, 10, 30},
-                                    {80, 25, 65, 0, 10, 10, 20, 10, 50},
-                                    {75, 60, 30, 15, 50, 35, 35, 55, 45},
-                                    {65, 40, 20, 5, 55, 20, 70, 25, 75}};
-    const W fields[] = {W::Survival,
-                        W::Wealth,
-                        W::Aggression,
-                        W::Plunder,
-                        W::Trade,
-                        W::Hunt,
-                        W::Enlightenment,
-                        W::Greed,
-                        W::Mercy};
+    const char* surnames[] = {"김", "박", "최", "정", "강", "윤", "한"};
+    const char* names[] = {"도윤", "세린", "무진", "백호", "연화", "하진", "법운", "도현",
+                           "유신", "준서", "시우", "아라", "태겸", "보라", "하람", "지아",
+                           "차돌", "미령", "은재", "수연", "혜원", "소명", "건우", "지훈",
+                           "강진", "태오", "다솜", "나린", "봉수", "길찬"};
+    const NpcJob jobs[] = {
+        NpcJob::Hunter,   NpcJob::Hunter,  NpcJob::Raider,   NpcJob::Raider,   NpcJob::Merchant,
+        NpcJob::Merchant, NpcJob::Monk,    NpcJob::Monk,     NpcJob::Guard,    NpcJob::Guard,
+        NpcJob::Citizen,  NpcJob::Citizen, NpcJob::Hunter,   NpcJob::Hunter,   NpcJob::Hunter,
+        NpcJob::Hunter,   NpcJob::Raider,  NpcJob::Merchant, NpcJob::Merchant, NpcJob::Merchant,
+        NpcJob::Monk,     NpcJob::Monk,    NpcJob::Guard,    NpcJob::Guard,    NpcJob::Guard,
+        NpcJob::Guard,    NpcJob::Citizen, NpcJob::Citizen,  NpcJob::Courier,  NpcJob::Courier};
     for (std::size_t v = 0; v < Villages().size(); ++v)
     {
         const auto& village = Villages()[v];
         m_VillageEconomies.emplace(village.id, VillageEconomy{});
-        for (int i = 0; i < 12; ++i)
+        for (int i = 0; i < InitialResidents; ++i)
         {
             NpcState state;
             state.job = jobs[i];
             state.villageId = village.id;
-            const ActorPosition position{village.center.x + positions[i].x,
-                                         village.center.y + positions[i].y};
+            state.appearanceKey =
+                std::string(village.id) + ":" + (i < 10 ? "0" : "") + std::to_string(i);
+            state.appearanceSourceName = std::string(surnames[v]) + names[i];
+            state.animationTime = static_cast<float>(v * InitialResidents + i) * 0.173f;
             state.faction = jobs[i] == NpcJob::Raider ? 1 : 0;
             state.weights = Weights(jobs[i]);
-            for (int j = 0; j < 9; ++j)
+            for (auto& weight : state.weights)
             {
-                state.weights[static_cast<int>(fields[j])] = overrides[i][j];
+                weight = std::clamp(weight + Random(-8, 8), 0.0f, 100.0f);
             }
-            state.home = jobs[i] == NpcJob::Raider ? position : village.center;
+            WorldHouse* house = VacantHouse(village.id);
+            state.homeId = house->id;
+            state.home = house->entrance;
             state.maxHp = state.hp = jobs[i] == NpcJob::Guard    ? 160.0f
                                      : jobs[i] == NpcJob::Raider ? 115.0f
                                                                  : 100.0f;
             state.inventory.money = jobs[i] == NpcJob::Merchant ? 420 : 70;
             if (jobs[i] == NpcJob::Merchant)
             {
-                state.inventory.items = {14, 2, 8, 4};
+                state.inventory.items = {20, 2, 12, 5};
             }
             state.decisionTimer = i * 0.12f;
-            state.perceptionTimer = (v * 12 + i) * 0.004f;
+            state.perceptionTimer = static_cast<float>(v * InitialResidents + i) * 0.003f;
             state.needTimer = i * 0.15f;
-            m_Npcs.push_back(
-                m_Scene.Spawn<WorldNpcActor>(0, *this, names[v][i], position, state).Id());
+            state.migrationCooldown = Random(45, 100);
+            const auto id =
+                m_Scene
+                    .Spawn<WorldNpcActor>(
+                        0, *this, std::string(surnames[v]) + names[i], state.home, state)
+                    .Id();
+            house->resident = id;
+            m_Npcs.push_back(id);
         }
-    }
-    for (int i = 0; i < 8; ++i)
-    {
-        const auto center = i < 3 ? Forest : i < 6 ? HuntingGround : Battlefield;
-        const ActorPosition p{center.x + (i % 3) - 1, center.y + (i % 2) * 2 - 1};
-        m_Animals.push_back(m_Scene.Spawn<WorldAnimalActor>(0, *this, p, i >= 6).Id());
-    }
-    for (const auto& village : Villages())
-    {
-        for (const double offset : {-6.0, 6.0})
+        for (int i = 0; i < 8; ++i)
         {
-            const ActorPosition p{village.center.x + offset, village.center.y + 2};
-            m_Animals.push_back(m_Scene.Spawn<WorldAnimalActor>(0, *this, p, false).Id());
+            const auto offset = i < 3 ? Forest : i < 6 ? HuntingGround : Battlefield;
+            ActorPosition position{village.center.x + offset.x + (i % 3) - 1,
+                                   village.center.y + offset.y + (i % 2) * 2 - 1};
+            // A procedural temple can share the edge of a hunting area. Spawn on open ground.
+            bool found = m_Walkable(position.x, position.y);
+            for (int radius = 1; !found && radius <= 4; ++radius)
+            {
+                for (int dy = -radius; !found && dy <= radius; ++dy)
+                {
+                    for (int dx = -radius; dx <= radius; ++dx)
+                    {
+                        const ActorPosition candidate{village.center.x + offset.x + dx,
+                                                      village.center.y + offset.y + dy};
+                        if (m_Walkable(candidate.x, candidate.y))
+                        {
+                            position = candidate;
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            m_Animals.push_back(m_Scene.Spawn<WorldAnimalActor>(0, *this, position, i >= 6).Id());
         }
     }
-    Log("여섯 마을의 하루가 시작되었습니다. 이름을 가진 주민 72명이 살아갑니다.");
+    Log("settlement_layout villages=7 residents=210 houses=" + std::to_string(m_Houses.size()) +
+            " village_side=41 nav_side=" + std::to_string(Side) +
+            " neighbor_tiles=55.6..56 walk_speed=2.8 center_travel_s=19.8..20",
+        false);
+    RefreshLocalNews();
+    Log("일곱 마을에 주민 210명과 개인 주택이 준비되었습니다. 전령이 편지를 배달합니다.");
     m_MonitorSession = std::to_string(GetCurrentProcessId()) + "-" +
                        std::to_string(std::chrono::system_clock::now().time_since_epoch().count());
     m_Monitor.Start(Renderer::ExecutableDirectory() + L"Monitoring");
@@ -427,7 +260,39 @@ ActorId LivingWorld::AddHeir(
     NpcState state;
     state.job = shrines ? NpcJob::Monk : runner ? NpcJob::Hunter : NpcJob::Citizen;
     state.weights = Weights(state.job);
-    state.home = Village;
+    const int appearanceSlot = state.job == NpcJob::Monk ? 6 : state.job == NpcJob::Hunter ? 0 : 10;
+    state.appearanceKey = "solnae:" + std::string(appearanceSlot < 10 ? "0" : "") +
+                          std::to_string(appearanceSlot + id % 2);
+    WorldHouse* house = nullptr;
+    for (const auto& village : Villages())
+    {
+        house = VacantHouse(village.id);
+        if (house)
+        {
+            break;
+        }
+    }
+    if (!house)
+    {
+        house = House(CreateHouse(NearestVillage(position).id));
+        for (const auto& village : Villages())
+        {
+            if (house)
+            {
+                break;
+            }
+            house = House(CreateHouse(village.id));
+        }
+    }
+    if (!house)
+    {
+        Log("전승자 주택을 배정할 빈 땅이 부족합니다. 빈집이 생기면 다시 입주합니다.", false);
+        return 0;
+    }
+    state.villageId = house->villageId;
+    state.homeId = house->id;
+    state.home = house->entrance;
+    position = state.home;
     state.relationship = 25;
     state.ChangeWeight(W::Social, std::min(30, talks * 2));
     state.ChangeWeight(W::Enlightenment, std::min(50, shrines * 5));
@@ -445,6 +310,7 @@ ActorId LivingWorld::AddHeir(
             .Spawn<WorldNpcActor>(
                 0, *this, "나래 " + std::to_string(id) + "세 · 전승자", position, state)
             .Id();
+    house->resident = actor;
     m_Npcs.push_back(actor);
     return actor;
 }
@@ -504,17 +370,28 @@ std::vector<ActorPosition> LivingWorld::FindPath(ActorPosition start, ActorPosit
     {
         return {};
     }
-    std::array<int, Side * Side> parent;
-    parent.fill(-1);
-    std::queue<int> queue;
-    queue.push(source);
+    const auto began = std::chrono::steady_clock::now();
+    ++m_PathQueries;
+    // A* and heap-backed scratch keep inter-village routes out of the thread's stack.
+    std::vector<int> parent(Side * Side, -1);
+    std::vector<float> costs(Side * Side, std::numeric_limits<float>::max());
+    using Entry = std::pair<float, int>;
+    std::priority_queue<Entry, std::vector<Entry>, std::greater<Entry>> queue;
+    queue.push({ActorDistance(PointAt(source), goal), source});
     parent[source] = source;
+    costs[source] = 0;
     int best = source;
-    float bestDistance = ActorDistance(start, goal);
+    float bestDistance = ActorDistance(PointAt(source), goal);
     while (!queue.empty())
     {
-        const int current = queue.front();
+        const auto entry = queue.top();
         queue.pop();
+        const int current = entry.second;
+        if (entry.first > costs[current] + ActorDistance(PointAt(current), goal) + 0.001f)
+        {
+            continue;
+        }
+        ++m_PathExpanded;
         const auto p = PointAt(current);
         const float distance = ActorDistance(p, goal);
         if (distance < bestDistance)
@@ -527,15 +404,37 @@ std::vector<ActorPosition> LivingWorld::FindPath(ActorPosition start, ActorPosit
             best = current;
             break;
         }
-        const ActorPosition neighbors[] = {
-            {p.x + 1, p.y}, {p.x - 1, p.y}, {p.x, p.y + 1}, {p.x, p.y - 1}};
-        for (const auto next : neighbors)
+        for (int dy = -1; dy <= 1; ++dy)
         {
-            const int cell = Cell(next);
-            if (cell >= 0 && parent[cell] < 0 && m_NavWalkable[cell])
+            for (int dx = -1; dx <= 1; ++dx)
             {
-                parent[cell] = current;
-                queue.push(cell);
+                if (!dx && !dy)
+                {
+                    continue;
+                }
+                const ActorPosition next{p.x + dx, p.y + dy};
+                const int cell = Cell(next);
+                if (cell < 0 || !m_NavWalkable[cell])
+                {
+                    continue;
+                }
+                if (dx && dy)
+                {
+                    const int acrossX = Cell({p.x + dx, p.y});
+                    const int acrossY = Cell({p.x, p.y + dy});
+                    if (acrossX < 0 || acrossY < 0 || !m_NavWalkable[acrossX] ||
+                        !m_NavWalkable[acrossY])
+                    {
+                        continue;
+                    }
+                }
+                const float cost = costs[current] + (dx && dy ? 1.41421356f : 1.0f);
+                if (cost < costs[cell])
+                {
+                    costs[cell] = cost;
+                    parent[cell] = current;
+                    queue.push({cost + ActorDistance(next, goal), cell});
+                }
             }
         }
     }
@@ -546,6 +445,9 @@ std::vector<ActorPosition> LivingWorld::FindPath(ActorPosition start, ActorPosit
     }
     path.push_back(PointAt(source));
     std::reverse(path.begin(), path.end());
+    m_PathFallbacks += best != destination ? 1 : 0;
+    m_PathMilliseconds +=
+        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - began).count();
     return path;
 }
 
@@ -558,7 +460,8 @@ void LivingWorld::Move(WorldNpcActor& npc, ActorPosition goal, float dt)
         return;
     }
     state.pathTimer -= dt;
-    if (state.pathTimer <= 0 || ActorDistance(goal, state.pathGoal) > 1.5f)
+    if ((state.pathTimer <= 0 && state.waypoint >= state.path.size()) ||
+        ActorDistance(goal, state.pathGoal) > 1.5f)
     {
         state.path = FindPath(position, goal);
         state.pathGoal = goal;
@@ -576,19 +479,24 @@ void LivingWorld::Move(WorldNpcActor& npc, ActorPosition goal, float dt)
     }
     const auto next = state.path[state.waypoint];
     const float distance = ActorDistance(position, next);
-    const float speed = state.action == NpcAction::Escape   ? 3.4f
-                        : state.action == NpcAction::Attack ? 2.7f
-                                                            : 2.0f;
+    const float speed = state.action == NpcAction::Escape    ? 3.4f
+                        : state.action == NpcAction::Attack  ? 2.7f
+                        : state.action == NpcAction::Deliver ? PlayerWalkSpeed
+                                                             : 2.0f;
     const double amount = std::min(distance, speed * dt) / std::max(0.001f, distance);
     const ActorPosition moved{position.x + (next.x - position.x) * amount,
                               position.y + (next.y - position.y) * amount};
     if (m_Walkable(moved.x, moved.y))
     {
+        state.moving = true;
+        state.visualYaw = std::atan2(static_cast<float>(moved.x - position.x),
+                                     static_cast<float>(moved.y - position.y));
         npc.SetWorldPosition(moved);
     }
     else
     {
         state.pathTimer = 0;
+        state.path.clear();
     }
 }
 
@@ -613,6 +521,7 @@ void LivingWorld::Update(float dt, ActorPosition player, bool playerPresent, boo
         }
         m_PlayerCombatTimer = std::max(0.0f, m_PlayerCombatTimer - step);
         m_PlayerCooldown = std::max(0.0f, m_PlayerCooldown - step);
+        UpdateCommunications(step);
         m_Scene.Update(ActorPhase::Enemy, step);
         m_Scene.Update(ActorPhase::Hazard, step);
         UpdatePlayerBow(step);
@@ -622,8 +531,8 @@ void LivingWorld::Update(float dt, ActorPosition player, bool playerPresent, boo
         if (m_PlayerNeedTimer >= 5)
         {
             m_PlayerNeedTimer -= 5;
-            if (m_PlayerPresent && m_PlayerHp > 0 && ActorDistance(m_Player, Village) < 5 &&
-                m_PlayerWanted < 20)
+            if (m_PlayerPresent && m_PlayerHp > 0 &&
+                ActorDistance(m_Player, NearestVillage(m_Player).center) < 5 && m_PlayerWanted < 20)
             {
                 m_PlayerHp = std::min(m_PlayerMaxHp, m_PlayerHp + 4);
             }
@@ -655,6 +564,25 @@ void LivingWorld::Update(float dt, ActorPosition player, bool playerPresent, boo
 void LivingWorld::UpdateNpc(WorldNpcActor& npc, float dt)
 {
     auto& s = npc.state;
+    s.moving = false;
+    const auto updateAnimation = [&]
+    {
+        const std::string next =
+            s.moving
+                ? "walk"
+                : ((s.action == NpcAction::Attack || s.action == NpcAction::Hunt) && s.cooldown > 0
+                       ? "attack"
+                       : "idle");
+        if (s.visualClip != next)
+        {
+            s.visualClip = next;
+            s.animationTime = 0;
+        }
+        else
+        {
+            s.animationTime += dt;
+        }
+    };
     if (!s.alive)
     {
         return;
@@ -675,17 +603,24 @@ void LivingWorld::UpdateNpc(WorldNpcActor& npc, float dt)
         s.perceptionTimer += 0.35f;
         Perceive(npc);
     }
-    if (s.decisionTimer <= 0)
-    {
-        s.decisionTimer += 1.5f;
-        Decide(npc);
-    }
     if (s.needTimer <= 0)
     {
         s.needTimer += 5;
         Need(npc);
     }
+    s.migrationCooldown = std::max(0.0f, s.migrationCooldown - dt);
+    if (UpdateJourney(npc, dt))
+    {
+        updateAnimation();
+        return;
+    }
+    if (s.decisionTimer <= 0)
+    {
+        s.decisionTimer = 1.5f;
+        Decide(npc);
+    }
     Act(npc, dt);
+    updateAnimation();
 }
 
 void LivingWorld::UpdateAnimal(WorldAnimalActor& animal, float dt)
@@ -809,6 +744,19 @@ void LivingWorld::Need(WorldNpcActor& npc)
 
 void LivingWorld::WorldPulse()
 {
+    Log("navigation queries=" + std::to_string(m_PathQueries) + " expanded=" +
+            std::to_string(m_PathExpanded) + " fallback=" + std::to_string(m_PathFallbacks) +
+            " total_ms=" + std::to_string(m_PathMilliseconds),
+        false);
+    for (const auto& village : Villages())
+    {
+        Log("settlement village=" + std::string(village.id) +
+                " residents=" + std::to_string(Residents(village.id)) +
+                " residents_with_incoming=" + std::to_string(Residents(village.id, true)) +
+                " vacant_homes=" + std::to_string(Vacancies(village.id)) +
+                " known_sources=" + std::to_string(m_VillageNews[village.id].size()),
+            false);
+    }
     int living = 0, crimes = 0;
     for (const auto id : m_Npcs)
     {
@@ -823,7 +771,8 @@ void LivingWorld::WorldPulse()
         100.0f - crimes * 18.0f - (static_cast<int>(m_Npcs.size()) - living) * 4.0f, 0.0f, 100.0f);
     Log("월드 집계: 생존 " + std::to_string(living) + "명 / 치안 " +
             std::to_string(int(m_Stability)) + " / 거래 " + std::to_string(m_Trades) +
-            "회 / 사망 " + std::to_string(m_Kills) + "명",
+            "회 / 사망 " + std::to_string(m_Kills) + "명 / 편지 배달 " +
+            std::to_string(m_DeliveredLetters) + " / 이주 " + std::to_string(m_Migrations),
         false);
     for (const auto id : m_Npcs)
     {
@@ -834,6 +783,9 @@ void LivingWorld::WorldPulse()
         }
         const auto& s = npc->state;
         Log("snapshot name=" + npc->Name() + " alive=" + std::to_string(s.alive) +
+                " village=" + s.villageId + " home=" + std::to_string(s.homeId) +
+                " migrating_to=" + s.migrationTarget + " letter=" + std::to_string(s.letterId) +
+                " known_news=" + std::to_string(s.knownNews.size()) +
                 " hp=" + std::to_string(s.hp) + " money=" + std::to_string(s.inventory.money) +
                 " assets=" + std::to_string(Assets(s.inventory, s.villageId)) + " enlightenment=" +
                 std::to_string(s.enlightenment) + " wanted=" + std::to_string(s.wanted),

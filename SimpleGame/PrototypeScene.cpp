@@ -7,24 +7,6 @@
 
 void Prototype::CreateScene()
 {
-    for (const auto& village : LivingWorld::Villages())
-    {
-        for (ActorPosition position : {ActorPosition{village.center.x - 3, village.center.y},
-                                       ActorPosition{village.center.x, village.center.y + 3}})
-        {
-            m_Scene.Spawn<RenderActor>(
-                0,
-                "Village house",
-                position,
-                ActorLayer::World,
-                [this](const Actor& actor, const SceneView& view)
-                {
-                    const auto p = actor.WorldPosition();
-                    DrawHouse(view.Project(p, Elevation(p.x, p.y) * actor.WorldScale()),
-                              view.zoom * actor.WorldScale());
-                });
-        }
-    }
     std::vector<std::pair<ActorPosition, std::string>> landmarks = {
         {LivingWorld::Forest, "솔그늘 숲 · 사냥 / 채집"},
         {LivingWorld::HuntingGround, "북녘 사냥터"},
@@ -32,7 +14,11 @@ void Prototype::CreateScene()
         {LivingWorld::Temple, "수행 마당 · M 수행"}};
     for (const auto& village : LivingWorld::Villages())
     {
-        landmarks.emplace_back(village.center, std::string(village.name) + " · 시장");
+        landmarks.emplace_back(village.center, std::string(village.name) + " · 시장 / 역참");
+        if (std::string(village.id) != "solnae")
+        {
+            landmarks.emplace_back(LivingWorld::MeditationFor(village.id), "수행 마당");
+        }
     }
     for (const auto& landmark : landmarks)
     {
@@ -61,6 +47,15 @@ void Prototype::CreateScene()
             ActorLayer::World,
             [this](const Actor& actor, const SceneView& view)
             {
+                const auto asset = view.renderer.Assets().Slot("building", 5);
+                if (!asset.empty() &&
+                    view.Model(asset,
+                               actor.WorldPosition(),
+                               Elevation(actor.WorldPosition().x, actor.WorldPosition().y),
+                               0.48f * actor.WorldScale()))
+                {
+                    return;
+                }
                 auto& r = view.renderer;
                 const auto p =
                     view.Project(actor.WorldPosition(),
@@ -170,6 +165,14 @@ void Prototype::AddChunkActors(const Cell& cell, const Chunk& chunk)
                 ActorLayer::World,
                 [this, tile](const Actor& actor, const SceneView& view)
                 {
+                    const auto asset =
+                        view.renderer.Assets().Slot("tree", static_cast<int>(tile.detail % 4) + 1);
+                    if (!asset.empty() &&
+                        view.Model(
+                            asset, actor.WorldPosition(), tile.height, 0.6f * actor.WorldScale()))
+                    {
+                        return;
+                    }
                     DrawTree(view.Project(actor.WorldPosition(), tile.height * actor.WorldScale()),
                              tile.detail,
                              view.zoom * actor.WorldScale());
@@ -177,27 +180,35 @@ void Prototype::AddChunkActors(const Cell& cell, const Chunk& chunk)
         }
         if (tile.rock)
         {
-            m_Scene.Spawn<RenderActor>(ground.Id(),
-                                       "Rock",
-                                       ActorPosition{},
-                                       ActorLayer::World,
-                                       [tile](const Actor& actor, const SceneView& view)
-                                       {
-                                           auto& r = view.renderer;
-                                           const Point p =
-                                               view.Project(actor.WorldPosition(),
-                                                            tile.height * actor.WorldScale());
-                                           const float z = view.zoom * actor.WorldScale();
-                                           r.Quad({p.x - 13 * z, p.y},
-                                                  {p.x - 5 * z, p.y - 15 * z},
-                                                  {p.x + 10 * z, p.y - 12 * z},
-                                                  {p.x + 16 * z, p.y + 3 * z},
-                                                  {0.34f, 0.39f, 0.36f, 1});
-                                           r.Triangle({p.x - 5 * z, p.y - 15 * z},
-                                                      {p.x + 10 * z, p.y - 12 * z},
-                                                      {p.x, p.y + 4 * z},
-                                                      {0.45f, 0.48f, 0.40f, 1});
-                                       });
+            m_Scene.Spawn<RenderActor>(
+                ground.Id(),
+                "Rock",
+                ActorPosition{},
+                ActorLayer::World,
+                [tile](const Actor& actor, const SceneView& view)
+                {
+                    const auto asset =
+                        view.renderer.Assets().Slot("rock", static_cast<int>(tile.detail % 3) + 1);
+                    if (!asset.empty() &&
+                        view.Model(
+                            asset, actor.WorldPosition(), tile.height, 0.5f * actor.WorldScale()))
+                    {
+                        return;
+                    }
+                    auto& r = view.renderer;
+                    const Point p =
+                        view.Project(actor.WorldPosition(), tile.height * actor.WorldScale());
+                    const float z = view.zoom * actor.WorldScale();
+                    r.Quad({p.x - 13 * z, p.y},
+                           {p.x - 5 * z, p.y - 15 * z},
+                           {p.x + 10 * z, p.y - 12 * z},
+                           {p.x + 16 * z, p.y + 3 * z},
+                           {0.34f, 0.39f, 0.36f, 1});
+                    r.Triangle({p.x - 5 * z, p.y - 15 * z},
+                               {p.x + 10 * z, p.y - 12 * z},
+                               {p.x, p.y + 4 * z},
+                               {0.45f, 0.48f, 0.40f, 1});
+                });
         }
         if (tile.temple)
         {
@@ -325,8 +336,9 @@ void Prototype::SyncScene()
             AddChunkActors(entry.first, entry.second);
         }
     }
-    if (m_HeirActors.size() != m_Heirs.size())
+    if (m_HeirActors.size() != m_Heirs.size() && m_Time >= m_HeirRetryAt)
     {
+        m_HeirRetryAt = m_Time + 5;
         for (const auto& heir : m_Heirs)
         {
             if (m_HeirActors.count(heir.id))
@@ -340,7 +352,10 @@ void Prototype::SyncScene()
                                                      heir.life.talks,
                                                      heir.life.running > heir.life.distance * 0.5 &&
                                                          heir.life.distance > 3);
-            m_HeirActors.emplace(heir.id, id);
+            if (id)
+            {
+                m_HeirActors.emplace(heir.id, id);
+            }
         }
     }
     m_Scene.CollectGarbage();
@@ -361,7 +376,8 @@ void Prototype::UpdatePlayerActor(Actor& actor, float dt)
         if (length > 0)
         {
             const bool running = m_Keys[' '];
-            const double speed = running ? 5.0 : 2.8;
+            const double speed =
+                running ? LivingWorld::PlayerRunSpeed : LivingWorld::PlayerWalkSpeed;
             dx = dx / length * speed * dt;
             dy = dy / length * speed * dt;
             const double beforeX = x;

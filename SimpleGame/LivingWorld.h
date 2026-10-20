@@ -40,7 +40,9 @@ enum class NpcJob
     Merchant,
     Monk,
     Guard,
-    Citizen
+    Citizen,
+    Courier,
+    Count
 };
 enum class NpcAction
 {
@@ -55,6 +57,8 @@ enum class NpcAction
     Patrol,
     Explore,
     Heal,
+    Deliver,
+    Migrate,
     Count
 };
 enum class NpcWeight
@@ -101,11 +105,61 @@ struct WorldInventory
     }
 };
 
+struct VillageNews
+{
+    std::uint64_t id = 0;
+    std::string villageId;
+    float createdAt = 0;
+    float receivedAt = 0;
+    float security = 100;
+    float commerce = 60;
+    float hunting = 60;
+    float spirituality = 60;
+    int residents = 30;
+    int vacantHomes = 0;
+    std::string via;
+};
+
+struct WorldHouse
+{
+    std::uint64_t id = 0;
+    std::string villageId;
+    ActorPosition position;
+    ActorPosition entrance;
+    ActorId resident = 0;
+    ActorId reservedBy = 0;
+};
+
+enum class LetterState
+{
+    Queued,
+    Carried,
+    Delivered
+};
+
+struct WorldLetter
+{
+    std::uint64_t id = 0;
+    std::string from;
+    std::string to;
+    ActorId carrier = 0;
+    float createdAt = 0;
+    float deliveredAt = 0;
+    LetterState state = LetterState::Queued;
+    VillageNews news;
+};
+
 struct NpcState
 {
     NpcJob job = NpcJob::Citizen;
     int faction = 0;
     std::string villageId = "solnae";
+    std::string appearanceKey;
+    std::string appearanceSourceName;
+    float animationTime = 0;
+    std::string visualClip = "idle";
+    float visualYaw = 0;
+    bool moving = false;
     float hp = 100, maxHp = 100, stamina = 100;
     float enlightenment = 0, faith = 0, skill = 0;
     int equipment = 0, relationship = 0;
@@ -115,6 +169,14 @@ struct NpcState
     std::array<float, 15> weights{};
     std::array<float, static_cast<int>(NpcAction::Count)> scores{};
     ActorPosition home;
+    std::uint64_t homeId = 0;
+    std::uint64_t letterId = 0;
+    std::uint64_t reservedHome = 0;
+    std::string migrationTarget;
+    std::string migrationReason;
+    float migrationCooldown = 60;
+    float journeyTime = 0;
+    std::map<std::string, VillageNews> knownNews;
     NpcAction action = NpcAction::Idle;
     ActorId target = 0;
     float perceptionTimer = 0, decisionTimer = 0, needTimer = 0, actionTimer = 0;
@@ -187,7 +249,10 @@ struct WorldVillage
     const char* id;
     const char* name;
     ActorPosition center;
-    float radius = 4;
+    float radius = 20;
+    float commerce = 60;
+    float hunting = 60;
+    float spirituality = 60;
 };
 
 struct VillageEconomy
@@ -201,12 +266,15 @@ class LivingWorld
 {
 public:
     static constexpr ActorId PlayerTarget = ~ActorId{0};
-    static constexpr int NavRadius = 22;
+    static constexpr int NavRadius = 88;
+    static constexpr float PlayerWalkSpeed = 2.8f;
+    static constexpr float PlayerRunSpeed = 5.0f;
+    static constexpr int InitialResidents = 30;
     static constexpr ActorPosition Village{0, 0};
     static constexpr ActorPosition Market{2, 1};
-    static constexpr ActorPosition Forest{-12, 0};
-    static constexpr ActorPosition HuntingGround{0, -14};
-    static constexpr ActorPosition Battlefield{14, 3};
+    static constexpr ActorPosition Forest{-24, 8};
+    static constexpr ActorPosition HuntingGround{14, 24};
+    static constexpr ActorPosition Battlefield{24, -14};
     // Meditation takes place in the open southeast courtyard, clear of the enlarged hall.
     static constexpr ActorPosition Temple{14, -8};
 
@@ -238,11 +306,15 @@ public:
         return m_Selected;
     }
 
-    static const std::array<WorldVillage, 6>& Villages();
+    static const std::array<WorldVillage, 7>& Villages();
     static const WorldVillage& VillageById(const std::string& id);
     static const WorldVillage& NearestVillage(ActorPosition position);
     static bool VillageFloor(double x, double y);
     static ActorPosition MarketFor(const std::string& id);
+    static ActorPosition ForageFor(const std::string& id);
+    static ActorPosition MeditationFor(const std::string& id);
+    static const std::vector<std::pair<ActorPosition, ActorPosition>>& Roads();
+    bool HousingBlocked(double x, double y) const;
     static bool SettlementFloor(double x, double y);
     static bool SettlementRoad(double x, double y);
     static const char* JobName(NpcJob job);
@@ -288,6 +360,22 @@ private:
     void Grow(WorldNpcActor& npc);
     void Meditate(WorldNpcActor& npc, float amount);
     void Economy();
+    void InitializeHousing();
+    std::uint64_t CreateHouse(const std::string& villageId);
+    WorldHouse* House(std::uint64_t id);
+    const WorldHouse* House(std::uint64_t id) const;
+    WorldHouse* VacantHouse(const std::string& villageId);
+    void DrawHouse(std::uint64_t id, const SceneView& view) const;
+    int Residents(const std::string& villageId, bool includeReserved = false) const;
+    int Vacancies(const std::string& villageId) const;
+    void UpdateCommunications(float dt);
+    void RefreshLocalNews();
+    void QueueLetters();
+    void ShareNews(WorldNpcActor& npc, const std::string& villageId);
+    void ConsiderMigration(WorldNpcActor& npc);
+    bool UpdateJourney(WorldNpcActor& npc, float dt);
+    void CancelJourney(WorldNpcActor& npc, const char* reason);
+    float NewsPreference(const NpcState& state, const VillageNews& news) const;
     void PublishMonitoring();
     std::string MonitoringJson();
     void WorldPulse();
@@ -297,7 +385,16 @@ private:
     std::function<bool(double, double)> m_Walkable;
     std::function<float(double, double)> m_Elevation;
     std::vector<ActorId> m_Npcs, m_Animals, m_Loot;
-    std::array<bool, (NavRadius * 2 + 1) * (NavRadius * 2 + 1)> m_NavWalkable{};
+    std::vector<unsigned char> m_NavWalkable;
+    std::vector<WorldHouse> m_Houses;
+    std::map<std::pair<int, int>, std::uint64_t> m_HouseCells;
+    std::map<std::string, std::map<std::string, VillageNews>> m_VillageNews;
+    std::deque<WorldLetter> m_Letters;
+    std::uint64_t m_NextNews = 1, m_NextLetter = 1, m_DeliveredLetters = 0, m_Migrations = 0;
+    unsigned m_DispatchRound = 0;
+    float m_SocialTimer = 0, m_NewsTimer = 0;
+    mutable std::uint64_t m_PathQueries = 0, m_PathExpanded = 0, m_PathFallbacks = 0;
+    mutable double m_PathMilliseconds = 0;
     std::deque<std::string> m_Events;
     std::mt19937 m_Random{20260928};
     ActorPosition m_Player;

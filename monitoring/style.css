@@ -24,7 +24,7 @@ button:disabled { cursor:default; opacity:.45; }
 :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .notice { margin:12px 0 22px; color:var(--muted); }
 .notice.error { color:#ffaaa4; }
-.totals { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; margin:0 0 28px; }
+.totals { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0 0 28px; }
 .stat { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:17px 18px; }
 .stat .label { color:var(--muted); font-size:12px; }
 .stat strong { display:block; font-size:29px; color:var(--text); font-weight:600; line-height:1.4; }
@@ -67,8 +67,8 @@ tbody tr.selected { background:#25403f; }
 .weight .bar { margin:0; }
 .footnote { margin-top:12px; font-size:11px; }
 .secondary { grid-template-columns:1fr 1fr; }
-#map { width:100%; height:310px; background:#111c23; border-radius:8px; }
-#map text { fill:#d9e3df; font-size:1.35px; text-anchor:middle; pointer-events:none; }
+#map { width:100%; height:400px; background:#111c23; border-radius:8px; }
+#map text { fill:#d9e3df; font-size:var(--map-label-size,1.35px); text-anchor:middle; pointer-events:none; }
 #map .npc { cursor:pointer; }
 .mob-scroll { max-height:320px; overflow:auto; }
 .events { margin-bottom:18px; }
@@ -80,3 +80,6 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:400px; overflow:a
 footer { text-align:center; font-size:12px; color:var(--muted); padding:24px 0 10px; }
 @media(max-width:1150px) { .totals { grid-template-columns:repeat(3,1fr); } .workspace { grid-template-columns:1fr; } .detail-panel { max-height:none; } .detail-grid { grid-template-columns:repeat(4,1fr); } }
 @media(max-width:720px) { main { padding:14px; } .topbar { padding:22px 14px; flex-direction:column; } .connection { align-self:flex-start; text-align:left; } .villages { grid-template-columns:1fr; } .totals { grid-template-columns:repeat(2,1fr); } .section-title { flex-direction:column; gap:4px; } .detail-grid { grid-template-columns:1fr 1fr; } }
+
+.postal { margin-bottom:20px; }
+.news-item { margin:10px 0; padding:8px; background:#111c23; border-radius:6px; font-size:12px; line-height:1.6; }

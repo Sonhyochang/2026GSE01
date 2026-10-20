@@ -89,6 +89,8 @@ Renderer::Renderer(int width, int height)
         std::cerr << "Cannot initialize the Windows Korean font renderer.\n";
     }
     m_PostProcess.Initialize(m_Width, m_Height);
+    m_Models.Initialize(ExecutableDirectory() + L"Shaders");
+    m_Assets.Reload(ExecutableDirectory());
 }
 
 Renderer::~Renderer()
@@ -246,6 +248,7 @@ void Renderer::ToggleBatching()
 void Renderer::Queue(
     MeshKind mesh, Point a, Point b, Point c, Point d, Color color, float strokeWidth)
 {
+    m_Models.Flush(m_Width, m_Height, m_RenderingHdr);
     const auto& geometry = m_MeshCache.Get(mesh);
     // Preserve submission order. Small meshes share a vertex budget; padding is degenerate.
     // Keep the 384-vertex ring separate to avoid padding every world primitive to that size.
@@ -306,6 +309,7 @@ void Renderer::SetInstanceOffset(std::size_t first)
 
 void Renderer::Flush(FlushReason reason)
 {
+    m_Models.Flush(m_Width, m_Height, m_RenderingHdr);
     if (m_Instances.empty() || !m_Program)
     {
         return;
@@ -492,4 +496,110 @@ void Renderer::TextWrapped(
         }
         y += lineHeight;
     }
+}
+
+AssetLibrary& Renderer::Assets()
+{
+    return m_Assets;
+}
+
+bool Renderer::ReloadAssets()
+{
+    Flush();
+    if (!m_Assets.Reload(ExecutableDirectory()))
+    {
+        return false;
+    }
+    m_Models.ClearAssets();
+    return true;
+}
+
+bool Renderer::Model(const std::string& id,
+                     const ModelProjection& projection,
+                     const ModelStyle& style,
+                     const std::string& clip,
+                     float time,
+                     const GltfPose* supplied)
+{
+    if (!std::isfinite(projection.scale) || projection.scale <= 0 ||
+        !std::isfinite(projection.zoom) || projection.zoom <= 0 || !std::isfinite(projection.x) ||
+        !std::isfinite(projection.y) || !std::isfinite(projection.depth) ||
+        !std::isfinite(projection.yaw))
+    {
+        return false;
+    }
+    const auto asset = m_Assets.Get(id);
+    if (!asset)
+    {
+        return false;
+    }
+    const GltfPose* pose = supplied ? supplied : &asset->bindPose;
+    if (!supplied && !clip.empty())
+    {
+        int index = asset->FindClip(clip);
+        if (index < 0)
+        {
+            index = asset->FindClip("idle");
+        }
+        if (index >= 0)
+        {
+            asset->Sample(index, time, true, m_ModelPose);
+            pose = &m_ModelPose;
+        }
+    }
+    if (!m_Instances.empty())
+    {
+        Flush();
+    }
+    if (m_Models.Queue(asset, *pose, projection, style))
+    {
+        return true;
+    }
+    // Exhaustion of this frame's pose palette can be handled by ending the current run.
+    m_Models.Flush(m_Width, m_Height, m_RenderingHdr);
+    if (m_Models.Queue(asset, *pose, projection, style))
+    {
+        return true;
+    }
+    m_Assets.WarnOnce("gpu:" + id, "model GPU cache/palette unavailable: " + id);
+    return false;
+}
+
+bool Renderer::Appearance(const std::string& key,
+                          const std::string& sourceName,
+                          const ModelProjection& projection,
+                          const std::string& clip,
+                          float time,
+                          const ModelMath::Vec4& tint)
+{
+    const auto* appearance = m_Assets.Appearance(key, sourceName);
+    if (!appearance)
+    {
+        m_Assets.WarnOnce("appearance:" + key,
+                          "appearance binding missing or source name differs: " + key);
+        return false;
+    }
+    // Resolve the whole outfit before submitting any of it, so a missing part uses one fallback.
+    for (const auto& id : appearance->assets)
+    {
+        if (!m_Assets.Get(id))
+        {
+            return false;
+        }
+        if (!m_Models.Prepare(m_Assets.Get(id)))
+        {
+            m_Assets.WarnOnce("gpu:" + id, "model GPU cache/palette unavailable: " + id);
+            return false;
+        }
+    }
+    auto style = appearance->style;
+    style.tint = tint;
+    for (const auto& id : appearance->assets)
+    {
+        if (!Model(id, projection, style, clip, time))
+        {
+            return false;
+        }
+    }
+    return !appearance->assets.empty();
 }

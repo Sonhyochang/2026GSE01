@@ -41,6 +41,7 @@ private:
     {
         GLuint fbo = 0;
         GLuint texture = 0;
+        GLuint depth = 0;
         int width = 0;
         int height = 0;
     };
@@ -66,7 +67,7 @@ private:
     } m_Composite{};
 
     static GLuint CreateProgram(const wchar_t* fragmentFile);
-    static bool Allocate(Target& target, int width, int height);
+    static bool Allocate(Target& target, int width, int height, bool depth = false);
     static void Release(Target& target);
     void ReleaseTargets();
     void Filter(GLuint source,

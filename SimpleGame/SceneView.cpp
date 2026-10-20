@@ -35,3 +35,27 @@ void SceneView::Bar(float x, float y, float width, float ratio, Color color) con
     renderer.Rect(x, y, width, 6, {0.055f, 0.065f, 0.07f, 0.95f});
     renderer.Rect(x, y, width * std::clamp(ratio, 0.0f, 1.0f), 6, color);
 }
+
+ModelProjection
+SceneView::ModelAt(ActorPosition position, float elevation, float scale, float yaw) const
+{
+    const auto p = Project(position, elevation);
+    return {p.x,
+            p.y,
+            zoom,
+            scale,
+            yaw,
+            static_cast<float>(position.x - camera.x + position.y - camera.y) + elevation / 32};
+}
+
+bool SceneView::Model(const std::string& id,
+                      ActorPosition position,
+                      float elevation,
+                      float scale,
+                      float yaw,
+                      const ModelStyle& style,
+                      const std::string& clip,
+                      float animationTime) const
+{
+    return renderer.Model(id, ModelAt(position, elevation, scale, yaw), style, clip, animationTime);
+}
