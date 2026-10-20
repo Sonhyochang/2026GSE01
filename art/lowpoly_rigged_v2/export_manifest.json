@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "exports": [
+    {
+      "file": "glb/MOB_Tiger_Rigged.glb",
+      "rig_id": "Tiger",
+      "bone_count": 20,
+      "mesh_count": 1,
+      "clips": [
+        "Tiger__Idle",
+        "Tiger__Jump",
+        "Tiger__Run",
+        "Tiger__Run_IP",
+        "Tiger__Turn_L45",
+        "Tiger__Turn_L90",
+        "Tiger__Turn_R45",
+        "Tiger__Turn_R90",
+        "Tiger__Walk",
+        "Tiger__WalkTurn_L45",
+        "Tiger__WalkTurn_R45",
+        "Tiger__Walk_IP"
+      ],
+      "bytes": 391880
+    },
+    {
+      "file": "glb/MOB_Wolf_Rigged.glb",
+      "rig_id": "Wolf",
+      "bone_count": 20,
+      "mesh_count": 1,
+      "clips": [
+        "Wolf__Idle",
+        "Wolf__Jump",
+        "Wolf__Run",
+        "Wolf__Run_IP",
+        "Wolf__Turn_L45",
+        "Wolf__Turn_L90",
+        "Wolf__Turn_R45",
+        "Wolf__Turn_R90",
+        "Wolf__Walk",
+        "Wolf__WalkTurn_L45",
+        "Wolf__WalkTurn_R45",
+        "Wolf__Walk_IP"
+      ],
+      "bytes": 365104
+    },
+    {
+      "file": "glb/MOB_Boar_Rigged.glb",
+      "rig_id": "Boar",
+      "bone_count": 20,
+      "mesh_count": 1,
+      "clips": [
+        "Boar__Idle",
+        "Boar__Jump",
+        "Boar__Run",
+        "Boar__Run_IP",
+        "Boar__Turn_L45",
+        "Boar__Turn_L90",
+        "Boar__Turn_R45",
+        "Boar__Turn_R90",
+        "Boar__Walk",
+        "Boar__WalkTurn_L45",
+        "Boar__WalkTurn_R45",
+        "Boar__Walk_IP"
+      ],
+      "bytes": 378044
+    },
+    {
+      "file": "glb/MOB_Bear_Rigged.glb",
+      "rig_id": "Bear",
+      "bone_count": 20,
+      "mesh_count": 1,
+      "clips": [
+        "Bear__Idle",
+        "Bear__Jump",
+        "Bear__Run",
+        "Bear__Run_IP",
+        "Bear__Turn_L45",
+        "Bear__Turn_L90",
+        "Bear__Turn_R45",
+        "Bear__Turn_R90",
+        "Bear__Walk",
+        "Bear__WalkTurn_L45",
+        "Bear__WalkTurn_R45",
+        "Bear__Walk_IP"
+      ],
+      "bytes": 386800
+    },
+    {
+      "file": "glb/MOB_Deer_Rigged.glb",
+      "rig_id": "Deer",
+      "bone_count": 20,
+      "mesh_count": 1,
+      "clips": [
+        "Deer__Idle",
+        "Deer__Jump",
+        "Deer__Run",
+        "Deer__Run_IP",
+        "Deer__Turn_L45",
+        "Deer__Turn_L90",
+        "Deer__Turn_R45",
+        "Deer__Turn_R90",
+        "Deer__Walk",
+        "Deer__WalkTurn_L45",
+        "Deer__WalkTurn_R45",
+        "Deer__Walk_IP"
+      ],
+      "bytes": 406696
+    },
+    {
+      "file": "glb/MOB_Goral_Rigged.glb",
+      "rig_id": "Goral",
+      "bone_count": 20,
+      "mesh_count": 1,
+      "clips": [
+        "Goral__Idle",
+        "Goral__Jump",
+        "Goral__Run",
+        "Goral__Run_IP",
+        "Goral__Turn_L45",
+        "Goral__Turn_L90",
+        "Goral__Turn_R45",
+        "Goral__Turn_R90",
+        "Goral__Walk",
+        "Goral__WalkTurn_L45",
+        "Goral__WalkTurn_R45",
+        "Goral__Walk_IP"
+      ],
+      "bytes": 368212
+    },
+    {
+      "file": "glb/MOB_Hare_Rigged.glb",
+      "rig_id": "Hare",
+      "bone_count": 20,
+      "mesh_count": 1,
+      "clips": [
+        "Hare__Idle",
+        "Hare__Jump",
+        "Hare__Run",
+        "Hare__Run_IP",
+        "Hare__Turn_L45",
+        "Hare__Turn_L90",
+        "Hare__Turn_R45",
+        "Hare__Turn_R90",
+        "Hare__Walk",
+        "Hare__WalkTurn_L45",
+        "Hare__WalkTurn_R45",
+        "Hare__Walk_IP"
+      ],
+      "bytes": 379340
+    },
+    {
+      "file": "glb/NPC_Default_Rigged.glb",
+      "rig_id": "NPC",
+      "bone_count": 17,
+      "mesh_count": 7,
+      "clips": [
+        "NPC__Idle",
+        "NPC__Jump",
+        "NPC__Run",
+        "NPC__Run_IP",
+        "NPC__Turn_L45",
+        "NPC__Turn_L90",
+        "NPC__Turn_R45",
+        "NPC__Turn_R90",
+        "NPC__Walk",
+        "NPC__WalkTurn_L45",
+        "NPC__WalkTurn_R45",
+        "NPC__Walk_IP"
+      ],
+      "bytes": 740000
+    },
+    {
+      "file": "glb/NPC_AllParts_Rigged.glb",
+      "rig_id": "NPC",
+      "bone_count": 17,
+      "mesh_count": 31,
+      "clips": [
+        "NPC__Idle",
+        "NPC__Jump",
+        "NPC__Run",
+        "NPC__Run_IP",
+        "NPC__Turn_L45",
+        "NPC__Turn_L90",
+        "NPC__Turn_R45",
+        "NPC__Turn_R90",
+        "NPC__Walk",
+        "NPC__WalkTurn_L45",
+        "NPC__WalkTurn_R45",
+        "NPC__Walk_IP"
+      ],
+      "bytes": 1344420
+    }
+  ]
+}

@@ -1,0 +1,264 @@
+{
+  "rig_count": 8,
+  "animal_species_count": 7,
+  "npc_module_count": 31,
+  "clip_count": 96,
+  "fps": 30,
+  "weights": {
+    "NPC": {
+      "unweighted_or_unnormalized_vertices": 0,
+      "maximum_influences": 2,
+      "bone_count": 17
+    },
+    "Tiger": {
+      "unweighted_or_unnormalized_vertices": 0,
+      "maximum_influences": 2,
+      "bone_count": 20
+    },
+    "Wolf": {
+      "unweighted_or_unnormalized_vertices": 0,
+      "maximum_influences": 2,
+      "bone_count": 20
+    },
+    "Boar": {
+      "unweighted_or_unnormalized_vertices": 0,
+      "maximum_influences": 2,
+      "bone_count": 20
+    },
+    "Bear": {
+      "unweighted_or_unnormalized_vertices": 0,
+      "maximum_influences": 2,
+      "bone_count": 20
+    },
+    "Deer": {
+      "unweighted_or_unnormalized_vertices": 0,
+      "maximum_influences": 2,
+      "bone_count": 20
+    },
+    "Goral": {
+      "unweighted_or_unnormalized_vertices": 0,
+      "maximum_influences": 2,
+      "bone_count": 20
+    },
+    "Hare": {
+      "unweighted_or_unnormalized_vertices": 0,
+      "maximum_influences": 2,
+      "bone_count": 20
+    }
+  },
+  "cycles": {
+    "NPC": {
+      "maximum_root_relative_matrix_seam": 6.556510925292969e-07
+    },
+    "Tiger": {
+      "maximum_root_relative_matrix_seam": 9.5367431640625e-07
+    },
+    "Wolf": {
+      "maximum_root_relative_matrix_seam": 1.0728836059570312e-06
+    },
+    "Boar": {
+      "maximum_root_relative_matrix_seam": 8.940696716308594e-07
+    },
+    "Bear": {
+      "maximum_root_relative_matrix_seam": 7.748603820800781e-07
+    },
+    "Deer": {
+      "maximum_root_relative_matrix_seam": 1.5497207641601562e-06
+    },
+    "Goral": {
+      "maximum_root_relative_matrix_seam": 7.897615432739258e-07
+    },
+    "Hare": {
+      "maximum_root_relative_matrix_seam": 4.470348358154297e-07
+    }
+  },
+  "contact": {
+    "NPC": {
+      "maximum_baked_foot_target_error": 1.2373133233958603e-05,
+      "maximum_stance_frame_displacement": 5.852382447318876e-06
+    },
+    "Tiger": {
+      "maximum_baked_foot_target_error": 9.583196157701926e-07,
+      "maximum_stance_frame_displacement": 1.1325862804448523e-06
+    },
+    "Wolf": {
+      "maximum_baked_foot_target_error": 1.1573128604261636e-06,
+      "maximum_stance_frame_displacement": 9.74175878088543e-07
+    },
+    "Boar": {
+      "maximum_baked_foot_target_error": 7.160314188441016e-07,
+      "maximum_stance_frame_displacement": 6.246057723502722e-07
+    },
+    "Bear": {
+      "maximum_baked_foot_target_error": 9.547214793945162e-07,
+      "maximum_stance_frame_displacement": 9.573923590307838e-07
+    },
+    "Deer": {
+      "maximum_baked_foot_target_error": 1.927224848774068e-06,
+      "maximum_stance_frame_displacement": 2.8743119396817166e-06
+    },
+    "Goral": {
+      "maximum_baked_foot_target_error": 9.562610492080655e-07,
+      "maximum_stance_frame_displacement": 8.940696716308594e-07
+    },
+    "Hare": {
+      "maximum_baked_foot_target_error": 2.1979717879229337e-06,
+      "maximum_stance_frame_displacement": 9.630577940974549e-07
+    }
+  },
+  "ground": {
+    "NPC": {
+      "minimum_sampled_visible_mesh_z": -8.851293387124315e-08
+    },
+    "Tiger": {
+      "minimum_sampled_visible_mesh_z": -9.266882443625946e-07
+    },
+    "Wolf": {
+      "minimum_sampled_visible_mesh_z": -7.449381200785865e-07
+    },
+    "Boar": {
+      "minimum_sampled_visible_mesh_z": -4.575610148549458e-07
+    },
+    "Bear": {
+      "minimum_sampled_visible_mesh_z": -7.550176519544038e-07
+    },
+    "Deer": {
+      "minimum_sampled_visible_mesh_z": -1.0915175607806304e-06
+    },
+    "Goral": {
+      "minimum_sampled_visible_mesh_z": -4.449300377018517e-07
+    },
+    "Hare": {
+      "minimum_sampled_visible_mesh_z": -1.8024609289568616e-06
+    }
+  },
+  "max_unreachable_target": {
+    "NPC": 0,
+    "Tiger": 0,
+    "Wolf": 0,
+    "Boar": 0,
+    "Bear": 0,
+    "Deer": 0,
+    "Goral": 0,
+    "Hare": 0
+  },
+  "game_build_run": false,
+  "all_weights_valid": true,
+  "all_loop_seams_below_0_001": true,
+  "all_baked_feet_within_0_001": true,
+  "glb_roundtrip": [
+    {
+      "rig_id": "NPC",
+      "imported_clips": 12,
+      "sampled_clip_frames": 16,
+      "max_world_bbox_difference": 1.7652140741120093e-05
+    },
+    {
+      "rig_id": "Tiger",
+      "imported_clips": 12,
+      "sampled_clip_frames": 16,
+      "max_world_bbox_difference": 1.430511474609375e-06
+    },
+    {
+      "rig_id": "Hare",
+      "imported_clips": 12,
+      "sampled_clip_frames": 16,
+      "max_world_bbox_difference": 4.23676311811505e-06
+    }
+  ],
+  "glb_roundtrip_bboxes_within_0_005": true,
+  "glb_structural_exports_checked": 9,
+  "glb_buffer_validation": [
+    {
+      "file": "MOB_Bear_Rigged.glb",
+      "animations": 12,
+      "meshes": 1,
+      "joints": 20,
+      "exported_vertex_weight_rows_checked": 2352,
+      "maximum_weight_sum_error": 0,
+      "maximum_quaternion_norm_error": 1.7869604107545456e-07,
+      "sha256": "8f12b27eba65177867bfa98f28e2881265a627a8d7aa20b1359d20891480841f"
+    },
+    {
+      "file": "MOB_Boar_Rigged.glb",
+      "animations": 12,
+      "meshes": 1,
+      "joints": 20,
+      "exported_vertex_weight_rows_checked": 2280,
+      "maximum_weight_sum_error": 0,
+      "maximum_quaternion_norm_error": 1.5700726319067826e-07,
+      "sha256": "fcce06c74e9a2a707853ecad9cf43525cd9643342e55f7b91f9257ec73ca41eb"
+    },
+    {
+      "file": "MOB_Deer_Rigged.glb",
+      "animations": 12,
+      "meshes": 1,
+      "joints": 20,
+      "exported_vertex_weight_rows_checked": 2816,
+      "maximum_weight_sum_error": 0,
+      "maximum_quaternion_norm_error": 1.72804824227768e-07,
+      "sha256": "4a302317f9ab9ec9db828aec2602bd4372806a7febe4c72ee028687734dc9c07"
+    },
+    {
+      "file": "MOB_Goral_Rigged.glb",
+      "animations": 12,
+      "meshes": 1,
+      "joints": 20,
+      "exported_vertex_weight_rows_checked": 2108,
+      "maximum_weight_sum_error": 0,
+      "maximum_quaternion_norm_error": 1.7247648265161786e-07,
+      "sha256": "bb9d03b5c33f44dc6ad565a3626ee34485adde9ff09e81fc5f20f153b0780239"
+    },
+    {
+      "file": "MOB_Hare_Rigged.glb",
+      "animations": 12,
+      "meshes": 1,
+      "joints": 20,
+      "exported_vertex_weight_rows_checked": 2484,
+      "maximum_weight_sum_error": 0,
+      "maximum_quaternion_norm_error": 1.6680800452029132e-07,
+      "sha256": "e8389d51e97793b38a1118ed8b2a609a095ac1c6da795cc51ad49d7b73c02670"
+    },
+    {
+      "file": "MOB_Tiger_Rigged.glb",
+      "animations": 12,
+      "meshes": 1,
+      "joints": 20,
+      "exported_vertex_weight_rows_checked": 2424,
+      "maximum_weight_sum_error": 0,
+      "maximum_quaternion_norm_error": 1.7715470335133432e-07,
+      "sha256": "e7454d6de9b7cfb70863b7c690784d223d2512638626638e77f2e830c39b05f0"
+    },
+    {
+      "file": "MOB_Wolf_Rigged.glb",
+      "animations": 12,
+      "meshes": 1,
+      "joints": 20,
+      "exported_vertex_weight_rows_checked": 2060,
+      "maximum_weight_sum_error": 0,
+      "maximum_quaternion_norm_error": 1.6422241921887348e-07,
+      "sha256": "7f253e95486ea453393cbb8c705cf961a986e9e9c7449e9fbee85fce5c5fa372"
+    },
+    {
+      "file": "NPC_AllParts_Rigged.glb",
+      "animations": 12,
+      "meshes": 31,
+      "joints": 17,
+      "exported_vertex_weight_rows_checked": 19332,
+      "maximum_weight_sum_error": 2.9802322387695312e-08,
+      "maximum_quaternion_norm_error": 2.0296218239401753e-07,
+      "sha256": "d2a301b8dd8098c46ba23d299a2a9c977a602d2c607c2dfe99f1ffb234238054"
+    },
+    {
+      "file": "NPC_Default_Rigged.glb",
+      "animations": 12,
+      "meshes": 7,
+      "joints": 17,
+      "exported_vertex_weight_rows_checked": 9281,
+      "maximum_weight_sum_error": 2.9802322387695312e-08,
+      "maximum_quaternion_norm_error": 2.0296218239401753e-07,
+      "sha256": "69f9053cc5714e097cac0e7d3bcdf7815407cfb7e6337e0197becdc260feee2b"
+    }
+  ],
+  "all_9_glb_buffers_pass": true
+}

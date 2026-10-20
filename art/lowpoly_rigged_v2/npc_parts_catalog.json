@@ -1,0 +1,548 @@
+{
+  "schema_version": 1,
+  "kit_version": "2.0",
+  "rig_id": "NPC",
+  "indices_unchanged_from_v1": true,
+  "default_parts": {
+    "body": 1,
+    "head": 1,
+    "face": 1,
+    "hair": 3,
+    "torso": 3,
+    "legs": 3,
+    "feet": 2,
+    "headwear": 0,
+    "back": 0,
+    "weapon": 0
+  },
+  "materials": {
+    "cloth_palettes": [
+      {
+        "index": 0,
+        "material": "MAT_ClothPalette_0",
+        "linear_rgb": [
+          0.22,
+          0.32,
+          0.34
+        ]
+      },
+      {
+        "index": 1,
+        "material": "MAT_ClothPalette_1",
+        "linear_rgb": [
+          0.36,
+          0.22,
+          0.18
+        ]
+      },
+      {
+        "index": 2,
+        "material": "MAT_ClothPalette_2",
+        "linear_rgb": [
+          0.27,
+          0.28,
+          0.41
+        ]
+      },
+      {
+        "index": 3,
+        "material": "MAT_ClothPalette_3",
+        "linear_rgb": [
+          0.34,
+          0.38,
+          0.22
+        ]
+      },
+      {
+        "index": 4,
+        "material": "MAT_ClothPalette_4",
+        "linear_rgb": [
+          0.38,
+          0.29,
+          0.2
+        ]
+      },
+      {
+        "index": 5,
+        "material": "MAT_ClothPalette_5",
+        "linear_rgb": [
+          0.34,
+          0.24,
+          0.33
+        ]
+      },
+      {
+        "index": 6,
+        "material": "MAT_ClothPalette_6",
+        "linear_rgb": [
+          0.34,
+          0.37,
+          0.38
+        ]
+      }
+    ],
+    "skin_palettes": [
+      {
+        "index": 0,
+        "material": "MAT_Skin",
+        "linear_rgb": [
+          0.6100000143051147,
+          0.38999998569488525,
+          0.23000000417232513
+        ]
+      },
+      {
+        "index": 1,
+        "material": "MAT_Skin_Light",
+        "linear_rgb": [
+          0.7599999904632568,
+          0.550000011920929,
+          0.36000001430511475
+        ]
+      },
+      {
+        "index": 2,
+        "material": "MAT_Skin_Deep",
+        "linear_rgb": [
+          0.38999998569488525,
+          0.23999999463558197,
+          0.15000000596046448
+        ]
+      }
+    ],
+    "replacement": "replace MAT_Cloth with cloth palette and MAT_Skin with skin palette per instance; other materials stay shared"
+  },
+  "compatibility": {
+    "headwear_1_allowed_hair": [
+      0,
+      1
+    ],
+    "headwear_2_allowed_hair": [
+      0
+    ],
+    "back_1_disallowed_hair": [
+      2,
+      4
+    ],
+    "body_compatibility": "all torsos, legs and footwear share a common fit envelope",
+    "notes": "Validated static presets. Animation deformation and unlisted theoretical combinations require later review."
+  },
+  "parts": [
+    {
+      "mesh": "NPC_Body_Male_01",
+      "rig_id": "NPC",
+      "vertices": 424,
+      "triangles": 828,
+      "materials": [
+        "MAT_Skin"
+      ],
+      "slot": "body",
+      "index": 1,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Body_Female_01",
+      "rig_id": "NPC",
+      "vertices": 424,
+      "triangles": 828,
+      "materials": [
+        "MAT_Skin"
+      ],
+      "slot": "body",
+      "index": 2,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Head_Neutral_01",
+      "rig_id": "NPC",
+      "vertices": 122,
+      "triangles": 228,
+      "materials": [
+        "MAT_Skin"
+      ],
+      "slot": "head",
+      "index": 1,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Face_Calm_01",
+      "rig_id": "NPC",
+      "vertices": 40,
+      "triangles": 60,
+      "materials": [
+        "MAT_Ink",
+        "MAT_Hair",
+        "MAT_Leather"
+      ],
+      "slot": "face",
+      "index": 1,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Face_Stern_01",
+      "rig_id": "NPC",
+      "vertices": 40,
+      "triangles": 60,
+      "materials": [
+        "MAT_Ink",
+        "MAT_Hair",
+        "MAT_Leather"
+      ],
+      "slot": "face",
+      "index": 2,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Face_Kind_01",
+      "rig_id": "NPC",
+      "vertices": 40,
+      "triangles": 60,
+      "materials": [
+        "MAT_Ink",
+        "MAT_Hair",
+        "MAT_Leather"
+      ],
+      "slot": "face",
+      "index": 3,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Hair_Short_01",
+      "rig_id": "NPC",
+      "vertices": 36,
+      "triangles": 58,
+      "materials": [
+        "MAT_Hair"
+      ],
+      "slot": "hair",
+      "index": 1,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Hair_Long_01",
+      "rig_id": "NPC",
+      "vertices": 68,
+      "triangles": 110,
+      "materials": [
+        "MAT_Hair"
+      ],
+      "slot": "hair",
+      "index": 2,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Hair_Topknot_01",
+      "rig_id": "NPC",
+      "vertices": 64,
+      "triangles": 106,
+      "materials": [
+        "MAT_Hair",
+        "MAT_Trim"
+      ],
+      "slot": "hair",
+      "index": 3,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Hair_Ponytail_01",
+      "rig_id": "NPC",
+      "vertices": 56,
+      "triangles": 90,
+      "materials": [
+        "MAT_Hair",
+        "MAT_Trim"
+      ],
+      "slot": "hair",
+      "index": 4,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Hair_Braided_01",
+      "rig_id": "NPC",
+      "vertices": 132,
+      "triangles": 218,
+      "materials": [
+        "MAT_Hair"
+      ],
+      "slot": "hair",
+      "index": 5,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Torso_WrapTunic_01",
+      "rig_id": "NPC",
+      "vertices": 464,
+      "triangles": 900,
+      "materials": [
+        "MAT_Cloth",
+        "MAT_Leather",
+        "MAT_Ivory",
+        "MAT_Bronze"
+      ],
+      "slot": "torso",
+      "index": 1,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Torso_Archer_01",
+      "rig_id": "NPC",
+      "vertices": 576,
+      "triangles": 1116,
+      "materials": [
+        "MAT_Cloth",
+        "MAT_Leather",
+        "MAT_Ivory",
+        "MAT_Bronze"
+      ],
+      "slot": "torso",
+      "index": 2,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Torso_Lamellar_01",
+      "rig_id": "NPC",
+      "vertices": 2616,
+      "triangles": 5076,
+      "materials": [
+        "MAT_Cloth",
+        "MAT_Leather",
+        "MAT_Ivory",
+        "MAT_Bronze",
+        "MAT_Iron"
+      ],
+      "slot": "torso",
+      "index": 3,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Torso_MonkRobe_01",
+      "rig_id": "NPC",
+      "vertices": 520,
+      "triangles": 1008,
+      "materials": [
+        "MAT_Cloth",
+        "MAT_Leather",
+        "MAT_Ivory",
+        "MAT_Bronze",
+        "MAT_Trim"
+      ],
+      "slot": "torso",
+      "index": 4,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Torso_MerchantCoat_01",
+      "rig_id": "NPC",
+      "vertices": 576,
+      "triangles": 1116,
+      "materials": [
+        "MAT_Cloth",
+        "MAT_Leather",
+        "MAT_Ivory",
+        "MAT_Bronze",
+        "MAT_Trim"
+      ],
+      "slot": "torso",
+      "index": 5,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Torso_Courier_01",
+      "rig_id": "NPC",
+      "vertices": 520,
+      "triangles": 1008,
+      "materials": [
+        "MAT_Cloth",
+        "MAT_Leather",
+        "MAT_Ivory",
+        "MAT_Bronze",
+        "MAT_Trim"
+      ],
+      "slot": "torso",
+      "index": 6,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Legs_LoosePants_01",
+      "rig_id": "NPC",
+      "vertices": 192,
+      "triangles": 376,
+      "materials": [
+        "MAT_Cloth"
+      ],
+      "slot": "legs",
+      "index": 1,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Legs_WrappedPants_01",
+      "rig_id": "NPC",
+      "vertices": 768,
+      "triangles": 1504,
+      "materials": [
+        "MAT_Cloth",
+        "MAT_Ivory"
+      ],
+      "slot": "legs",
+      "index": 2,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Legs_ArmoredPants_01",
+      "rig_id": "NPC",
+      "vertices": 880,
+      "triangles": 1720,
+      "materials": [
+        "MAT_Cloth",
+        "MAT_Ivory",
+        "MAT_Iron"
+      ],
+      "slot": "legs",
+      "index": 3,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Feet_StrawShoes_01",
+      "rig_id": "NPC",
+      "vertices": 24,
+      "triangles": 40,
+      "materials": [
+        "MAT_Thatch"
+      ],
+      "slot": "feet",
+      "index": 1,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Feet_LeatherBoots_01",
+      "rig_id": "NPC",
+      "vertices": 56,
+      "triangles": 96,
+      "materials": [
+        "MAT_Leather"
+      ],
+      "slot": "feet",
+      "index": 2,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Headwear_StrawHat_01",
+      "rig_id": "NPC",
+      "vertices": 24,
+      "triangles": 44,
+      "materials": [
+        "MAT_Thatch"
+      ],
+      "slot": "headwear",
+      "index": 1,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Headwear_Helmet_01",
+      "rig_id": "NPC",
+      "vertices": 29,
+      "triangles": 50,
+      "materials": [
+        "MAT_Iron",
+        "MAT_Bronze"
+      ],
+      "slot": "headwear",
+      "index": 2,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Back_Quiver_01",
+      "rig_id": "NPC",
+      "vertices": 116,
+      "triangles": 188,
+      "materials": [
+        "MAT_Leather",
+        "MAT_Wood",
+        "MAT_Ivory"
+      ],
+      "slot": "back",
+      "index": 1,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Back_TradePack_01",
+      "rig_id": "NPC",
+      "vertices": 16,
+      "triangles": 24,
+      "materials": [
+        "MAT_Leather",
+        "MAT_Trim"
+      ],
+      "slot": "back",
+      "index": 2,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Back_CourierSatchel_01",
+      "rig_id": "NPC",
+      "vertices": 16,
+      "triangles": 24,
+      "materials": [
+        "MAT_Leather",
+        "MAT_Ivory"
+      ],
+      "slot": "back",
+      "index": 3,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Weapon_Bow_01",
+      "rig_id": "NPC",
+      "vertices": 56,
+      "triangles": 92,
+      "materials": [
+        "MAT_Wood",
+        "MAT_Ivory"
+      ],
+      "slot": "weapon",
+      "index": 1,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Weapon_Sword_01",
+      "rig_id": "NPC",
+      "vertices": 28,
+      "triangles": 44,
+      "materials": [
+        "MAT_Iron",
+        "MAT_Bronze",
+        "MAT_Leather"
+      ],
+      "slot": "weapon",
+      "index": 2,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Weapon_Spear_01",
+      "rig_id": "NPC",
+      "vertices": 24,
+      "triangles": 40,
+      "materials": [
+        "MAT_Wood",
+        "MAT_Iron"
+      ],
+      "slot": "weapon",
+      "index": 3,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    },
+    {
+      "mesh": "NPC_Weapon_Staff_01",
+      "rig_id": "NPC",
+      "vertices": 28,
+      "triangles": 48,
+      "materials": [
+        "MAT_Wood",
+        "MAT_Bronze"
+      ],
+      "slot": "weapon",
+      "index": 4,
+      "library": "glb/NPC_AllParts_Rigged.glb"
+    }
+  ],
+  "library_warning": "All 31 alternatives are intentionally exported at a common origin. Select exactly one part per required slot and 0/1 per optional slot; do not render all alternatives together."
+}

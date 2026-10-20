@@ -1,0 +1,1982 @@
+{
+  "schema_version": 1,
+  "fps": 30,
+  "blender_axes": {
+    "up": "+Z",
+    "forward": "-Y"
+  },
+  "glb_axes": {
+    "up": "+Y",
+    "forward": "+Z"
+  },
+  "clips": [
+    {
+      "rig_id": "NPC",
+      "clip": "Idle",
+      "action": "NPC__Idle",
+      "start": 1,
+      "end": 61,
+      "fps": 30,
+      "duration_seconds": 2.0,
+      "loop": true,
+      "root_motion": false,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "NPC",
+      "clip": "Walk",
+      "action": "NPC__Walk",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0.7142857142857143,
+      "root_displacement_blender": [
+        0.0,
+        -0.761904776096344,
+        0.0
+      ],
+      "contact_duty": 0.63
+    },
+    {
+      "rig_id": "NPC",
+      "clip": "Walk_IP",
+      "action": "NPC__Walk_IP",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": false,
+      "in_place": true,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0,
+        0,
+        0
+      ],
+      "contact_duty": 0.63
+    },
+    {
+      "rig_id": "NPC",
+      "clip": "Run",
+      "action": "NPC__Run",
+      "start": 1,
+      "end": 23,
+      "fps": 30,
+      "duration_seconds": 0.7333333333333333,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 2.272727272727273,
+      "root_displacement_blender": [
+        0.0,
+        -1.6666666269302368,
+        0.0
+      ],
+      "contact_duty": 0.39
+    },
+    {
+      "rig_id": "NPC",
+      "clip": "Run_IP",
+      "action": "NPC__Run_IP",
+      "start": 1,
+      "end": 23,
+      "fps": 30,
+      "duration_seconds": 0.7333333333333333,
+      "loop": true,
+      "root_motion": false,
+      "in_place": true,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0,
+        0,
+        0
+      ],
+      "contact_duty": 0.39
+    },
+    {
+      "rig_id": "NPC",
+      "clip": "Turn_L45",
+      "action": "NPC__Turn_L45",
+      "start": 1,
+      "end": 25,
+      "fps": 30,
+      "duration_seconds": 0.8,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 45,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "NPC",
+      "clip": "Turn_R45",
+      "action": "NPC__Turn_R45",
+      "start": 1,
+      "end": 25,
+      "fps": 30,
+      "duration_seconds": 0.8,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -45,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "NPC",
+      "clip": "Turn_L90",
+      "action": "NPC__Turn_L90",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 90,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "NPC",
+      "clip": "Turn_R90",
+      "action": "NPC__Turn_R90",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -90,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "NPC",
+      "clip": "WalkTurn_L45",
+      "action": "NPC__WalkTurn_L45",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 45,
+      "expected_speed": 0.7142857142857143,
+      "root_displacement_blender": [
+        0.2841319739818573,
+        -0.685955286026001,
+        0.0
+      ],
+      "contact_duty": 0.63
+    },
+    {
+      "rig_id": "NPC",
+      "clip": "WalkTurn_R45",
+      "action": "NPC__WalkTurn_R45",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -45,
+      "expected_speed": 0.7142857142857143,
+      "root_displacement_blender": [
+        -0.2841319739818573,
+        -0.685955286026001,
+        0.0
+      ],
+      "contact_duty": 0.63
+    },
+    {
+      "rig_id": "NPC",
+      "clip": "Jump",
+      "action": "NPC__Jump",
+      "start": 1,
+      "end": 37,
+      "fps": 30,
+      "duration_seconds": 1.2,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        -0.6800000071525574,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Tiger",
+      "clip": "Idle",
+      "action": "Tiger__Idle",
+      "start": 1,
+      "end": 61,
+      "fps": 30,
+      "duration_seconds": 2.0,
+      "loop": true,
+      "root_motion": false,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Tiger",
+      "clip": "Walk",
+      "action": "Tiger__Walk",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0.8167613636363638,
+      "root_displacement_blender": [
+        0.0,
+        -0.8712121248245239,
+        0.0
+      ],
+      "contact_duty": 0.66
+    },
+    {
+      "rig_id": "Tiger",
+      "clip": "Walk_IP",
+      "action": "Tiger__Walk_IP",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": false,
+      "in_place": true,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0,
+        0,
+        0
+      ],
+      "contact_duty": 0.66
+    },
+    {
+      "rig_id": "Tiger",
+      "clip": "Run",
+      "action": "Tiger__Run",
+      "start": 1,
+      "end": 23,
+      "fps": 30,
+      "duration_seconds": 0.7333333333333333,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 4.829545454545455,
+      "root_displacement_blender": [
+        0.0,
+        -3.5416667461395264,
+        0.0
+      ],
+      "contact_duty": 0.3
+    },
+    {
+      "rig_id": "Tiger",
+      "clip": "Run_IP",
+      "action": "Tiger__Run_IP",
+      "start": 1,
+      "end": 23,
+      "fps": 30,
+      "duration_seconds": 0.7333333333333333,
+      "loop": true,
+      "root_motion": false,
+      "in_place": true,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0,
+        0,
+        0
+      ],
+      "contact_duty": 0.3
+    },
+    {
+      "rig_id": "Tiger",
+      "clip": "Turn_L45",
+      "action": "Tiger__Turn_L45",
+      "start": 1,
+      "end": 25,
+      "fps": 30,
+      "duration_seconds": 0.8,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 45,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Tiger",
+      "clip": "Turn_R45",
+      "action": "Tiger__Turn_R45",
+      "start": 1,
+      "end": 25,
+      "fps": 30,
+      "duration_seconds": 0.8,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -45,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Tiger",
+      "clip": "Turn_L90",
+      "action": "Tiger__Turn_L90",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 90,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Tiger",
+      "clip": "Turn_R90",
+      "action": "Tiger__Turn_R90",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -90,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Tiger",
+      "clip": "WalkTurn_L45",
+      "action": "Tiger__WalkTurn_L45",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 45,
+      "expected_speed": 0.8167613636363638,
+      "root_displacement_blender": [
+        0.3248952329158783,
+        -0.7843664884567261,
+        0.0
+      ],
+      "contact_duty": 0.66
+    },
+    {
+      "rig_id": "Tiger",
+      "clip": "WalkTurn_R45",
+      "action": "Tiger__WalkTurn_R45",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -45,
+      "expected_speed": 0.8167613636363638,
+      "root_displacement_blender": [
+        -0.3248952329158783,
+        -0.7843664884567261,
+        0.0
+      ],
+      "contact_duty": 0.66
+    },
+    {
+      "rig_id": "Tiger",
+      "clip": "Jump",
+      "action": "Tiger__Jump",
+      "start": 1,
+      "end": 37,
+      "fps": 30,
+      "duration_seconds": 1.2,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        -0.8125,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Wolf",
+      "clip": "Idle",
+      "action": "Wolf__Idle",
+      "start": 1,
+      "end": 61,
+      "fps": 30,
+      "duration_seconds": 2.0,
+      "loop": true,
+      "root_motion": false,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Wolf",
+      "clip": "Walk",
+      "action": "Wolf__Walk",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0.77625,
+      "root_displacement_blender": [
+        0.0,
+        -0.828000009059906,
+        0.0
+      ],
+      "contact_duty": 0.65
+    },
+    {
+      "rig_id": "Wolf",
+      "clip": "Walk_IP",
+      "action": "Wolf__Walk_IP",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": false,
+      "in_place": true,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0,
+        0,
+        0
+      ],
+      "contact_duty": 0.65
+    },
+    {
+      "rig_id": "Wolf",
+      "clip": "Run",
+      "action": "Wolf__Run",
+      "start": 1,
+      "end": 23,
+      "fps": 30,
+      "duration_seconds": 0.7333333333333333,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 4.5204545454545455,
+      "root_displacement_blender": [
+        0.0,
+        -3.315000057220459,
+        0.0
+      ],
+      "contact_duty": 0.3
+    },
+    {
+      "rig_id": "Wolf",
+      "clip": "Run_IP",
+      "action": "Wolf__Run_IP",
+      "start": 1,
+      "end": 23,
+      "fps": 30,
+      "duration_seconds": 0.7333333333333333,
+      "loop": true,
+      "root_motion": false,
+      "in_place": true,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0,
+        0,
+        0
+      ],
+      "contact_duty": 0.3
+    },
+    {
+      "rig_id": "Wolf",
+      "clip": "Turn_L45",
+      "action": "Wolf__Turn_L45",
+      "start": 1,
+      "end": 25,
+      "fps": 30,
+      "duration_seconds": 0.8,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 45,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Wolf",
+      "clip": "Turn_R45",
+      "action": "Wolf__Turn_R45",
+      "start": 1,
+      "end": 25,
+      "fps": 30,
+      "duration_seconds": 0.8,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -45,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Wolf",
+      "clip": "Turn_L90",
+      "action": "Wolf__Turn_L90",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 90,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Wolf",
+      "clip": "Turn_R90",
+      "action": "Wolf__Turn_R90",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -90,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Wolf",
+      "clip": "WalkTurn_L45",
+      "action": "Wolf__WalkTurn_L45",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 45,
+      "expected_speed": 0.77625,
+      "root_displacement_blender": [
+        0.3087804317474365,
+        -0.7454618811607361,
+        0.0
+      ],
+      "contact_duty": 0.65
+    },
+    {
+      "rig_id": "Wolf",
+      "clip": "WalkTurn_R45",
+      "action": "Wolf__WalkTurn_R45",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -45,
+      "expected_speed": 0.77625,
+      "root_displacement_blender": [
+        -0.3087804317474365,
+        -0.7454618811607361,
+        0.0
+      ],
+      "contact_duty": 0.65
+    },
+    {
+      "rig_id": "Wolf",
+      "clip": "Jump",
+      "action": "Wolf__Jump",
+      "start": 1,
+      "end": 37,
+      "fps": 30,
+      "duration_seconds": 1.2,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        -0.7605000138282776,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Boar",
+      "clip": "Idle",
+      "action": "Boar__Idle",
+      "start": 1,
+      "end": 61,
+      "fps": 30,
+      "duration_seconds": 2.0,
+      "loop": true,
+      "root_motion": false,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Boar",
+      "clip": "Walk",
+      "action": "Boar__Walk",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0.5390625,
+      "root_displacement_blender": [
+        0.0,
+        -0.574999988079071,
+        0.0
+      ],
+      "contact_duty": 0.68
+    },
+    {
+      "rig_id": "Boar",
+      "clip": "Walk_IP",
+      "action": "Boar__Walk_IP",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": false,
+      "in_place": true,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0,
+        0,
+        0
+      ],
+      "contact_duty": 0.68
+    },
+    {
+      "rig_id": "Boar",
+      "clip": "Run",
+      "action": "Boar__Run",
+      "start": 1,
+      "end": 23,
+      "fps": 30,
+      "duration_seconds": 0.7333333333333333,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 3.284090909090909,
+      "root_displacement_blender": [
+        0.0,
+        -2.4083333015441895,
+        0.0
+      ],
+      "contact_duty": 0.3
+    },
+    {
+      "rig_id": "Boar",
+      "clip": "Run_IP",
+      "action": "Boar__Run_IP",
+      "start": 1,
+      "end": 23,
+      "fps": 30,
+      "duration_seconds": 0.7333333333333333,
+      "loop": true,
+      "root_motion": false,
+      "in_place": true,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0,
+        0,
+        0
+      ],
+      "contact_duty": 0.3
+    },
+    {
+      "rig_id": "Boar",
+      "clip": "Turn_L45",
+      "action": "Boar__Turn_L45",
+      "start": 1,
+      "end": 25,
+      "fps": 30,
+      "duration_seconds": 0.8,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 45,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Boar",
+      "clip": "Turn_R45",
+      "action": "Boar__Turn_R45",
+      "start": 1,
+      "end": 25,
+      "fps": 30,
+      "duration_seconds": 0.8,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -45,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Boar",
+      "clip": "Turn_L90",
+      "action": "Boar__Turn_L90",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 90,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Boar",
+      "clip": "Turn_R90",
+      "action": "Boar__Turn_R90",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -90,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Boar",
+      "clip": "WalkTurn_L45",
+      "action": "Boar__WalkTurn_L45",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 45,
+      "expected_speed": 0.5390625,
+      "root_displacement_blender": [
+        0.21443085372447968,
+        -0.517681896686554,
+        0.0
+      ],
+      "contact_duty": 0.68
+    },
+    {
+      "rig_id": "Boar",
+      "clip": "WalkTurn_R45",
+      "action": "Boar__WalkTurn_R45",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -45,
+      "expected_speed": 0.5390625,
+      "root_displacement_blender": [
+        -0.21443085372447968,
+        -0.517681896686554,
+        0.0
+      ],
+      "contact_duty": 0.68
+    },
+    {
+      "rig_id": "Boar",
+      "clip": "Jump",
+      "action": "Boar__Jump",
+      "start": 1,
+      "end": 37,
+      "fps": 30,
+      "duration_seconds": 1.2,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        -0.5525000095367432,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Bear",
+      "clip": "Idle",
+      "action": "Bear__Idle",
+      "start": 1,
+      "end": 61,
+      "fps": 30,
+      "duration_seconds": 2.0,
+      "loop": true,
+      "root_motion": false,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Bear",
+      "clip": "Walk",
+      "action": "Bear__Walk",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0.7516071428571429,
+      "root_displacement_blender": [
+        0.0,
+        -0.801714301109314,
+        0.0
+      ],
+      "contact_duty": 0.7
+    },
+    {
+      "rig_id": "Bear",
+      "clip": "Walk_IP",
+      "action": "Bear__Walk_IP",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": false,
+      "in_place": true,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0,
+        0,
+        0
+      ],
+      "contact_duty": 0.7
+    },
+    {
+      "rig_id": "Bear",
+      "clip": "Run",
+      "action": "Bear__Run",
+      "start": 1,
+      "end": 23,
+      "fps": 30,
+      "duration_seconds": 0.7333333333333333,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 4.713636363636364,
+      "root_displacement_blender": [
+        0.0,
+        -3.4566667079925537,
+        0.0
+      ],
+      "contact_duty": 0.3
+    },
+    {
+      "rig_id": "Bear",
+      "clip": "Run_IP",
+      "action": "Bear__Run_IP",
+      "start": 1,
+      "end": 23,
+      "fps": 30,
+      "duration_seconds": 0.7333333333333333,
+      "loop": true,
+      "root_motion": false,
+      "in_place": true,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0,
+        0,
+        0
+      ],
+      "contact_duty": 0.3
+    },
+    {
+      "rig_id": "Bear",
+      "clip": "Turn_L45",
+      "action": "Bear__Turn_L45",
+      "start": 1,
+      "end": 25,
+      "fps": 30,
+      "duration_seconds": 0.8,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 45,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Bear",
+      "clip": "Turn_R45",
+      "action": "Bear__Turn_R45",
+      "start": 1,
+      "end": 25,
+      "fps": 30,
+      "duration_seconds": 0.8,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -45,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Bear",
+      "clip": "Turn_L90",
+      "action": "Bear__Turn_L90",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 90,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Bear",
+      "clip": "Turn_R90",
+      "action": "Bear__Turn_R90",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -90,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Bear",
+      "clip": "WalkTurn_L45",
+      "action": "Bear__WalkTurn_L45",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 45,
+      "expected_speed": 0.7516071428571429,
+      "root_displacement_blender": [
+        0.29897788166999817,
+        -0.721796452999115,
+        0.0
+      ],
+      "contact_duty": 0.7
+    },
+    {
+      "rig_id": "Bear",
+      "clip": "WalkTurn_R45",
+      "action": "Bear__WalkTurn_R45",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -45,
+      "expected_speed": 0.7516071428571429,
+      "root_displacement_blender": [
+        -0.29897788166999817,
+        -0.721796452999115,
+        0.0
+      ],
+      "contact_duty": 0.7
+    },
+    {
+      "rig_id": "Bear",
+      "clip": "Jump",
+      "action": "Bear__Jump",
+      "start": 1,
+      "end": 37,
+      "fps": 30,
+      "duration_seconds": 1.2,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        -0.7929999828338623,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Deer",
+      "clip": "Idle",
+      "action": "Deer__Idle",
+      "start": 1,
+      "end": 61,
+      "fps": 30,
+      "duration_seconds": 2.0,
+      "loop": true,
+      "root_motion": false,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Deer",
+      "clip": "Walk",
+      "action": "Deer__Walk",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0.8951704545454546,
+      "root_displacement_blender": [
+        0.0,
+        -0.9548484683036804,
+        0.0
+      ],
+      "contact_duty": 0.66
+    },
+    {
+      "rig_id": "Deer",
+      "clip": "Walk_IP",
+      "action": "Deer__Walk_IP",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": false,
+      "in_place": true,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0,
+        0,
+        0
+      ],
+      "contact_duty": 0.66
+    },
+    {
+      "rig_id": "Deer",
+      "clip": "Run",
+      "action": "Deer__Run",
+      "start": 1,
+      "end": 23,
+      "fps": 30,
+      "duration_seconds": 0.7333333333333333,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 5.29318181818182,
+      "root_displacement_blender": [
+        0.0,
+        -3.881666660308838,
+        0.0
+      ],
+      "contact_duty": 0.3
+    },
+    {
+      "rig_id": "Deer",
+      "clip": "Run_IP",
+      "action": "Deer__Run_IP",
+      "start": 1,
+      "end": 23,
+      "fps": 30,
+      "duration_seconds": 0.7333333333333333,
+      "loop": true,
+      "root_motion": false,
+      "in_place": true,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0,
+        0,
+        0
+      ],
+      "contact_duty": 0.3
+    },
+    {
+      "rig_id": "Deer",
+      "clip": "Turn_L45",
+      "action": "Deer__Turn_L45",
+      "start": 1,
+      "end": 25,
+      "fps": 30,
+      "duration_seconds": 0.8,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 45,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Deer",
+      "clip": "Turn_R45",
+      "action": "Deer__Turn_R45",
+      "start": 1,
+      "end": 25,
+      "fps": 30,
+      "duration_seconds": 0.8,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -45,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Deer",
+      "clip": "Turn_L90",
+      "action": "Deer__Turn_L90",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 90,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Deer",
+      "clip": "Turn_R90",
+      "action": "Deer__Turn_R90",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -90,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Deer",
+      "clip": "WalkTurn_L45",
+      "action": "Deer__WalkTurn_L45",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 45,
+      "expected_speed": 0.8951704545454546,
+      "root_displacement_blender": [
+        0.3560851812362671,
+        -0.8596656918525696,
+        0.0
+      ],
+      "contact_duty": 0.66
+    },
+    {
+      "rig_id": "Deer",
+      "clip": "WalkTurn_R45",
+      "action": "Deer__WalkTurn_R45",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -45,
+      "expected_speed": 0.8951704545454546,
+      "root_displacement_blender": [
+        -0.3560851812362671,
+        -0.8596656918525696,
+        0.0
+      ],
+      "contact_duty": 0.66
+    },
+    {
+      "rig_id": "Deer",
+      "clip": "Jump",
+      "action": "Deer__Jump",
+      "start": 1,
+      "end": 37,
+      "fps": 30,
+      "duration_seconds": 1.2,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        -0.890500009059906,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Goral",
+      "clip": "Idle",
+      "action": "Goral__Idle",
+      "start": 1,
+      "end": 61,
+      "fps": 30,
+      "duration_seconds": 2.0,
+      "loop": true,
+      "root_motion": false,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Goral",
+      "clip": "Walk",
+      "action": "Goral__Walk",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0.6050373134328358,
+      "root_displacement_blender": [
+        0.0,
+        -0.6453731060028076,
+        0.0
+      ],
+      "contact_duty": 0.67
+    },
+    {
+      "rig_id": "Goral",
+      "clip": "Walk_IP",
+      "action": "Goral__Walk_IP",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": false,
+      "in_place": true,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0,
+        0,
+        0
+      ],
+      "contact_duty": 0.67
+    },
+    {
+      "rig_id": "Goral",
+      "clip": "Run",
+      "action": "Goral__Run",
+      "start": 1,
+      "end": 23,
+      "fps": 30,
+      "duration_seconds": 0.7333333333333333,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 3.631818181818182,
+      "root_displacement_blender": [
+        0.0,
+        -2.6633334159851074,
+        0.0
+      ],
+      "contact_duty": 0.3
+    },
+    {
+      "rig_id": "Goral",
+      "clip": "Run_IP",
+      "action": "Goral__Run_IP",
+      "start": 1,
+      "end": 23,
+      "fps": 30,
+      "duration_seconds": 0.7333333333333333,
+      "loop": true,
+      "root_motion": false,
+      "in_place": true,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0,
+        0,
+        0
+      ],
+      "contact_duty": 0.3
+    },
+    {
+      "rig_id": "Goral",
+      "clip": "Turn_L45",
+      "action": "Goral__Turn_L45",
+      "start": 1,
+      "end": 25,
+      "fps": 30,
+      "duration_seconds": 0.8,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 45,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Goral",
+      "clip": "Turn_R45",
+      "action": "Goral__Turn_R45",
+      "start": 1,
+      "end": 25,
+      "fps": 30,
+      "duration_seconds": 0.8,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -45,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Goral",
+      "clip": "Turn_L90",
+      "action": "Goral__Turn_L90",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 90,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Goral",
+      "clip": "Turn_R90",
+      "action": "Goral__Turn_R90",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -90,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Goral",
+      "clip": "WalkTurn_L45",
+      "action": "Goral__WalkTurn_L45",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 45,
+      "expected_speed": 0.6050373134328358,
+      "root_displacement_blender": [
+        0.24067462980747223,
+        -0.5810399651527405,
+        0.0
+      ],
+      "contact_duty": 0.67
+    },
+    {
+      "rig_id": "Goral",
+      "clip": "WalkTurn_R45",
+      "action": "Goral__WalkTurn_R45",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -45,
+      "expected_speed": 0.6050373134328358,
+      "root_displacement_blender": [
+        -0.24067462980747223,
+        -0.5810399651527405,
+        0.0
+      ],
+      "contact_duty": 0.67
+    },
+    {
+      "rig_id": "Goral",
+      "clip": "Jump",
+      "action": "Goral__Jump",
+      "start": 1,
+      "end": 37,
+      "fps": 30,
+      "duration_seconds": 1.2,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        -0.6110000014305115,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Hare",
+      "clip": "Idle",
+      "action": "Hare__Idle",
+      "start": 1,
+      "end": 61,
+      "fps": 30,
+      "duration_seconds": 2.0,
+      "loop": true,
+      "root_motion": false,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Hare",
+      "clip": "Walk",
+      "action": "Hare__Walk",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0.20988805970149252,
+      "root_displacement_blender": [
+        0.0,
+        -0.2238806039094925,
+        0.0
+      ],
+      "contact_duty": 0.67
+    },
+    {
+      "rig_id": "Hare",
+      "clip": "Walk_IP",
+      "action": "Hare__Walk_IP",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": false,
+      "in_place": true,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0,
+        0,
+        0
+      ],
+      "contact_duty": 0.67
+    },
+    {
+      "rig_id": "Hare",
+      "clip": "Run",
+      "action": "Hare__Run",
+      "start": 1,
+      "end": 23,
+      "fps": 30,
+      "duration_seconds": 0.7333333333333333,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 1.6071428571428572,
+      "root_displacement_blender": [
+        0.0,
+        -1.1785714626312256,
+        0.0
+      ],
+      "contact_duty": 0.28
+    },
+    {
+      "rig_id": "Hare",
+      "clip": "Run_IP",
+      "action": "Hare__Run_IP",
+      "start": 1,
+      "end": 23,
+      "fps": 30,
+      "duration_seconds": 0.7333333333333333,
+      "loop": true,
+      "root_motion": false,
+      "in_place": true,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0,
+        0,
+        0
+      ],
+      "contact_duty": 0.28
+    },
+    {
+      "rig_id": "Hare",
+      "clip": "Turn_L45",
+      "action": "Hare__Turn_L45",
+      "start": 1,
+      "end": 25,
+      "fps": 30,
+      "duration_seconds": 0.8,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 45,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Hare",
+      "clip": "Turn_R45",
+      "action": "Hare__Turn_R45",
+      "start": 1,
+      "end": 25,
+      "fps": 30,
+      "duration_seconds": 0.8,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -45,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Hare",
+      "clip": "Turn_L90",
+      "action": "Hare__Turn_L90",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 90,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Hare",
+      "clip": "Turn_R90",
+      "action": "Hare__Turn_R90",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -90,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_duty": null
+    },
+    {
+      "rig_id": "Hare",
+      "clip": "WalkTurn_L45",
+      "action": "Hare__WalkTurn_L45",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 45,
+      "expected_speed": 0.20988805970149252,
+      "root_displacement_blender": [
+        0.0834902748465538,
+        -0.20156335830688477,
+        0.0
+      ],
+      "contact_duty": 0.67
+    },
+    {
+      "rig_id": "Hare",
+      "clip": "WalkTurn_R45",
+      "action": "Hare__WalkTurn_R45",
+      "start": 1,
+      "end": 33,
+      "fps": 30,
+      "duration_seconds": 1.0666666666666667,
+      "loop": true,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": -45,
+      "expected_speed": 0.20988805970149252,
+      "root_displacement_blender": [
+        -0.0834902748465538,
+        -0.20156335830688477,
+        0.0
+      ],
+      "contact_duty": 0.67
+    },
+    {
+      "rig_id": "Hare",
+      "clip": "Jump",
+      "action": "Hare__Jump",
+      "start": 1,
+      "end": 37,
+      "fps": 30,
+      "duration_seconds": 1.2,
+      "loop": false,
+      "root_motion": true,
+      "in_place": false,
+      "turn_degrees": 0,
+      "expected_speed": 0,
+      "root_displacement_blender": [
+        0.0,
+        -0.30550000071525574,
+        0.0
+      ],
+      "contact_duty": null
+    }
+  ],
+  "root_motion_bone": "root",
+  "root_rest_is_not_identity": true,
+  "root_delta": "current_root_matrix * inverse(root_matrix_at_clip_start); extract displacement once",
+  "loop_endpoint": "Last frame duplicates cycle pose with accumulated root displacement; avoid double playing the endpoint",
+  "direction_blending": {
+    "stationary_samples_degrees": [
+      -90,
+      -45,
+      0,
+      45,
+      90
+    ],
+    "stationary_clips": [
+      "Turn_R90",
+      "Turn_R45",
+      "Idle",
+      "Turn_L45",
+      "Turn_L90"
+    ],
+    "walking_samples_degrees": [
+      -45,
+      0,
+      45
+    ],
+    "walking_clips": [
+      "WalkTurn_R45",
+      "Walk",
+      "WalkTurn_L45"
+    ],
+    "recommended_transition_seconds": [
+      0.12,
+      0.18
+    ],
+    "phase_sync": "Use normalized cycle phase when blending walk/run, then respect per-foot contact; rotation quaternions use shortest-arc interpolation",
+    "runtime_blend_tree_implemented": false
+  },
+  "jump_events": {
+    "takeoff_frame": 9,
+    "apex_frame": 17,
+    "land_frame": 28,
+    "recover_frame": 37
+  },
+  "gait_design": {
+    "NPC": "alternating biped stance with opposed arm swing",
+    "Tiger_Wolf_Boar_Bear_Deer_Goral_walk": "four separate footfall phases, broad support duty",
+    "Tiger_Wolf_Boar_Bear_Deer_Goral_run": "offset front/hind gallop with flight intervals",
+    "Hare": "paired front/hind short hop and faster bound; not an alternating human gait"
+  }
+}
