@@ -25,6 +25,9 @@
     <None Include="..\doc\open_world_npc_weight_spec.md" />
     <None Include="..\doc\OPEN_WORLD_PROTOTYPE.md" />
     <None Include="..\doc\WORLD_MONITORING.md" />
+    <None Include="..\doc\GLFW_MIGRATION.md" />
+    <None Include="Dependencies\GLFW\README.md" />
+    <None Include="Dependencies\GLFW\GLFW.props" />
     <None Include="..\doc\ASSET_LOADING.md" />
     <None Include="..\doc\ASSET_AUTHORING_CONTRACT.md" />
     <None Include="..\monitoring\index.html" />

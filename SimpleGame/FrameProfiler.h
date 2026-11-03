@@ -82,6 +82,7 @@ namespace FrameProfiler
                         int effectMask,
                         const PostProcessSettings& settings);
     void BeginFrame();
+    void DiscardPendingCpu();
     void EndGpu();
     void EndFrame();
     void

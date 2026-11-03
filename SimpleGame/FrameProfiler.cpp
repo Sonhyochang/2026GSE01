@@ -529,3 +529,9 @@ void FrameProfiler::DrawArraysInstanced(
     Add(Counter::DrawCalls);
     Add(pass);
 }
+
+void FrameProfiler::DiscardPendingCpu()
+{
+    // Minimized simulation has no displayed frame to charge these scopes to.
+    pendingCpu.fill(0);
+}

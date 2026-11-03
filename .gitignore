@@ -38,3 +38,11 @@ prototype_world_v1.txt.tmp
 /x64/Release/Monitoring/
 /SimpleGame/Debug/Monitoring/
 /SimpleGame/Release/Monitoring/
+
+# Runtime asset deployment copies (authoring assets stay tracked under /art).
+/Debug/Assets/
+/Release/Assets/
+/x64/Debug/Assets/
+/x64/Release/Assets/
+/SimpleGame/Debug/Assets/
+/SimpleGame/Release/Assets/
