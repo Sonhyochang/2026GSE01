@@ -22,7 +22,8 @@ public:
     bool Queue(std::shared_ptr<const GltfAsset> asset,
                const GltfPose& pose,
                const ModelProjection& projection,
-               const ModelStyle& style);
+               const ModelStyle& style,
+               const std::vector<int>* selectedNodes = nullptr);
     void Flush(int width, int height, bool hdr);
     void ClearAssets();
 

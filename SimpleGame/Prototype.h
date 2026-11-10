@@ -23,6 +23,7 @@ public:
     }
 
     void Zoom(int direction);
+    void VisitCoastalTemple();
     bool Save();
 
 private:
@@ -116,6 +117,9 @@ private:
     double m_CameraY = 0;
     float m_Zoom = 1.0f;
     float m_Time = 0;
+    float m_PlayerAnimationTime = 0;
+    float m_PlayerYaw = 0;
+    std::string m_PlayerClip = "idle";
     float m_SaveTimer = 0;
     float m_HeirRetryAt = 0;
     float m_MessageTimer = 10;

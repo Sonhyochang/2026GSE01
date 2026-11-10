@@ -203,6 +203,8 @@ bool AssetLibrary::Reload(const std::filesystem::path& executableDirectory)
         {
             Get(entry.first);
         }
+        LoadRiggedCharacters();
+        LoadCoastalTemple();
         return true;
     }
     catch (const std::exception& e)
@@ -294,4 +296,124 @@ void AssetLibrary::WarnOnce(const std::string& key, const std::string& message)
 const std::filesystem::path& AssetLibrary::Root() const
 {
     return m_Root;
+}
+
+void AssetLibrary::LoadRiggedCharacters()
+{
+    // v1 remains the environment library; the sibling v2 kit upgrades character appearances.
+    try
+    {
+        const auto root = m_Root.parent_path() / L"lowpoly_rigged_v2";
+        if (!std::filesystem::is_regular_file(root / L"npc_parts_catalog.json"))
+        {
+            WarnOnce("rigged", "rigged character kit missing: " + root.u8string());
+            return;
+        }
+        const auto catalog = ReadJson(root / L"npc_parts_catalog.json");
+        if (catalog.at("schema_version") != 1)
+        {
+            throw std::runtime_error("unsupported rigged parts catalog");
+        }
+        const auto libraryPath =
+            std::filesystem::weakly_canonical(root / L"glb" / L"NPC_AllParts_Rigged.glb");
+        const auto playerPath =
+            std::filesystem::weakly_canonical(root / L"glb" / L"NPC_Default_Rigged.glb");
+        const auto library = GltfAsset::Load(libraryPath);
+        const auto player = GltfAsset::Load(playerPath);
+        for (const auto& asset : {library, player})
+        {
+            if (asset->skins.empty() || asset->FindClip("NPC__Idle") < 0 ||
+                asset->FindClip("NPC__Walk_IP") < 0 || asset->FindClip("NPC__Run_IP") < 0)
+            {
+                throw std::runtime_error("NPC rig requires skin and Idle/Walk_IP/Run_IP clips");
+            }
+        }
+        std::map<std::string, int> nodes;
+        for (std::size_t i = 0; i < library->nodes.size(); ++i)
+        {
+            const auto& node = library->nodes[i];
+            if (node.visible && node.mesh >= 0)
+            {
+                if (!nodes.emplace(node.name, static_cast<int>(i)).second)
+                {
+                    throw std::runtime_error("duplicate rigged mesh node name");
+                }
+            }
+        }
+        std::map<std::string, int> parts;
+        for (const auto& entry : catalog.at("parts"))
+        {
+            const auto name = entry.at("mesh").get<std::string>();
+            const auto slot =
+                std::make_pair(entry.at("slot").get<std::string>(), entry.at("index").get<int>());
+            const auto original = m_Slots.find(slot);
+            if (original == m_Slots.end() || original->second != name)
+            {
+                throw std::runtime_error("v1/v2 part identity mismatch: " + name);
+            }
+            parts.emplace(name, nodes.at(name));
+        }
+        auto appearances = m_Appearances;
+        for (auto& entry : appearances)
+        {
+            auto& appearance = entry.second;
+            for (const auto& id : appearance.assets)
+            {
+                appearance.selectedNodes.push_back(parts.at(id));
+            }
+            appearance.riggedAsset = "NPC_AllParts_Rigged";
+        }
+        NpcAppearance protagonist;
+        protagonist.key = "__player__";
+        protagonist.riggedAsset = "NPC_Default_Rigged";
+        protagonist.style.cloth = Palettes(catalog.at("materials").at("cloth_palettes")).at(4);
+        appearances[protagonist.key] = protagonist;
+        m_Files["NPC_AllParts_Rigged"] = libraryPath;
+        m_Files["NPC_Default_Rigged"] = playerPath;
+        m_Cache[libraryPath] = library;
+        m_Cache[playerPath] = player;
+        m_Appearances = std::move(appearances);
+        FrameProfiler::Event("rigged_characters root=" + root.u8string() +
+                             " residents=" + std::to_string(m_Appearances.size() - 1) +
+                             " skins=" + std::to_string(library->skins.size()) + " clips=" +
+                             std::to_string(library->clips.size()) + " player=NPC_Default_Rigged");
+        std::cout << "[Assets] Rigged NPC parts and player ready; Idle/Walk_IP/Run_IP enabled.\n";
+    }
+    catch (const std::exception& error)
+    {
+        WarnOnce("rigged", std::string("rigged character upgrade failed: ") + error.what());
+    }
+}
+
+void AssetLibrary::LoadCoastalTemple()
+{
+    try
+    {
+        const auto root =
+            std::filesystem::weakly_canonical(m_Root.parent_path() / L"coastal_temple_v1");
+        const auto manifest = ReadJson(root / L"manifest.json");
+        if (manifest.at("schema_version") != 1)
+        {
+            throw std::runtime_error("invalid coastal temple manifest");
+        }
+        for (const auto& entry : manifest.at("assets"))
+        {
+            const auto relative = std::filesystem::u8path(entry.at("file").get<std::string>());
+            const auto file = std::filesystem::weakly_canonical(root / relative);
+            const auto within = file.lexically_relative(root);
+            if (relative.is_absolute() || within.empty() || *within.begin() == ".." ||
+                file.extension() != L".glb")
+            {
+                throw std::runtime_error("invalid coastal temple path");
+            }
+            const auto id = entry.at("id").get<std::string>();
+            m_Files[id] = file;
+            Get(id);
+        }
+        FrameProfiler::Event("coastal_temple_assets root=" + root.u8string());
+    }
+    catch (const std::exception& error)
+    {
+        WarnOnce("coastal_temple", error.what());
+    }
 }

@@ -569,7 +569,7 @@ void LivingWorld::UpdateNpc(WorldNpcActor& npc, float dt)
     {
         const std::string next =
             s.moving
-                ? "walk"
+                ? (s.action == NpcAction::Escape ? "run" : "walk")
                 : ((s.action == NpcAction::Attack || s.action == NpcAction::Hunt) && s.cooldown > 0
                        ? "attack"
                        : "idle");

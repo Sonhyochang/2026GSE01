@@ -16,6 +16,8 @@ struct NpcAppearance
     std::string sourceName;
     std::vector<std::string> assets;
     ModelStyle style;
+    std::string riggedAsset;
+    std::vector<int> selectedNodes;
 };
 
 // Catalog IDs and slot-local indices are authoring contracts, never Actor IDs.
@@ -32,6 +34,8 @@ public:
     const std::filesystem::path& Root() const;
 
 private:
+    void LoadRiggedCharacters();
+    void LoadCoastalTemple();
     std::filesystem::path m_Root;
     std::map<std::string, std::filesystem::path> m_Files;
     std::map<std::pair<std::string, int>, std::string> m_Slots;

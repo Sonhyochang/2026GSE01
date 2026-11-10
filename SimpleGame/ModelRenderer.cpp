@@ -94,7 +94,8 @@ const ModelRenderer::Uploaded* ModelRenderer::Upload(std::shared_ptr<const GltfA
 bool ModelRenderer::Queue(std::shared_ptr<const GltfAsset> asset,
                           const GltfPose& pose,
                           const ModelProjection& p,
-                          const ModelStyle& style)
+                          const ModelStyle& style,
+                          const std::vector<int>* selectedNodes)
 {
     if (!m_Ready || !asset || pose.global.size() != asset->nodes.size())
     {
@@ -105,11 +106,21 @@ bool ModelRenderer::Queue(std::shared_ptr<const GltfAsset> asset,
     {
         return false;
     }
-    std::size_t matrices = m_Palettes.size();
-    for (const auto& node : asset->nodes)
+    const auto selected = [&](std::size_t n)
     {
-        if (node.visible && node.mesh >= 0 && node.skin >= 0)
+        return !selectedNodes ||
+               std::find(selectedNodes->begin(), selectedNodes->end(), static_cast<int>(n)) !=
+                   selectedNodes->end();
+    };
+    std::vector<int> offsets(asset->skins.size(), -1);
+    std::size_t matrices = m_Palettes.size();
+    for (std::size_t n = 0; n < asset->nodes.size(); ++n)
+    {
+        const auto& node = asset->nodes[n];
+        if (selected(n) && node.visible && node.mesh >= 0 && node.skin >= 0 &&
+            offsets[node.skin] < 0)
         {
+            offsets[node.skin] = 0;
             matrices += asset->skins[node.skin].joints.size();
         }
     }
@@ -117,24 +128,30 @@ bool ModelRenderer::Queue(std::shared_ptr<const GltfAsset> asset,
     {
         return false;
     }
+    std::fill(offsets.begin(), offsets.end(), -1);
     for (std::size_t n = 0; n < asset->nodes.size(); ++n)
     {
         const auto& node = asset->nodes[n];
-        if (!node.visible || node.mesh < 0)
+        if (!selected(n) || !node.visible || node.mesh < 0)
         {
             continue;
         }
-        const GLint palette = static_cast<GLint>(m_Palettes.size());
+        GLint palette = 0;
         GLint jointCount = 0;
         if (node.skin >= 0)
         {
             const auto& skin = asset->skins[node.skin];
             jointCount = static_cast<GLint>(skin.joints.size());
-            for (std::size_t j = 0; j < skin.joints.size(); ++j)
+            if (offsets[node.skin] < 0)
             {
-                m_Palettes.push_back(
-                    ModelMath::Multiply(pose.global[skin.joints[j]], skin.inverseBind[j]));
+                offsets[node.skin] = static_cast<int>(m_Palettes.size());
+                for (std::size_t j = 0; j < skin.joints.size(); ++j)
+                {
+                    m_Palettes.push_back(
+                        ModelMath::Multiply(pose.global[skin.joints[j]], skin.inverseBind[j]));
+                }
             }
+            palette = offsets[node.skin];
         }
         for (const auto& range : geometry->meshes[node.mesh])
         {

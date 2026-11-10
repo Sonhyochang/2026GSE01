@@ -1,0 +1,40 @@
+{
+  "scope": "static asset/source validation only",
+  "site": [
+    12,
+    36
+  ],
+  "models": [
+    {
+      "id": "Coastal_MainHall",
+      "triangles": 2568,
+      "bytes": 190024
+    },
+    {
+      "id": "Coastal_SideHall",
+      "triangles": 2568,
+      "bytes": 190028
+    },
+    {
+      "id": "Coastal_RockTerrace",
+      "triangles": 14004,
+      "bytes": 1011060
+    },
+    {
+      "id": "Coastal_ThreeArchBridge",
+      "triangles": 6132,
+      "bytes": 443608
+    },
+    {
+      "id": "Coastal_StonePagoda",
+      "triangles": 144,
+      "bytes": 12356
+    },
+    {
+      "id": "Coastal_StandingBuddha",
+      "triangles": 948,
+      "bytes": 69712
+    }
+  ],
+  "runtime_verified": false
+}

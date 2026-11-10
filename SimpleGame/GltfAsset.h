@@ -74,6 +74,10 @@ struct GltfClip
 struct GltfPose
 {
     std::vector<ModelMath::Mat4> global;
+    std::vector<ModelMath::Mat4> local;
+    std::vector<ModelMath::Vec4> translations;
+    std::vector<ModelMath::Vec4> rotations;
+    std::vector<ModelMath::Vec4> scales;
 };
 
 class GltfAsset

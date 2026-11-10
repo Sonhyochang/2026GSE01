@@ -11,7 +11,8 @@ namespace TempleArchitecture
         GrandHall,
         Tower,
         BellSanctuary,
-        LotusHall
+        LotusHall,
+        Coastal
     };
 
     enum class Feature
@@ -23,7 +24,8 @@ namespace TempleArchitecture
         LotusPool,
         Gate,
         Lantern,
-        Buddha
+        Buddha,
+        Bridge
     };
 
     struct Part
@@ -47,6 +49,7 @@ namespace TempleArchitecture
         unsigned partCount = 4;
     };
 
+    bool IsCoastalSite(std::int64_t x, std::int64_t y);
     int CourtyardRadiusForSite(std::int64_t x, std::int64_t y);
     Layout ForSite(std::int64_t x, std::int64_t y);
     bool Blocked(const Layout& layout, double localX, double localY);

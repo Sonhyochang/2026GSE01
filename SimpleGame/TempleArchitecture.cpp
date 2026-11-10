@@ -268,13 +268,39 @@ namespace
     }
 } // namespace
 
+bool TempleArchitecture::IsCoastalSite(std::int64_t x, std::int64_t y)
+{
+    return x == 12 && y == 36;
+}
+
 int TempleArchitecture::CourtyardRadiusForSite(std::int64_t x, std::int64_t y)
 {
+    if (IsCoastalSite(x, y))
+    {
+        return 8;
+    }
     return StyleIndex(x, y) == static_cast<int>(Style::GrandHall) ? 6 : 4;
 }
 
 TempleArchitecture::Layout TempleArchitecture::ForSite(std::int64_t x, std::int64_t y)
 {
+    if (IsCoastalSite(x, y))
+    {
+        return {Style::Coastal,
+                "해암사",
+                "바위 해안 · 삼연 석교와 관음상",
+                2.4,
+                1.15,
+                84,
+                5,
+                {0.12f, 0.15f, 0.16f, 1},
+                {{{Feature::SideHall, {-4.8, 0}},
+                  {Feature::SideHall, {4.8, 0}},
+                  {Feature::StonePagoda, {-3.3, 1}},
+                  {Feature::Buddha, {0, -5}},
+                  {Feature::Bridge, {0, 4.8}}}},
+                5};
+    }
     const std::int64_t column = (x - 12) / 48;
     const std::int64_t row = (y + 12) / 48;
     const int index = StyleIndex(x, y);
@@ -357,7 +383,10 @@ bool TempleArchitecture::Blocked(const Layout& layout, double localX, double loc
                 }
                 break;
             case Feature::SideHall:
-                if (FootprintContains(x, y, 0.94, 0.72))
+                if (FootprintContains(x,
+                                      y,
+                                      layout.style == Style::Coastal ? 1.31 : 0.94,
+                                      layout.style == Style::Coastal ? 1.04 : 0.72))
                 {
                     return true;
                 }
@@ -393,6 +422,12 @@ bool TempleArchitecture::Blocked(const Layout& layout, double localX, double loc
                 break;
             case Feature::Lantern:
                 if (FootprintContains(x, y, 0.18, 0.18))
+                {
+                    return true;
+                }
+                break;
+            case Feature::Bridge:
+                if (std::abs(y) <= 3.3 && std::abs(x) >= 0.92 && std::abs(x) <= 1.5)
                 {
                     return true;
                 }
@@ -525,6 +560,9 @@ void TempleArchitecture::DrawPart(
             b.Roof(0.26, 0.26, 38, 9, layout.roof);
             break;
         }
+        case Feature::Bridge:
+            b.Box(0, 0, 1.28, 3.2, -4, 0, Stone);
+            break;
         case Feature::Buddha:
             b.Buddha();
             break;

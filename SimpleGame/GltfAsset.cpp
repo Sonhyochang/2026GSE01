@@ -499,16 +499,33 @@ std::shared_ptr<const GltfAsset> GltfAsset::Load(const std::filesystem::path& fi
 
 int GltfAsset::FindClip(const std::string& name) const
 {
+    const auto equal = [](const std::string& a, const std::string& b)
+    {
+        return a.size() == b.size() && std::equal(a.begin(),
+                                                  a.end(),
+                                                  b.begin(),
+                                                  [](unsigned char x, unsigned char y)
+                                                  {
+                                                      return std::tolower(x) == std::tolower(y);
+                                                  });
+    };
     for (std::size_t i = 0; i < clips.size(); ++i)
     {
-        if (clips[i].name.size() == name.size() && std::equal(name.begin(),
-                                                              name.end(),
-                                                              clips[i].name.begin(),
-                                                              [](unsigned char a, unsigned char b)
-                                                              {
-                                                                  return std::tolower(a) ==
-                                                                         std::tolower(b);
-                                                              }))
+        if (equal(clips[i].name, name))
+        {
+            return static_cast<int>(i);
+        }
+    }
+    // Rig prefixes are authoring IDs. Simulation movement must use the in-place variant.
+    const std::string wanted = equal(name, "walk")  ? "Walk_IP"
+                               : equal(name, "run") ? "Run_IP"
+                                                    : name;
+    for (std::size_t i = 0; i < clips.size(); ++i)
+    {
+        const auto separator = clips[i].name.rfind("__");
+        const auto suffix =
+            separator == std::string::npos ? clips[i].name : clips[i].name.substr(separator + 2);
+        if (equal(suffix, wanted))
         {
             return static_cast<int>(i);
         }
@@ -518,7 +535,8 @@ int GltfAsset::FindClip(const std::string& name) const
 
 void GltfAsset::Sample(int index, float time, bool loop, GltfPose& pose) const
 {
-    std::vector<Mat4> local;
+    auto& local = pose.local;
+    local.clear();
     local.reserve(nodes.size());
     for (const auto& node : nodes)
     {
@@ -530,9 +548,15 @@ void GltfAsset::Sample(int index, float time, bool loop, GltfPose& pose) const
         time = std::isfinite(time) ? std::max(0.0f, time) : 0;
         time = loop && clip.duration > 0 ? std::fmod(time, clip.duration)
                                          : std::min(time, clip.duration);
-        std::vector<Vec4> translations;
-        std::vector<Vec4> rotations;
-        std::vector<Vec4> scales;
+        auto& translations = pose.translations;
+        auto& rotations = pose.rotations;
+        auto& scales = pose.scales;
+        translations.clear();
+        rotations.clear();
+        scales.clear();
+        translations.reserve(nodes.size());
+        rotations.reserve(nodes.size());
+        scales.reserve(nodes.size());
         for (const auto& node : nodes)
         {
             translations.push_back(node.translation);

@@ -579,6 +579,39 @@ bool Renderer::Appearance(const std::string& key,
                           "appearance binding missing or source name differs: " + key);
         return false;
     }
+    if (!appearance->riggedAsset.empty())
+    {
+        const auto asset = m_Assets.Get(appearance->riggedAsset);
+        if (!asset || !m_Models.Prepare(asset))
+        {
+            return false;
+        }
+        int index = asset->FindClip(clip);
+        if (index < 0)
+        {
+            index = asset->FindClip("idle");
+        }
+        const GltfPose* pose = &asset->bindPose;
+        if (index >= 0)
+        {
+            asset->Sample(index, time, true, m_ModelPose);
+            pose = &m_ModelPose;
+        }
+        auto style = appearance->style;
+        style.tint = tint;
+        const auto* selection =
+            appearance->selectedNodes.empty() ? nullptr : &appearance->selectedNodes;
+        if (!m_Instances.empty())
+        {
+            Flush();
+        }
+        if (m_Models.Queue(asset, *pose, projection, style, selection))
+        {
+            return true;
+        }
+        m_Models.Flush(m_Width, m_Height, m_RenderingHdr);
+        return m_Models.Queue(asset, *pose, projection, style, selection);
+    }
     // Resolve the whole outfit before submitting any of it, so a missing part uses one fallback.
     for (const auto& id : appearance->assets)
     {

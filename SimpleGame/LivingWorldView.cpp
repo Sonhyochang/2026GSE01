@@ -395,7 +395,8 @@ void LivingWorld::DrawHud(Renderer& r) const
            Muted);
     r.Text(20,
            height - 12,
-           "O 후처리 · B 블룸 · V 비넷 · F 흐림 · F9 배치 비교   |   NPC 사회·재산은 이번 실행 "
+           "F7 해암사 이동 · O 후처리 · B 블룸 · V 비넷 · F 흐림 · F9 배치 비교   |   NPC "
+           "사회·재산은 이번 실행 "
            "동안 유지",
            Muted);
 }

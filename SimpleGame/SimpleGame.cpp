@@ -109,6 +109,11 @@ namespace
             glfwSetWindowShouldClose(window, GLFW_TRUE);
             return;
         }
+        if (action == GLFW_PRESS && key == GLFW_KEY_F7 && game)
+        {
+            game->VisitCoastalTemple();
+            return;
+        }
         if (action == GLFW_PRESS && renderer)
         {
             if (key == GLFW_KEY_F8)
@@ -289,7 +294,8 @@ int main(int argc, char** argv)
                   << "WASD move | Space run | E talk | Q auto bow | J PK | Tab inspect | N roster\n"
                   << "R sell | Y food | U upgrade | H heal | G gift | M meditate | X loot | Z eat\n"
                   << "T return | L expedition | P save | +/- or wheel zoom | Esc exit\n"
-                  << "O/B/V/F post FX | [/ ] exposure | F8 reload assets | F9 batching\n";
+                  << "O/B/V/F post FX | [/ ] exposure | F7 coastal temple | F8 reload assets | F9 "
+                     "batching\n";
         auto lastTick = Clock::now();
         auto nextFrame = lastTick;
         while (!glfwWindowShouldClose(window))

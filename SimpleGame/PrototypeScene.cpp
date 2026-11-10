@@ -97,10 +97,19 @@ void Prototype::CreateScene()
                 [this](const Actor& actor, const SceneView& view)
                 {
                     const auto p = actor.WorldPosition();
-                    DrawPerson(view.Project(p, Elevation(p.x, p.y) * actor.WorldScale()),
-                               {0.72f, 0.62f, 0.43f, 1},
-                               true,
-                               view.zoom * actor.WorldScale());
+                    if (!view.renderer.Appearance(
+                            "__player__",
+                            "",
+                            view.ModelAt(
+                                p, Elevation(p.x, p.y), 0.5f * actor.WorldScale(), m_PlayerYaw),
+                            m_PlayerClip,
+                            m_PlayerAnimationTime))
+                    {
+                        DrawPerson(view.Project(p, Elevation(p.x, p.y) * actor.WorldScale()),
+                                   {0.72f, 0.62f, 0.43f, 1},
+                                   true,
+                                   view.zoom * actor.WorldScale());
+                    }
                     m_LivingWorld.DrawPlayerBow(view, p);
                 },
                 [this](Actor& actor, float dt)
@@ -218,11 +227,33 @@ void Prototype::AddChunkActors(const Cell& cell, const Chunk& chunk)
             FrameProfiler::Event(
                 "temple_loaded x=" + std::to_string(tile.x) + " y=" + std::to_string(tile.y) +
                 " name=" + design.name +
-                " style=" + std::to_string(static_cast<int>(design.style)) +
-                " actors=" + std::to_string(design.partCount + 2) + " courtyard=" +
-                std::to_string(courtyardSide) + "x" + std::to_string(courtyardSide) +
-                " buddha=" + (design.style == TempleArchitecture::Style::GrandHall ? "1" : "0") +
-                " cached_primitives=1");
+                " style=" + std::to_string(static_cast<int>(design.style)) + " actors=" +
+                std::to_string(design.partCount +
+                               (design.style == TempleArchitecture::Style::Coastal ? 3 : 2)) +
+                " courtyard=" + std::to_string(courtyardSide) + "x" +
+                std::to_string(courtyardSide) + " buddha=" +
+                ((design.style == TempleArchitecture::Style::GrandHall ||
+                  design.style == TempleArchitecture::Style::Coastal)
+                     ? "1"
+                     : "0") +
+                " renderer=" +
+                (design.style == TempleArchitecture::Style::Coastal ? "glb" : "cached_primitives"));
+            if (design.style == TempleArchitecture::Style::Coastal)
+            {
+                auto& terrace = m_Scene.Spawn<RenderActor>(
+                    ground.Id(),
+                    "해암사 바위 기단",
+                    ActorPosition{},
+                    ActorLayer::GroundEffect,
+                    [height = tile.height](const Actor& actor, const SceneView& view)
+                    {
+                        view.Model("Coastal_RockTerrace",
+                                   actor.WorldPosition(),
+                                   height,
+                                   actor.WorldScale());
+                    });
+                terrace.visibilityMargin = 550;
+            }
             auto& hall = m_Scene.Spawn<RenderActor>(
                 ground.Id(),
                 design.name,
@@ -230,13 +261,19 @@ void Prototype::AddChunkActors(const Cell& cell, const Chunk& chunk)
                 ActorLayer::World,
                 [design, height = tile.height](const Actor& actor, const SceneView& view)
                 {
+                    if (design.style == TempleArchitecture::Style::Coastal &&
+                        view.Model(
+                            "Coastal_MainHall", actor.WorldPosition(), height, actor.WorldScale()))
+                    {
+                        return;
+                    }
                     TempleArchitecture::DrawMain(
                         view.renderer,
                         view.Project(actor.WorldPosition(), height * actor.WorldScale()),
                         design,
                         view.zoom * actor.WorldScale());
                 });
-            hall.visibilityMargin = 350;
+            hall.visibilityMargin = design.style == TempleArchitecture::Style::Coastal ? 450 : 350;
 
             // Separate actors preserve depth ordering against travellers and NPCs in the yard.
             for (unsigned i = 0; i < design.partCount; ++i)
@@ -245,12 +282,30 @@ void Prototype::AddChunkActors(const Cell& cell, const Chunk& chunk)
                 const bool buddha = part.feature == TempleArchitecture::Feature::Buddha;
                 auto& ornament = m_Scene.Spawn<RenderActor>(
                     ground.Id(),
-                    buddha ? "월명사 대불" : "Temple ornament",
+                    buddha ? (design.style == TempleArchitecture::Style::Coastal ? "해암사 관음상"
+                                                                                 : "월명사 대불")
+                           : "Temple ornament",
                     part.offset,
                     ActorLayer::World,
                     [design, feature = part.feature, height = tile.height](const Actor& actor,
                                                                            const SceneView& view)
                     {
+                        if (design.style == TempleArchitecture::Style::Coastal)
+                        {
+                            const char* model =
+                                feature == TempleArchitecture::Feature::SideHall
+                                    ? "Coastal_SideHall"
+                                : feature == TempleArchitecture::Feature::StonePagoda
+                                    ? "Coastal_StonePagoda"
+                                : feature == TempleArchitecture::Feature::Buddha
+                                    ? "Coastal_StandingBuddha"
+                                    : "Coastal_ThreeArchBridge";
+                            if (view.Model(
+                                    model, actor.WorldPosition(), height, actor.WorldScale()))
+                            {
+                                return;
+                            }
+                        }
                         TempleArchitecture::DrawPart(
                             view.renderer,
                             view.Project(actor.WorldPosition(), height * actor.WorldScale()),
@@ -258,7 +313,10 @@ void Prototype::AddChunkActors(const Cell& cell, const Chunk& chunk)
                             design,
                             view.zoom * actor.WorldScale());
                     });
-                ornament.visibilityMargin = buddha ? 320.0f : 180.0f;
+                ornament.visibilityMargin = buddha ? 320.0f
+                                            : design.style == TempleArchitecture::Style::Coastal
+                                                ? 280.0f
+                                                : 180.0f;
             }
 
             const std::string label = std::string(design.name) + " · " + design.character;
@@ -272,7 +330,8 @@ void Prototype::AddChunkActors(const Cell& cell, const Chunk& chunk)
                     if (view.Visible(actor.WorldPosition(), 350 * actor.WorldScale()))
                     {
                         const float height =
-                            design.style == TempleArchitecture::Style::Tower       ? 310.0f
+                            design.style == TempleArchitecture::Style::Coastal     ? 220.0f
+                            : design.style == TempleArchitecture::Style::Tower     ? 310.0f
                             : design.style == TempleArchitecture::Style::GrandHall ? 280.0f
                                                                                    : 225.0f;
                         const auto p =
@@ -397,6 +456,22 @@ void Prototype::UpdatePlayerActor(Actor& actor, float dt)
                 m_Life.running += moved;
             }
         }
+    }
+    const bool moving = std::hypot(x - position.x, y - position.y) > 0.000001;
+    const std::string clip = moving ? (m_Keys[' '] ? "run" : "walk") : "idle";
+    if (moving)
+    {
+        m_PlayerYaw =
+            std::atan2(static_cast<float>(x - position.x), static_cast<float>(y - position.y));
+    }
+    if (m_PlayerClip != clip)
+    {
+        m_PlayerClip = clip;
+        m_PlayerAnimationTime = 0;
+    }
+    else
+    {
+        m_PlayerAnimationTime += dt;
     }
     actor.SetWorldPosition({x, y});
     m_X = x;

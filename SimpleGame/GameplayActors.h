@@ -22,6 +22,9 @@ public:
 private:
     GameplayWorld& m_World;
     std::array<bool, 256> m_Keys{};
+    float m_AnimationTime = 0;
+    float m_VisualYaw = 0;
+    std::string m_VisualClip = "idle";
 };
 
 class WeaponActor : public Actor

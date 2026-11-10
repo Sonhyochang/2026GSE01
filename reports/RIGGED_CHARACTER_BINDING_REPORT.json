@@ -1,0 +1,28 @@
+{
+  "inspection": "static catalog and GLB JSON comparison; no build or runtime playback",
+  "presets_checked": 210,
+  "available_parts": 31,
+  "selected_parts_min": 7,
+  "selected_parts_max": 9,
+  "skin_joint_count": 17,
+  "clip_names": [
+    "NPC__Idle",
+    "NPC__Jump",
+    "NPC__Run",
+    "NPC__Run_IP",
+    "NPC__Turn_L45",
+    "NPC__Turn_L90",
+    "NPC__Turn_R45",
+    "NPC__Turn_R90",
+    "NPC__Walk",
+    "NPC__WalkTurn_L45",
+    "NPC__WalkTurn_R45",
+    "NPC__Walk_IP"
+  ],
+  "aliases": {
+    "idle": "NPC__Idle",
+    "walk": "NPC__Walk_IP",
+    "run": "NPC__Run_IP"
+  },
+  "runtime_verified": false
+}

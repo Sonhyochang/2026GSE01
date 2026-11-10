@@ -28,6 +28,7 @@ void PlayerActor::Update(float dt)
     stats.fireTimer = std::max(0.0f, stats.fireTimer - dt);
     const float sx = (m_Keys['d'] ? 1.0f : 0) - (m_Keys['a'] ? 1.0f : 0);
     const float sy = (m_Keys['s'] ? 1.0f : 0) - (m_Keys['w'] ? 1.0f : 0);
+    const auto startPosition = WorldPosition();
     const float length = std::hypot(sx + sy, sy - sx);
     if (length > 0)
     {
@@ -45,6 +46,23 @@ void PlayerActor::Update(float dt)
         {
             stats.running += travelled;
         }
+    }
+    const auto endPosition = WorldPosition();
+    const bool moving = ActorDistance(startPosition, endPosition) > 0.000001f;
+    const std::string clip = moving ? (m_Keys[' '] ? "run" : "walk") : "idle";
+    if (moving)
+    {
+        m_VisualYaw = std::atan2(static_cast<float>(endPosition.x - startPosition.x),
+                                 static_cast<float>(endPosition.y - startPosition.y));
+    }
+    if (clip != m_VisualClip)
+    {
+        m_VisualClip = clip;
+        m_AnimationTime = 0;
+    }
+    else
+    {
+        m_AnimationTime += dt;
     }
 }
 
@@ -183,6 +201,21 @@ void PlayerActor::Draw(const SceneView& view) const
     auto& r = view.renderer;
     const Point p = view.Project(WorldPosition());
     const float z = (view.zoom * WorldScale());
+    const ModelMath::Vec4 tint = stats.invulnerability > 0 && std::sin(view.time * 35) > 0
+                                     ? ModelMath::Vec4{1.5f, 1.5f, 1.5f, 1}
+                                     : ModelMath::Vec4{1, 1, 1, 1};
+    if (r.Appearance("__player__",
+                     "",
+                     view.ModelAt(WorldPosition(), 0, 0.5f * WorldScale(), m_VisualYaw),
+                     m_VisualClip,
+                     m_AnimationTime,
+                     tint))
+    {
+        r.Line({p.x + 10 * z, p.y - 32 * z}, {p.x + 17 * z, p.y - 18 * z}, Gold, 2 * z);
+        r.Line({p.x + 17 * z, p.y - 18 * z}, {p.x + 10 * z, p.y - 5 * z}, Gold, 2 * z);
+        r.Line({p.x + 10 * z, p.y - 32 * z}, {p.x + 10 * z, p.y - 5 * z}, Pale);
+        return;
+    }
     r.Ellipse(p.x, p.y + 3 * z, 13 * z, 6 * z, {0.02f, 0.03f, 0.04f, 0.5f});
     const Color cloak = stats.invulnerability > 0 && std::sin(view.time * 35) > 0
                             ? Pale

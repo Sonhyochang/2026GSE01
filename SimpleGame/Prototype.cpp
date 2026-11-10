@@ -136,6 +136,15 @@ Prototype::Tile Prototype::Generate(Coord x, Coord y)
         t.height = 12;
         t.tree = t.rock = false;
     }
+    if (courtyard && TempleArchitecture::IsCoastalSite(temple.first, temple.second))
+    {
+        const auto localX = x - temple.first;
+        const auto localY = y - temple.second;
+        const bool sea = localY > 2 && std::abs(localX) > 1;
+        t.ground = sea ? Ground::Water : Ground::Stone;
+        t.height = sea ? -3 : (localY >= 8 ? 6 : 54);
+        t.tree = t.rock = false;
+    }
     return t;
 }
 
@@ -221,6 +230,13 @@ bool Prototype::Walkable(double x, double y) const
 
 float Prototype::Elevation(double x, double y) const
 {
+    const auto temple = NearestTemple(x, y);
+    const double localY = y - temple.second;
+    if (TempleArchitecture::IsCoastalSite(temple.first, temple.second) &&
+        std::abs(x - temple.first) <= 1.5 && localY >= 7 && localY <= 8)
+    {
+        return static_cast<float>(54 - (localY - 7) * 48);
+    }
     return Generate(static_cast<Coord>(std::floor(x + 0.5)),
                     static_cast<Coord>(std::floor(y + 0.5)))
         .height;
@@ -316,6 +332,42 @@ void Prototype::Update(float dt)
         m_SaveTimer = 0;
         Save();
     }
+}
+
+void Prototype::VisitCoastalTemple()
+{
+    if (m_LevelOne.Active())
+    {
+        Notify("원정에서 돌아온 뒤 F7을 누르면 해암사로 이동합니다.");
+        return;
+    }
+    if (!m_LivingWorld.CanRecall())
+    {
+        Notify("전투나 수배가 끝난 뒤 F7으로 해암사에 이동할 수 있습니다.");
+        return;
+    }
+    constexpr ActorPosition entrance{12, 44};
+    if (!Walkable(entrance.x, entrance.y))
+    {
+        Notify("해암사 입구의 통행 상태를 확인할 수 없어 이동을 취소했습니다.");
+        return;
+    }
+    ClearInput();
+    m_Dialogue = false;
+    m_X = m_CameraX = entrance.x;
+    m_Y = m_CameraY = entrance.y;
+    m_Zoom = 1.0f;
+    m_PlayerClip = "idle";
+    m_PlayerAnimationTime = 0;
+    m_PlayerYaw = 3.14159265f;
+    if (auto* player = m_Scene.Find(m_PlayerActor))
+    {
+        player->SetWorldPosition(entrance);
+    }
+    m_LivingWorld.Update(0, entrance, true);
+    Stream();
+    SyncScene();
+    Notify("해암사 다리 입구에 도착했습니다. 석교를 건너 마당으로 들어가세요. T: 마을 귀환");
 }
 
 void Prototype::Zoom(int direction)

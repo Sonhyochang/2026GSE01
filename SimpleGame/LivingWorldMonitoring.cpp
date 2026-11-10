@@ -479,6 +479,8 @@ std::string LivingWorld::MonitoringJson()
         j.Field("name", npc->Name());
         j.Field("village_id", s.villageId);
         j.Field("village_name", VillageById(s.villageId).name);
+        j.Field("visual_clip", s.visualClip);
+        j.Field("animation_time_s", s.animationTime);
         j.Field("appearance_key", s.appearanceKey);
         j.Field("appearance_source_name", s.appearanceSourceName);
         j.Field("home_id", std::to_string(s.homeId));

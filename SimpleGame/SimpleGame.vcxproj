@@ -247,6 +247,7 @@
     <None Include="Shaders\Model.vs" />
     <None Include="Shaders\Model.fs" />
     <None Include="..\doc\ASSET_LOADING.md" />
+    <None Include="..\doc\RIGGED_CHARACTER_INTEGRATION.md" />
     <None Include="..\doc\GLFW_MIGRATION.md" />
     <None Include="Dependencies\GLFW\README.md" />
     <None Include="Dependencies\GLFW\GLFW.props" />
@@ -278,6 +279,18 @@
       <ModelAsset Include="$(ProjectDir)..\art\lowpoly_kit_v1\**\*.glb;$(ProjectDir)..\art\lowpoly_kit_v1\**\*.gltf;$(ProjectDir)..\art\lowpoly_kit_v1\**\*.bin;$(ProjectDir)..\art\lowpoly_kit_v1\**\*.json" />
     </ItemGroup>
     <Copy SourceFiles="@(ModelAsset)" DestinationFiles="@(ModelAsset->'$(TargetDir)Assets\lowpoly_kit_v1\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="CopyRiggedCharacterAssets" AfterTargets="Build">
+    <ItemGroup>
+      <RiggedCharacterAsset Include="$(ProjectDir)..\art\lowpoly_rigged_v2\**\*.glb;$(ProjectDir)..\art\lowpoly_rigged_v2\*.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(RiggedCharacterAsset)" DestinationFiles="@(RiggedCharacterAsset->'$(TargetDir)Assets\lowpoly_rigged_v2\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="CopyCoastalTempleAssets" AfterTargets="Build">
+    <ItemGroup>
+      <CoastalTempleAsset Include="$(ProjectDir)..\art\coastal_temple_v1\*.glb;$(ProjectDir)..\art\coastal_temple_v1\manifest.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(CoastalTempleAsset)" DestinationFiles="@(CoastalTempleAsset->'$(TargetDir)Assets\coastal_temple_v1\%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

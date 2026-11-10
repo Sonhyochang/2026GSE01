@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "site": [
+    12,
+    36
+  ],
+  "scale": 1,
+  "assets": [
+    {
+      "id": "Coastal_MainHall",
+      "file": "Coastal_MainHall.glb",
+      "triangles": 2568
+    },
+    {
+      "id": "Coastal_SideHall",
+      "file": "Coastal_SideHall.glb",
+      "triangles": 2568
+    },
+    {
+      "id": "Coastal_RockTerrace",
+      "file": "Coastal_RockTerrace.glb",
+      "triangles": 14004
+    },
+    {
+      "id": "Coastal_ThreeArchBridge",
+      "file": "Coastal_ThreeArchBridge.glb",
+      "triangles": 6132
+    },
+    {
+      "id": "Coastal_StonePagoda",
+      "file": "Coastal_StonePagoda.glb",
+      "triangles": 144
+    },
+    {
+      "id": "Coastal_StandingBuddha",
+      "file": "Coastal_StandingBuddha.glb",
+      "triangles": 948
+    }
+  ]
+}
