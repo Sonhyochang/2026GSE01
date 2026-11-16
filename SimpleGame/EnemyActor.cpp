@@ -9,13 +9,17 @@
 using namespace GamePalette;
 
 EnemyActor::EnemyActor(GameplayWorld& world, ActorPosition position, int enemyVariant, bool isBoss)
-    : Actor(isBoss ? "Gatekeeper" : "Enemy"),
+    : Actor(isBoss              ? "Gatekeeper"
+            : enemyVariant == 1 ? "늑대"
+            : enemyVariant == 2 ? "곰"
+                                : "멧돼지"),
       m_World(world)
 {
     SetLocalPosition(position);
     phase = ActorPhase::Enemy;
     sortOrder = 20;
     variant = enemyVariant;
+    m_ModelRole = variant == 1 ? "wolf" : variant == 2 ? "bear" : "boar";
     boss = isBoss;
     maximumHealth = boss ? 560.0f : variant == 2 ? 54.0f : variant == 1 ? 23.0f : 32.0f;
     health = maximumHealth;
@@ -34,6 +38,7 @@ void EnemyActor::Update(float dt)
     m_Time += dt;
     const ActorPosition player = m_World.Player().WorldPosition();
     ActorPosition position = WorldPosition();
+    const auto before = position;
     auto& map = m_World.Navigation();
     if (!boss)
     {
@@ -60,6 +65,25 @@ void EnemyActor::Update(float dt)
                 {(target.x - position.x) / length * step, (target.y - position.y) / length * step},
                 0.22f);
             SetWorldPosition(position);
+        }
+    }
+    if (!boss)
+    {
+        const bool moving = ActorDistance(before, position) > 0.000001f;
+        if (moving)
+        {
+            m_VisualYaw = std::atan2(static_cast<float>(position.x - before.x),
+                                     static_cast<float>(position.y - before.y));
+        }
+        const std::string next = moving ? (variant == 1 ? "run" : "walk") : "idle";
+        if (m_VisualClip != next)
+        {
+            m_VisualClip = next;
+            m_AnimationTime = 0;
+        }
+        else
+        {
+            m_AnimationTime += dt;
         }
     }
     if (ActorDistance(position, player) < radius + NavigationMap::PlayerRadius + 0.08f)
@@ -150,20 +174,37 @@ void EnemyActor::Draw(const SceneView& view) const
     }
     else
     {
-        const Color body = enemy.variant == 2   ? Color{0.39f, 0.37f, 0.36f, 1}
-                           : enemy.variant == 1 ? Color{0.53f, 0.27f, 0.25f, 1}
-                                                : Color{0.37f, 0.38f, 0.48f, 1};
-        r.Ellipse(p.x, p.y + 3 * z, 12 * z, 5 * z, {0.02f, 0.03f, 0.04f, 0.45f});
-        r.Quad({p.x - 7 * z, p.y - 29 * z},
-               {p.x + 7 * z, p.y - 29 * z},
-               {p.x + 12 * z, p.y},
-               {p.x - 12 * z, p.y},
-               enemy.flash > 0 ? Pale : body);
-        r.Ellipse(p.x, p.y - 32 * z, 7 * z, 7 * z, {0.56f, 0.52f, 0.44f, 1});
-        r.Line({p.x - 9 * z, p.y - 18 * z},
-               {p.x - 16 * z, p.y + 2 * z},
-               {0.60f, 0.51f, 0.40f, 1},
-               2 * z);
+        const auto binding = r.Assets().Binding(m_ModelRole);
+        ModelStyle style;
+        if (flash > 0)
+        {
+            style.tint = {1.6f, 1.3f, 1.2f, 1};
+        }
+        const bool modeled = !binding.empty() && view.Model(binding,
+                                                            WorldPosition(),
+                                                            0,
+                                                            0.5f * WorldScale(),
+                                                            m_VisualYaw,
+                                                            style,
+                                                            m_VisualClip,
+                                                            m_AnimationTime);
+        if (!modeled)
+        {
+            const Color body = enemy.variant == 2   ? Color{0.39f, 0.37f, 0.36f, 1}
+                               : enemy.variant == 1 ? Color{0.53f, 0.27f, 0.25f, 1}
+                                                    : Color{0.37f, 0.38f, 0.48f, 1};
+            r.Ellipse(p.x, p.y + 3 * z, 12 * z, 5 * z, {0.02f, 0.03f, 0.04f, 0.45f});
+            r.Quad({p.x - 7 * z, p.y - 29 * z},
+                   {p.x + 7 * z, p.y - 29 * z},
+                   {p.x + 12 * z, p.y},
+                   {p.x - 12 * z, p.y},
+                   enemy.flash > 0 ? Pale : body);
+            r.Ellipse(p.x, p.y - 32 * z, 7 * z, 7 * z, {0.56f, 0.52f, 0.44f, 1});
+            r.Line({p.x - 9 * z, p.y - 18 * z},
+                   {p.x - 16 * z, p.y + 2 * z},
+                   {0.60f, 0.51f, 0.40f, 1},
+                   2 * z);
+        }
     }
     if (enemy.health < enemy.maximumHealth && !enemy.boss)
     {

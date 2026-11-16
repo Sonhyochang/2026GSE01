@@ -1,0 +1,66 @@
+{
+  "date": "2026-11-16",
+  "inspection": "static catalog, GLB JSON, spawn distribution and project references; C++ loader/game not executed",
+  "assets": [
+    {
+      "species": "tiger",
+      "asset": "MOB_Tiger_01",
+      "joints": 20,
+      "clips": 12,
+      "file": "glb/MOB_Tiger_Rigged.glb"
+    },
+    {
+      "species": "wolf",
+      "asset": "MOB_Wolf_01",
+      "joints": 20,
+      "clips": 12,
+      "file": "glb/MOB_Wolf_Rigged.glb"
+    },
+    {
+      "species": "boar",
+      "asset": "MOB_Boar_01",
+      "joints": 20,
+      "clips": 12,
+      "file": "glb/MOB_Boar_Rigged.glb"
+    },
+    {
+      "species": "bear",
+      "asset": "MOB_Bear_01",
+      "joints": 20,
+      "clips": 12,
+      "file": "glb/MOB_Bear_Rigged.glb"
+    },
+    {
+      "species": "deer",
+      "asset": "MOB_Deer_01",
+      "joints": 20,
+      "clips": 12,
+      "file": "glb/MOB_Deer_Rigged.glb"
+    },
+    {
+      "species": "goral",
+      "asset": "MOB_Goral_01",
+      "joints": 20,
+      "clips": 12,
+      "file": "glb/MOB_Goral_Rigged.glb"
+    },
+    {
+      "species": "hare",
+      "asset": "MOB_Hare_01",
+      "joints": 20,
+      "clips": 12,
+      "file": "glb/MOB_Hare_Rigged.glb"
+    }
+  ],
+  "overworld_species_counts": {
+    "boar": 6,
+    "deer": 6,
+    "goral": 6,
+    "hare": 6,
+    "wolf": 6,
+    "tiger": 6,
+    "bear": 6
+  },
+  "retained_spirits": 14,
+  "runtime_verified": false
+}

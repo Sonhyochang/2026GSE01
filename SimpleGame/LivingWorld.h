@@ -214,10 +214,18 @@ private:
 class WorldAnimalActor : public Actor
 {
 public:
-    WorldAnimalActor(LivingWorld& world, ActorPosition position, bool spirit);
+    WorldAnimalActor(LivingWorld& world,
+                     ActorPosition position,
+                     bool spirit,
+                     const char* speciesRole = "boar",
+                     const char* displayName = "멧돼지");
     void Update(float dt) override;
     void Draw(const SceneView& view) const override;
     float hp = 45, cooldown = 0, flash = 0, respawnTimer = 0;
+    std::string species;
+    std::string visualClip = "idle";
+    float animationTime = 0;
+    float visualYaw = 0;
     bool spirit = false;
     ActorId attacker = 0;
     ActorPosition home;

@@ -35,6 +35,7 @@ public:
 
 private:
     void LoadRiggedCharacters();
+    void LoadRiggedAnimals();
     void LoadCoastalTemple();
     std::filesystem::path m_Root;
     std::map<std::string, std::filesystem::path> m_Files;

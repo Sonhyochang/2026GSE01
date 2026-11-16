@@ -600,7 +600,10 @@ std::string LivingWorld::MonitoringJson()
         j.Object();
         j.Field("id", std::to_string(mob->Id()));
         j.Field("name", mob->Name());
-        j.Field("kind", mob->spirit ? "spirit" : "boar");
+        j.Field("kind", mob->species);
+        j.Field("model_role", mob->species);
+        j.Field("visual_clip", mob->visualClip);
+        j.Field("animation_time_s", mob->animationTime);
         j.Field("village_id", NearestVillage(mob->home).id);
         j.Field("hp", mob->hp);
         j.Field("max_hp", mob->spirit ? 75 : 45);

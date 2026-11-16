@@ -78,8 +78,13 @@ void WorldNpcActor::Draw(const SceneView& view) const
     m_World.DrawNpc(*this, view);
 }
 
-WorldAnimalActor::WorldAnimalActor(LivingWorld& world, ActorPosition position, bool isSpirit)
-    : Actor(isSpirit ? "전장 원혼" : "멧돼지"),
+WorldAnimalActor::WorldAnimalActor(LivingWorld& world,
+                                   ActorPosition position,
+                                   bool isSpirit,
+                                   const char* speciesRole,
+                                   const char* displayName)
+    : Actor(isSpirit ? "전장 원혼" : displayName),
+      species(isSpirit ? "spirit" : speciesRole),
       spirit(isSpirit),
       home(position),
       m_World(world)
@@ -91,7 +96,32 @@ WorldAnimalActor::WorldAnimalActor(LivingWorld& world, ActorPosition position, b
 
 void WorldAnimalActor::Update(float dt)
 {
+    const auto before = WorldPosition();
+    const bool wasDead = hp <= 0;
     m_World.UpdateAnimal(*this, dt);
+    if (hp <= 0 || wasDead)
+    {
+        animationTime = 0;
+        visualClip = "idle";
+        return;
+    }
+    const auto after = WorldPosition();
+    const bool moving = ActorDistance(before, after) > 0.000001f;
+    if (moving)
+    {
+        visualYaw = std::atan2(static_cast<float>(after.x - before.x),
+                               static_cast<float>(after.y - before.y));
+    }
+    const std::string next = moving ? (attacker ? "run" : "walk") : "idle";
+    if (visualClip != next)
+    {
+        visualClip = next;
+        animationTime = 0;
+    }
+    else
+    {
+        animationTime += dt;
+    }
 }
 
 void WorldAnimalActor::Draw(const SceneView& view) const
@@ -173,6 +203,13 @@ void LivingWorld::Initialize()
         NpcJob::Hunter,   NpcJob::Raider,  NpcJob::Merchant, NpcJob::Merchant, NpcJob::Merchant,
         NpcJob::Monk,     NpcJob::Monk,    NpcJob::Guard,    NpcJob::Guard,    NpcJob::Guard,
         NpcJob::Guard,    NpcJob::Citizen, NpcJob::Citizen,  NpcJob::Courier,  NpcJob::Courier};
+    const std::array<std::pair<const char*, const char*>, 7> species = {{{"boar", "멧돼지"},
+                                                                         {"deer", "사슴"},
+                                                                         {"goral", "산양"},
+                                                                         {"hare", "토끼"},
+                                                                         {"wolf", "늑대"},
+                                                                         {"tiger", "호랑이"},
+                                                                         {"bear", "곰"}}};
     for (std::size_t v = 0; v < Villages().size(); ++v)
     {
         const auto& village = Villages()[v];
@@ -239,7 +276,11 @@ void LivingWorld::Initialize()
                     }
                 }
             }
-            m_Animals.push_back(m_Scene.Spawn<WorldAnimalActor>(0, *this, position, i >= 6).Id());
+            const auto& kind = species[(v + i) % species.size()];
+            auto& animal = m_Scene.Spawn<WorldAnimalActor>(
+                0, *this, position, i >= 6, kind.first, kind.second);
+            animal.animationTime = static_cast<float>(v * 8 + i) * 0.173f;
+            m_Animals.push_back(animal.Id());
         }
     }
     Log("settlement_layout villages=7 residents=210 houses=" + std::to_string(m_Houses.size()) +

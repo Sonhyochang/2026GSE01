@@ -9,6 +9,7 @@
 #include "Dependencies/nlohmann/json.hpp"
 #pragma warning(pop)
 #include <fstream>
+#include <cctype>
 #include <iostream>
 
 namespace
@@ -204,6 +205,7 @@ bool AssetLibrary::Reload(const std::filesystem::path& executableDirectory)
             Get(entry.first);
         }
         LoadRiggedCharacters();
+        LoadRiggedAnimals();
         LoadCoastalTemple();
         return true;
     }
@@ -415,5 +417,83 @@ void AssetLibrary::LoadCoastalTemple()
     catch (const std::exception& error)
     {
         WarnOnce("coastal_temple", error.what());
+    }
+}
+
+void AssetLibrary::LoadRiggedAnimals()
+{
+    try
+    {
+        const auto root =
+            std::filesystem::weakly_canonical(m_Root.parent_path() / L"lowpoly_rigged_v2");
+        const auto catalog = ReadJson(root / L"mob_catalog.json");
+        if (catalog.at("schema_version") != 1)
+        {
+            throw std::runtime_error("unsupported animal catalog");
+        }
+        std::set<std::string> roles;
+        std::set<std::string> ids;
+        std::size_t loaded = 0;
+        for (const auto& entry : catalog.at("mobs"))
+        {
+            const auto id = entry.at("mesh").get<std::string>();
+            try
+            {
+                std::string role = entry.at("species_id").get<std::string>();
+                std::transform(role.begin(),
+                               role.end(),
+                               role.begin(),
+                               [](unsigned char c)
+                               {
+                                   return static_cast<char>(std::tolower(c));
+                               });
+                const auto relative = std::filesystem::u8path(entry.at("file").get<std::string>());
+                const auto path = std::filesystem::weakly_canonical(root / relative);
+                const auto within = path.lexically_relative(root);
+                if (relative.is_absolute() || within.empty() || *within.begin() == ".." ||
+                    path.extension() != L".glb" || role.empty())
+                {
+                    throw std::runtime_error("invalid animal path or species role");
+                }
+                if (!roles.insert(role).second || !ids.insert(id).second)
+                {
+                    throw std::runtime_error("duplicate animal ID or species role");
+                }
+                m_Files[id] = path;
+                const auto asset = Get(id);
+                if (!asset)
+                {
+                    continue;
+                }
+                const auto rig = entry.at("rig_id").get<std::string>();
+                for (const char* clip : {"Idle", "Walk_IP", "Run_IP"})
+                {
+                    if (asset->FindClip(rig + "__" + clip) < 0)
+                    {
+                        throw std::runtime_error("missing animal in-place clip");
+                    }
+                }
+                if (asset->skins.empty())
+                {
+                    throw std::runtime_error("animal skin missing");
+                }
+                m_Bindings[role] = id;
+                ++loaded;
+                FrameProfiler::Event("rigged_animal role=" + role + " asset=" + id +
+                                     " skins=" + std::to_string(asset->skins.size()) +
+                                     " clips=" + std::to_string(asset->clips.size()));
+            }
+            catch (const std::exception& error)
+            {
+                WarnOnce("animal:" + id,
+                         "animal binding failed id=" + id + " reason=" + error.what());
+            }
+        }
+        std::cout << "[Assets] Rigged animals ready: " << loaded << '/' << catalog.at("mobs").size()
+                  << " (Idle/Walk_IP/Run_IP).\n";
+    }
+    catch (const std::exception& error)
+    {
+        WarnOnce("animals", std::string("animal catalog failed: ") + error.what());
     }
 }

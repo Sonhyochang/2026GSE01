@@ -126,30 +126,35 @@ void LivingWorld::DrawAnimal(const WorldAnimalActor& animal, const SceneView& vi
         r.Ellipse(p.x, p.y, 7 * z, 3 * z, {0.2f, 0.12f, 0.1f, 0.4f});
         return;
     }
-    const auto binding = r.Assets().Binding(animal.spirit ? "spirit" : "boar");
-    if (!binding.empty() && view.Model(binding,
-                                       animal.WorldPosition(),
-                                       Elevation(animal.WorldPosition()),
-                                       0.5f,
-                                       0,
-                                       {},
-                                       animal.attacker ? "attack" : "idle",
-                                       view.time))
+    const auto binding = r.Assets().Binding(animal.species);
+    ModelStyle style;
+    if (animal.flash > 0)
     {
-        return;
+        style.tint = {1.6f, 1.3f, 1.2f, 1};
     }
-    const Color body = animal.flash > 0 ? Pale
-                       : animal.spirit  ? Color{0.31f, 0.68f, 0.69f, 0.7f, 1.8f}
-                                        : Color{0.4f, 0.31f, 0.25f, 1};
-    r.Ellipse(p.x, p.y + 2 * z, 13 * z, 5 * z, {0, 0, 0, 0.3f});
-    r.Ellipse(p.x, p.y - 9 * z, 14 * z, 9 * z, body);
-    r.Ellipse(p.x + 12 * z, p.y - 8 * z, 7 * z, 6 * z, body);
-    r.Rect(p.x - 9 * z, p.y - 4 * z, 4 * z, 7 * z, body);
-    r.Rect(p.x + 5 * z, p.y - 4 * z, 4 * z, 7 * z, body);
-    r.Rect(p.x + 13 * z, p.y - 12 * z, 2 * z, 2 * z, Gold);
+    const bool modeled = !binding.empty() && view.Model(binding,
+                                                        animal.WorldPosition(),
+                                                        Elevation(animal.WorldPosition()),
+                                                        0.5f * animal.WorldScale(),
+                                                        animal.visualYaw,
+                                                        style,
+                                                        animal.visualClip,
+                                                        animal.animationTime);
+    if (!modeled)
+    {
+        const Color body = animal.flash > 0 ? Pale
+                           : animal.spirit  ? Color{0.31f, 0.68f, 0.69f, 0.7f, 1.8f}
+                                            : Color{0.4f, 0.31f, 0.25f, 1};
+        r.Ellipse(p.x, p.y + 2 * z, 13 * z, 5 * z, {0, 0, 0, 0.3f});
+        r.Ellipse(p.x, p.y - 9 * z, 14 * z, 9 * z, body);
+        r.Ellipse(p.x + 12 * z, p.y - 8 * z, 7 * z, 6 * z, body);
+        r.Rect(p.x - 9 * z, p.y - 4 * z, 4 * z, 7 * z, body);
+        r.Rect(p.x + 5 * z, p.y - 4 * z, 4 * z, 7 * z, body);
+        r.Rect(p.x + 13 * z, p.y - 12 * z, 2 * z, 2 * z, Gold);
+    }
     if (animal.hp < (animal.spirit ? 75 : 45))
     {
-        view.Bar(p.x - 15 * z, p.y - 25 * z, 30 * z, animal.hp / (animal.spirit ? 75 : 45), body);
+        view.Bar(p.x - 15 * z, p.y - 25 * z, 30 * z, animal.hp / (animal.spirit ? 75 : 45), Gold);
     }
 }
 

@@ -1,5 +1,7 @@
 # GLB 모델 로더와 스켈레탈 애니메이션
 
+2026-11-16: 동물 7종과 레벨 1 일반 몹 연결은 [ANIMAL_MODEL_ANIMATION.md](ANIMAL_MODEL_ANIMATION.md)를 따른다.
+
 2026-11-10: 주인공과 주민의 v2 리그 연결은 [RIGGED_CHARACTER_INTEGRATION.md](RIGGED_CHARACTER_INTEGRATION.md)를 따른다. 아래의 초기 정적 키트 설명보다 이 확장 규칙이 우선한다.
 
 2026-10-20. 미술 원본은 `art/lowpoly_kit_v1/README.md`, `asset_catalog.json`,

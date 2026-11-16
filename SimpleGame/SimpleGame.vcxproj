@@ -247,6 +247,7 @@
     <None Include="Shaders\Model.vs" />
     <None Include="Shaders\Model.fs" />
     <None Include="..\doc\ASSET_LOADING.md" />
+    <None Include="..\doc\ANIMAL_MODEL_ANIMATION.md" />
     <None Include="..\doc\RIGGED_CHARACTER_INTEGRATION.md" />
     <None Include="..\doc\GLFW_MIGRATION.md" />
     <None Include="Dependencies\GLFW\README.md" />

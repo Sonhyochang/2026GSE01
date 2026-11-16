@@ -59,6 +59,10 @@ private:
     GameplayWorld& m_World;
     ActorPosition m_Waypoint;
     bool m_HasWaypoint = false;
+    std::string m_ModelRole;
+    std::string m_VisualClip = "idle";
+    float m_AnimationTime = 0;
+    float m_VisualYaw = 0;
     float m_BossTimer = 2;
     float m_Time = 0;
 };
