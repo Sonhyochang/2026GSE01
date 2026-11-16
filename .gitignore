@@ -46,3 +46,6 @@ prototype_world_v1.txt.tmp
 /x64/Release/Assets/
 /SimpleGame/Debug/Assets/
 /SimpleGame/Release/Assets/
+
+# Local nested Git repository
+/GitTest/
