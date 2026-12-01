@@ -69,6 +69,9 @@ bool LivingWorld::Talk(std::string& speaker, std::string& line)
                 line =
                     "숲과 북쪽 사냥터에서 고기와 가죽을 구해요. 마을에서 팔아 장비를 마련하지요.";
                 break;
+            case NpcJob::Farmer:
+                line = "약초밭을 돌보다 왔어요. 거둔 약초는 시장에 내다 팔지요.";
+                break;
             case NpcJob::Raider:
                 line = "경비 없는 길을 혼자 걷다니… 가진 것이 많아 보이는군.";
                 break;
@@ -117,8 +120,8 @@ bool LivingWorld::Key(unsigned char key)
     if (key == 'j')
     {
         m_Pk = !m_Pk;
-        Log(m_Pk ? "PK 모드 켜짐: 활 자동공격이 중립 주민도 겨냥합니다."
-                 : "PK 모드 꺼짐: 사냥과 정당방위만 가능합니다.");
+        Log(m_Pk ? "PK 켜짐 · 마을 밖에서는 중립 주민도 겨냥합니다."
+                 : "PK 꺼짐 · 마을 주민은 범죄 기록이 50을 넘을 때만 겨냥합니다.");
         return true;
     }
     if (m_PlayerHp <= 0)

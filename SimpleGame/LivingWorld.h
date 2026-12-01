@@ -42,6 +42,7 @@ enum class NpcJob
     Guard,
     Citizen,
     Courier,
+    Farmer,
     Count
 };
 enum class NpcAction
@@ -59,6 +60,8 @@ enum class NpcAction
     Heal,
     Deliver,
     Migrate,
+    Farm,
+    Steal,
     Count
 };
 enum class NpcWeight
@@ -182,6 +185,7 @@ struct NpcState
     float perceptionTimer = 0, decisionTimer = 0, needTimer = 0, actionTimer = 0;
     float cooldown = 0, flash = 0, pathTimer = 0, respawnGrace = 0;
     float guardRisk = 0;
+    float theftCooldown = 0;
     ActorId threat = 0;
     ActorId assaultTarget = 0;
     float assaultTimer = 0;
@@ -278,6 +282,7 @@ public:
     static constexpr float PlayerWalkSpeed = 2.8f;
     static constexpr float PlayerRunSpeed = 5.0f;
     static constexpr int InitialResidents = 30;
+    static constexpr float HighCrimeThreshold = 50;
     static constexpr ActorPosition Village{0, 0};
     static constexpr ActorPosition Market{2, 1};
     static constexpr ActorPosition Forest{-24, 8};
@@ -319,6 +324,7 @@ public:
     static const WorldVillage& NearestVillage(ActorPosition position);
     static bool VillageFloor(double x, double y);
     static ActorPosition MarketFor(const std::string& id);
+    static ActorPosition FarmFor(const std::string& id);
     static ActorPosition ForageFor(const std::string& id);
     static ActorPosition MeditationFor(const std::string& id);
     static const std::vector<std::pair<ActorPosition, ActorPosition>>& Roads();
@@ -359,6 +365,7 @@ private:
     void HurtPlayer(ActorId attacker, float damage);
     void HurtAnimal(WorldAnimalActor& animal, ActorId attacker, float damage);
     void Crime(ActorId offender, ActorId victim, bool kill);
+    void RecordPropertyCrime(ActorId taker, ActorId owner, ActorPosition where);
     void Loot(WorldInventory& recipient, WorldLootActor& corpse, ActorId taker);
     void Trade(WorldNpcActor& npc);
     bool Transfer(WorldInventory& seller, WorldInventory& buyer, WorldItem item, int price);

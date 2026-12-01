@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <iomanip>
+#include <iterator>
 #include <sstream>
 
 namespace
@@ -34,7 +35,8 @@ namespace
 
 const char* LivingWorld::JobName(NpcJob job)
 {
-    const char* names[] = {"사냥꾼", "약탈자", "상인", "수행자", "경비병", "주민", "전령"};
+    const char* names[] = {"사냥꾼", "약탈자", "상인", "수행자", "경비병", "주민", "전령", "농부"};
+    static_assert(std::size(names) == static_cast<int>(NpcJob::Count));
     return names[static_cast<int>(job)];
 }
 
@@ -52,7 +54,10 @@ const char* LivingWorld::ActionName(NpcAction action)
                            "약초 채집",
                            "치료",
                            "편지 배달",
-                           "이주"};
+                           "이주",
+                           "약초 농사",
+                           "소매치기"};
+    static_assert(std::size(names) == static_cast<int>(NpcAction::Count));
     return names[static_cast<int>(action)];
 }
 
@@ -195,8 +200,23 @@ void LivingWorld::DrawLabels(const SceneView& view) const
         {
             view.Ring(npc->WorldPosition(), 0.55f, Gold, 1.5f);
         }
+        if (s.action == NpcAction::Farm && !s.moving && s.actionTimer > 0)
+        {
+            const float swing = std::sin(s.actionTimer * 5);
+            const Point grip{foot.x + 6 * z, foot.y - 16 * z};
+            const Point blade{grip.x + (10 + 4 * swing) * z, grip.y + (5 + 10 * swing) * z};
+            view.renderer.Line(grip, blade, {0.62f, 0.44f, 0.24f, 1}, 2 * z);
+            view.renderer.Line(blade, {blade.x - 4 * z, blade.y + 3 * z}, Pale, 3 * z);
+        }
         const auto p = view.Project(npc->WorldPosition(), Elevation(npc->WorldPosition()) + 59);
-        view.renderer.Text(p.x - 22, p.y, npc->Name(), id == m_Selected ? Gold : Pale);
+        std::string label = npc->Name();
+        if (s.action == NpcAction::Farm || s.action == NpcAction::Hunt ||
+            s.action == NpcAction::Steal)
+        {
+            label += " · ";
+            label += ActionName(s.action);
+        }
+        view.renderer.Text(p.x - 22, p.y, label, id == m_Selected ? Gold : Pale);
     }
 }
 

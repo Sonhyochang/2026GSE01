@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <iomanip>
+#include <iterator>
 #include <locale>
 #include <sstream>
 #include <type_traits>
@@ -10,7 +11,9 @@
 namespace
 {
     const char* Items[] = {"meat", "hide", "herb", "weapon"};
-    const char* Jobs[] = {"hunter", "raider", "merchant", "monk", "guard", "citizen", "courier"};
+    const char* Jobs[] = {
+        "hunter", "raider", "merchant", "monk", "guard", "citizen", "courier", "farmer"};
+    static_assert(std::size(Jobs) == static_cast<int>(NpcJob::Count));
     const char* Actions[] = {"idle",
                              "hunt",
                              "trade",
@@ -23,7 +26,10 @@ namespace
                              "explore",
                              "heal",
                              "deliver",
-                             "migrate"};
+                             "migrate",
+                             "farm",
+                             "steal"};
+    static_assert(std::size(Actions) == static_cast<int>(NpcAction::Count));
     const char* Weights[] = {"survival",
                              "wealth",
                              "aggression",

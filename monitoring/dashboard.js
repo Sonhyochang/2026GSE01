@@ -6,7 +6,7 @@
     const escape = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[c]);
     const number = value => Number.isFinite(value) ? value.toLocaleString("ko-KR", {maximumFractionDigits: 1}) : "—";
     const weights = {survival:"생존", wealth:"재산", aggression:"공격성", plunder:"약탈", trade:"거래", hunt:"사냥", exploration:"탐험", enlightenment:"깨달음", faith:"신앙", loyalty:"충성", fear:"공포", greed:"탐욕", mercy:"자비", social:"교류", crime:"범죄"};
-    const actions = {idle:"대기", hunt:"사냥", trade:"거래", attack:"전투", plunder:"유품 회수", escape:"도주", rest:"휴식", meditate:"수행", patrol:"순찰", explore:"채집", heal:"치료", deliver:"편지 배달", migrate:"이주"};
+    const actions = {idle:"대기", hunt:"사냥", trade:"거래", attack:"전투", plunder:"유품 회수", escape:"도주", rest:"휴식", meditate:"수행", patrol:"순찰", explore:"채집", heal:"치료", deliver:"편지 배달", migrate:"이주", farm:"약초 농사", steal:"소매치기"};
     let state = null;
     let stream = null;
     let selected = "";
@@ -52,7 +52,7 @@
             !data.npcs.every(n => typeof n.id === "string" && typeof n.name === "string" && typeof n.village_id === "string" &&
                 typeof n.village_name === "string" && typeof n.job === "string" && typeof n.action === "string" && typeof n.alive === "boolean" &&
                 numeric(n, ["hp", "max_hp", "stamina", "money", "assets", "equipment", "skill", "enlightenment", "faith", "relationship", "crime", "wanted", "guard_risk", "respawn_protection_s"]) && n.max_hp > 0 &&
-                position(n.position) && position(n.home) && inventory(n.inventory) && numeric(n.weights, Object.keys(weights)) && numeric(n.scores, Object.keys(actions).filter(key => !["deliver", "migrate"].includes(key))) && n.target && typeof n.target.name === "string") ||
+                position(n.position) && position(n.home) && inventory(n.inventory) && numeric(n.weights, Object.keys(weights)) && numeric(n.scores, Object.keys(actions).filter(key => !["deliver", "migrate", "farm", "steal"].includes(key))) && n.target && typeof n.target.name === "string") ||
             !data.mobs.every(m => typeof m.id === "string" && typeof m.name === "string" && typeof m.alive === "boolean" && position(m.position) && numeric(m, ["hp", "max_hp", "respawn_s"])))
         {
             throw new Error("개체 또는 마을 데이터가 올바르지 않습니다.");

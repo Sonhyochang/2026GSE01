@@ -199,7 +199,7 @@ void LivingWorld::Initialize()
     const NpcJob jobs[] = {
         NpcJob::Hunter,   NpcJob::Hunter,  NpcJob::Raider,   NpcJob::Raider,   NpcJob::Merchant,
         NpcJob::Merchant, NpcJob::Monk,    NpcJob::Monk,     NpcJob::Guard,    NpcJob::Guard,
-        NpcJob::Citizen,  NpcJob::Citizen, NpcJob::Hunter,   NpcJob::Hunter,   NpcJob::Hunter,
+        NpcJob::Farmer,   NpcJob::Farmer,  NpcJob::Hunter,   NpcJob::Hunter,   NpcJob::Hunter,
         NpcJob::Hunter,   NpcJob::Raider,  NpcJob::Merchant, NpcJob::Merchant, NpcJob::Merchant,
         NpcJob::Monk,     NpcJob::Monk,    NpcJob::Guard,    NpcJob::Guard,    NpcJob::Guard,
         NpcJob::Guard,    NpcJob::Citizen, NpcJob::Citizen,  NpcJob::Courier,  NpcJob::Courier};
@@ -635,6 +635,7 @@ void LivingWorld::UpdateNpc(WorldNpcActor& npc, float dt)
     }
     s.respawnGrace = std::max(0.0f, s.respawnGrace - dt);
     s.cooldown = std::max(0.0f, s.cooldown - dt);
+    s.theftCooldown = std::max(0.0f, s.theftCooldown - dt);
     s.flash = std::max(0.0f, s.flash - dt);
     s.perceptionTimer -= dt;
     s.decisionTimer -= dt;

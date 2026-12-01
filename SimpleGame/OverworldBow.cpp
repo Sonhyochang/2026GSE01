@@ -111,6 +111,15 @@ bool LivingWorld::BowTargetAllowed(ActorId target) const
     {
         return false;
     }
+    if (npc->state.crime > HighCrimeThreshold)
+    {
+        return true;
+    }
+    const auto position = npc->WorldPosition();
+    if (VillageFloor(m_Player.x, m_Player.y) || VillageFloor(position.x, position.y))
+    {
+        return false;
+    }
     return m_Pk || npc->state.wanted > 50 ||
            (npc->state.action == NpcAction::Attack && npc->state.target == PlayerTarget);
 }
@@ -122,7 +131,7 @@ ActorId LivingWorld::FindBowTarget() const
         return BowTargetAllowed(id) && ActorDistance(m_Player, Position(id)) <= BowRange() &&
                Sight(m_Player, Position(id));
     };
-    // An inspected friendly NPC must not prevent hunting while PK is disabled.
+    // Selection only sets priority among eligible targets.
     if (m_Selected && visible(m_Selected))
     {
         return m_Selected;

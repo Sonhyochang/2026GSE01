@@ -147,6 +147,10 @@ void LivingWorld::Decide(WorldNpcActor& npc)
     {
         score(A::Patrol, 50 + s.Weight(W::Loyalty) * 0.4f);
     }
+    if (s.job == NpcJob::Farmer && !danger && s.stamina >= 25)
+    {
+        score(A::Farm, 105 - cargo * 12 - injury * 120);
+    }
     ActorId prey = 0;
     float closest = 10000;
     for (const auto id : m_Animals)
@@ -164,12 +168,12 @@ void LivingWorld::Decide(WorldNpcActor& npc)
             prey = id;
         }
     }
-    if (prey)
+    if (prey || s.job == NpcJob::Hunter)
     {
         score(A::Hunt,
-              s.Weight(W::Hunt) + (s.inventory.money < 100 ? 20 : 0) +
-                  (s.inventory.Item(I::Meat) == 0 ? 25 : 0) - cargo * 12 - injury * 100 -
-                  (danger ? 80 : 0),
+              s.Weight(W::Hunt) + (s.job == NpcJob::Hunter ? 20 : 0) +
+                  (s.inventory.money < 100 ? 20 : 0) + (s.inventory.Item(I::Meat) == 0 ? 25 : 0) -
+                  cargo * 12 - injury * 100 - (danger ? 80 : 0),
               prey);
     }
     if (s.opportunity)
@@ -211,6 +215,17 @@ void LivingWorld::Decide(WorldNpcActor& npc)
             continue;
         }
         const float d = ActorDistance(npc.WorldPosition(), other->WorldPosition());
+        if (s.job == NpcJob::Raider && !danger && s.respawnGrace <= 0 && s.theftCooldown <= 0 &&
+            other->state.alive && other->state.respawnGrace <= 0 &&
+            other->state.faction != s.faction && other->state.job != NpcJob::Guard &&
+            other->state.inventory.money > 0 && d < 10)
+        {
+            const float opportunity = std::min(30.0f, other->state.inventory.money * 0.1f);
+            score(A::Steal,
+                  s.Weight(W::Plunder) + opportunity - d * 2 - injury * 100 -
+                      std::min(40.0f, s.guardRisk * 0.12f) + (id == s.target ? 8 : 0),
+                  id);
+        }
         if (other->state.alive && other->state.hp < other->state.maxHp * 0.65f && d < 5 &&
             s.inventory.Item(I::Herb) > 0 && s.Weight(W::Mercy) >= 60)
         {
@@ -255,6 +270,13 @@ void LivingWorld::Act(WorldNpcActor& npc, float dt)
     switch (s.action)
     {
         case A::Hunt:
+            if (!s.target)
+            {
+                const auto center = VillageById(s.villageId).center;
+                Move(npc, {center.x + HuntingGround.x, center.y + HuntingGround.y}, dt);
+                break;
+            }
+            [[fallthrough]];
         case A::Attack:
         {
             if (s.respawnGrace > 0)
@@ -270,14 +292,61 @@ void LivingWorld::Act(WorldNpcActor& npc, float dt)
                 s.decisionTimer = 0;
                 break;
             }
-            if (ActorDistance(npc.WorldPosition(), Position(s.target)) > 1.35f)
+            const auto target = Position(s.target);
+            if (ActorDistance(npc.WorldPosition(), target) > 1.35f ||
+                !Sight(npc.WorldPosition(), target))
             {
-                Move(npc, Position(s.target), dt);
+                Move(npc, target, dt);
             }
-            else if (s.cooldown <= 0 && Sight(npc.WorldPosition(), Position(s.target)))
+            else if (s.cooldown <= 0)
             {
                 Attack(npc, s.target);
             }
+            break;
+        }
+        case A::Farm:
+        {
+            const auto plot = ActivitySpot(FarmFor(s.villageId), npc.Id());
+            if (ActorDistance(npc.WorldPosition(), plot) > 0.55f)
+            {
+                Move(npc, plot, dt);
+                s.actionTimer = 0;
+            }
+            else if (s.actionTimer >= 5)
+            {
+                s.actionTimer = 0;
+                s.inventory.Item(I::Herb) += 2;
+                s.stamina = std::max(0.0f, s.stamina - 5);
+                Grow(npc);
+                Log(npc.Name() + "이(가) 밭에서 약초 두 포기를 수확했습니다.", false);
+            }
+            break;
+        }
+        case A::Steal:
+        {
+            auto* victim = Npc(s.target);
+            if (!victim || !victim->state.alive || victim->state.respawnGrace > 0 ||
+                victim->state.inventory.money <= 0 || s.respawnGrace > 0 || s.theftCooldown > 0 ||
+                s.threat)
+            {
+                s.decisionTimer = 0;
+                break;
+            }
+            const auto where = victim->WorldPosition();
+            if (ActorDistance(npc.WorldPosition(), where) > 1.25f ||
+                !Sight(npc.WorldPosition(), where))
+            {
+                Move(npc, where, dt);
+                break;
+            }
+            const int amount = std::min(12, victim->state.inventory.money);
+            victim->state.inventory.money -= amount;
+            s.inventory.money += amount;
+            s.theftCooldown = 20;
+            s.decisionTimer = 0;
+            RecordPropertyCrime(npc.Id(), victim->Id(), where);
+            Log(npc.Name() + "이(가) " + victim->Name() + "의 주머니에서 " +
+                std::to_string(amount) + "전을 훔쳤습니다.");
             break;
         }
         case A::Trade:
@@ -454,9 +523,11 @@ void LivingWorld::Crime(ActorId offender, ActorId victim, bool kill)
     }
     const auto* target = Npc(victim);
     // Wanted criminals and an active aggressor may be fought in self-defence.
-    const bool legal = target ? target->state.wanted > 50 || target->state.assaultTarget == offender
-                              : victim == PlayerTarget &&
-                                    (m_PlayerWanted > 50 || m_PlayerAssaultTarget == offender);
+    const bool legal =
+        target
+            ? target->state.wanted > 50 || target->state.assaultTarget == offender ||
+                  (offender == PlayerTarget && target->state.crime > HighCrimeThreshold)
+            : victim == PlayerTarget && (m_PlayerWanted > 50 || m_PlayerAssaultTarget == offender);
     if (legal || (attacker && attacker->state.job == NpcJob::Guard))
     {
         return;
@@ -681,40 +752,45 @@ void LivingWorld::Loot(WorldInventory& recipient, WorldLootActor& corpse, ActorI
     }
     if (taker != corpse.ownerId)
     {
-        if (taker == PlayerTarget)
-        {
-            m_PlayerCrime = std::min(100.0f, m_PlayerCrime + 10);
-            if (auto* owner = Npc(corpse.ownerId))
-            {
-                owner->state.relationship = std::max(-100, owner->state.relationship - 50);
-            }
-        }
-        else if (auto* looter = Npc(taker))
-        {
-            looter->state.crime = std::min(100.0f, looter->state.crime + 20);
-        }
-        for (const auto id : m_Npcs)
-        {
-            const auto* witness = Npc(id);
-            if (witness && witness->state.faction == 0 && id != taker &&
-                ActorDistance(witness->WorldPosition(), corpse.WorldPosition()) < 7 &&
-                Sight(witness->WorldPosition(), corpse.WorldPosition()))
-            {
-                if (taker == PlayerTarget)
-                {
-                    m_PlayerWanted = std::min(100.0f, m_PlayerWanted + 10);
-                }
-                else if (auto* looter = Npc(taker))
-                {
-                    looter->state.wanted = std::min(100.0f, looter->state.wanted + 10);
-                }
-                break;
-            }
-        }
+        RecordPropertyCrime(taker, corpse.ownerId, corpse.WorldPosition());
     }
     Log((taker == PlayerTarget ? std::string("당신") : Npc(taker)->Name()) + "이(가) " +
         corpse.Name() + "을(를) 회수했습니다.");
     corpse.Destroy();
+}
+
+void LivingWorld::RecordPropertyCrime(ActorId taker, ActorId ownerId, ActorPosition where)
+{
+    if (taker == PlayerTarget)
+    {
+        m_PlayerCrime = std::min(100.0f, m_PlayerCrime + 10);
+        if (auto* owner = Npc(ownerId))
+        {
+            owner->state.relationship = std::max(-100, owner->state.relationship - 50);
+        }
+    }
+    else if (auto* looter = Npc(taker))
+    {
+        looter->state.crime = std::min(100.0f, looter->state.crime + 20);
+    }
+    for (const auto id : m_Npcs)
+    {
+        const auto* witness = Npc(id);
+        if (witness && witness->state.faction == 0 && id != taker &&
+            ActorDistance(witness->WorldPosition(), where) < 7 &&
+            Sight(witness->WorldPosition(), where))
+        {
+            if (taker == PlayerTarget)
+            {
+                m_PlayerWanted = std::min(100.0f, m_PlayerWanted + 10);
+            }
+            else if (auto* looter = Npc(taker))
+            {
+                looter->state.wanted = std::min(100.0f, looter->state.wanted + 10);
+            }
+            break;
+        }
+    }
 }
 
 int LivingWorld::Assets(const WorldInventory& inventory, const std::string& villageId) const
