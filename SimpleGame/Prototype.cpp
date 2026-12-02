@@ -140,9 +140,10 @@ Prototype::Tile Prototype::Generate(Coord x, Coord y)
     {
         const auto localX = x - temple.first;
         const auto localY = y - temple.second;
-        const bool sea = localY > 2 && std::abs(localX) > 1;
+        const bool landing = localY == 8 && std::abs(localX) <= 1;
+        const bool sea = localY > 2 && !landing;
         t.ground = sea ? Ground::Water : Ground::Stone;
-        t.height = sea ? -3 : (localY >= 8 ? 6 : 54);
+        t.height = sea ? -3 : TempleArchitecture::CoastalDeckHeight(localY);
         t.tree = t.rock = false;
     }
     return t;
@@ -197,11 +198,19 @@ bool Prototype::Walkable(double x, double y) const
     {
         return false;
     }
-    // A small footprint keeps the traveller out of water and tree trunks.
+    const Cell temple = NearestTemple(x, y);
+    const double templeX = x - temple.first;
+    const double templeY = y - temple.second;
+    const bool coastal = TempleArchitecture::IsCoastalSite(temple.first, temple.second);
+    // The walkable deck spans water tiles. Rail collision still applies below.
     for (double ox : {-0.16, 0.16})
     {
         for (double oy : {-0.16, 0.16})
         {
+            if (coastal && TempleArchitecture::OnCoastalDeck(templeX + ox, templeY + oy))
+            {
+                continue;
+            }
             const Tile t = Generate(static_cast<Coord>(std::floor(x + ox + 0.5)),
                                     static_cast<Coord>(std::floor(y + oy + 0.5)));
             if (t.ground == Ground::Water || t.tree || t.rock)
@@ -214,9 +223,6 @@ bool Prototype::Walkable(double x, double y) const
     {
         return false;
     }
-    const Cell temple = NearestTemple(x, y);
-    const double templeX = x - temple.first;
-    const double templeY = y - temple.second;
     const int courtyardRadius =
         TempleArchitecture::CourtyardRadiusForSite(temple.first, temple.second);
     if (std::abs(templeX) <= courtyardRadius + 0.5 && std::abs(templeY) <= courtyardRadius + 0.5 &&
@@ -233,9 +239,9 @@ float Prototype::Elevation(double x, double y) const
     const auto temple = NearestTemple(x, y);
     const double localY = y - temple.second;
     if (TempleArchitecture::IsCoastalSite(temple.first, temple.second) &&
-        std::abs(x - temple.first) <= 1.5 && localY >= 7 && localY <= 8)
+        TempleArchitecture::OnCoastalDeck(x - temple.first, localY))
     {
-        return static_cast<float>(54 - (localY - 7) * 48);
+        return TempleArchitecture::CoastalDeckHeight(localY);
     }
     return Generate(static_cast<Coord>(std::floor(x + 0.5)),
                     static_cast<Coord>(std::floor(y + 0.5)))
@@ -281,8 +287,12 @@ void Prototype::Notify(const std::string& message)
 
 void Prototype::Update(float dt)
 {
+    if (!m_LevelOne.Active())
+    {
+        SyncScene();
+    }
     // Off-screen NPCs keep simulating, including during the separate farming expedition.
-    m_LivingWorld.Update(dt, {m_X, m_Y}, !m_LevelOne.Active(), !m_Dialogue);
+    m_LivingWorld.Update(dt, {m_X, m_Y}, !m_LevelOne.Active(), !m_Dialogue, m_PlayerActor);
     if (!m_LevelOne.Active() && m_LivingWorld.PlayerDead())
     {
         Die();
@@ -317,12 +327,10 @@ void Prototype::Update(float dt)
         }
         return;
     }
-    dt = std::min(dt, 0.05f);
+    dt = std::clamp(dt, 0.0f, 1.0f);
     m_Time += dt;
     m_SaveTimer += dt;
     m_MessageTimer = std::max(0.0f, m_MessageTimer - dt);
-    SyncScene();
-    m_Scene.Update(ActorPhase::Player, dt);
     const float blend = 1.0f - std::exp(-8.0f * dt);
     m_CameraX += (m_X - m_CameraX) * blend;
     m_CameraY += (m_Y - m_CameraY) * blend;

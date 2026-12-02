@@ -31,6 +31,10 @@ private:
     ActorId m_Target;
     float m_RemainingRange;
     float m_Damage;
+    float m_LaunchHeight;
+    float m_AimHeight;
+    float m_AimDistance;
+    float m_Travelled = 0;
 };
 
 enum class NpcJob
@@ -152,6 +156,13 @@ struct WorldLetter
     VillageNews news;
 };
 
+enum class FarmStop
+{
+    Field,
+    Market,
+    Home
+};
+
 struct NpcState
 {
     NpcJob job = NpcJob::Citizen;
@@ -186,6 +197,8 @@ struct NpcState
     float cooldown = 0, flash = 0, pathTimer = 0, respawnGrace = 0;
     float guardRisk = 0;
     float theftCooldown = 0;
+    FarmStop farmStop = FarmStop::Field;
+    int farmRow = 0;
     ActorId threat = 0;
     ActorId assaultTarget = 0;
     float assaultTimer = 0;
@@ -286,6 +299,7 @@ public:
     static constexpr ActorPosition Village{0, 0};
     static constexpr ActorPosition Market{2, 1};
     static constexpr ActorPosition Forest{-24, 8};
+    static constexpr ActorPosition FarmOffset{0, 24};
     static constexpr ActorPosition HuntingGround{14, 24};
     static constexpr ActorPosition Battlefield{24, -14};
     // Meditation takes place in the open southeast courtyard, clear of the enlarged hall.
@@ -295,7 +309,11 @@ public:
                 std::function<bool(double, double)> walkable,
                 std::function<float(double, double)> elevation);
     void Initialize();
-    void Update(float dt, ActorPosition player, bool playerPresent, bool playerCanAttack = true);
+    void Update(float dt,
+                ActorPosition player,
+                bool playerPresent,
+                bool playerCanAttack = true,
+                ActorId playerActor = 0);
     void UpdateNpc(WorldNpcActor& npc, float dt);
     void UpdateAnimal(WorldAnimalActor& animal, float dt);
     void DrawNpc(const WorldNpcActor& npc, const SceneView& view) const;

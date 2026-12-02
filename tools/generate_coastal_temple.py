@@ -175,14 +175,35 @@ def build():
                 bridge.quad((x-.12,ya,za),(x+.12,ya,za),(x+.12,yb,zb),(x-.12,yb,zb),'darkstone')
         for z in (-3.15,-1.05,1.05,3.15): bridge.box(x,z,.16,.18,-1.95,-.1,'darkstone')
         bridge.railing(x,0,False,6.4)
-    # The far end descends to the surrounding terrain; recompute flat normals after bending.
+    # Split at the slope break before grading. A single long deck triangle otherwise
+    # interpolates the entrance drop across the entire bridge.
     graded=Mesh()
     for mat,vertices in bridge.groups.items():
         for i in range(0,len(vertices),3):
-            points=[]
-            for v in vertices[i:i+3]:
-                points.append((v[0],v[1]-max(0,min(1,v[2]-2.2))*1.5,v[2]))
-            graded.tri(*points,mat)
+            polygons = [[v[:3] for v in vertices[i:i+3]]]
+            for cut in (2.2, 3.2):
+                pieces = []
+                for polygon in polygons:
+                    if not min(p[2] for p in polygon) < cut < max(p[2] for p in polygon):
+                        pieces.append(polygon)
+                        continue
+                    low, high = [], []
+                    for a, b in zip(polygon, polygon[1:] + polygon[:1]):
+                        if a[2] <= cut:
+                            low.append(a)
+                        if a[2] >= cut:
+                            high.append(a)
+                        if (a[2] - cut) * (b[2] - cut) < 0:
+                            t = (cut - a[2]) / (b[2] - a[2])
+                            edge = (a[0]+t*(b[0]-a[0]), a[1]+t*(b[1]-a[1]), cut)
+                            low.append(edge)
+                            high.append(edge)
+                    pieces.extend((low, high))
+                polygons = pieces
+            for polygon in polygons:
+                points = [(x, y-1.5*max(0,min(1,z-2.2)), z) for x,y,z in polygon]
+                for j in range(1, len(points)-1):
+                    graded.tri(points[0], points[j], points[j+1], mat)
     records.append(graded.save('Coastal_ThreeArchBridge'))
     pagoda=Mesh();pagoda.box(0,0,.5,.5,0,.23,'ivory')
     for i in range(5):

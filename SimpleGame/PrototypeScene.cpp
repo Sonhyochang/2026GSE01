@@ -15,6 +15,8 @@ void Prototype::CreateScene()
     for (const auto& village : LivingWorld::Villages())
     {
         landmarks.emplace_back(village.center, std::string(village.name) + " · 시장 / 역참");
+        landmarks.emplace_back(LivingWorld::FarmFor(village.id),
+                               std::string(village.name) + " 농경지");
         if (std::string(village.id) != "solnae")
         {
             landmarks.emplace_back(LivingWorld::MeditationFor(village.id), "수행 마당");
@@ -257,7 +259,7 @@ void Prototype::AddChunkActors(const Cell& cell, const Chunk& chunk)
             auto& hall = m_Scene.Spawn<RenderActor>(
                 ground.Id(),
                 design.name,
-                ActorPosition{},
+                design.hallOffset,
                 ActorLayer::World,
                 [design, height = tile.height](const Actor& actor, const SceneView& view)
                 {
@@ -286,7 +288,8 @@ void Prototype::AddChunkActors(const Cell& cell, const Chunk& chunk)
                                                                                  : "월명사 대불")
                            : "Temple ornament",
                     part.offset,
-                    ActorLayer::World,
+                    part.feature == TempleArchitecture::Feature::Bridge ? ActorLayer::GroundEffect
+                                                                        : ActorLayer::World,
                     [design, feature = part.feature, height = tile.height](const Actor& actor,
                                                                            const SceneView& view)
                     {

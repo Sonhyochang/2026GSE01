@@ -541,18 +541,25 @@ void LivingWorld::Move(WorldNpcActor& npc, ActorPosition goal, float dt)
     }
 }
 
-void LivingWorld::Update(float dt, ActorPosition player, bool playerPresent, bool playerCanAttack)
+void LivingWorld::Update(
+    float dt, ActorPosition player, bool playerPresent, bool playerCanAttack, ActorId playerActor)
 {
     Initialize();
     m_Player = player;
     m_PlayerPresent = playerPresent;
     m_PlayerCanAttack = playerCanAttack;
+    const auto* traveller = playerPresent ? m_Scene.Find(playerActor) : nullptr;
     // Fixed-size substeps keep combat and navigation stable while preserving ordinary elapsed time.
     float remaining = std::clamp(dt, 0.0f, 1.0f);
     while (remaining > 0)
     {
         const float step = std::min(0.05f, remaining);
         remaining -= step;
+        if (traveller && !PlayerDead())
+        {
+            m_Scene.Update(ActorPhase::Player, step);
+            m_Player = traveller->WorldPosition();
+        }
         m_Time += step;
         m_Grace = std::max(0.0f, m_Grace - step);
         m_PlayerAssaultTimer = std::max(0.0f, m_PlayerAssaultTimer - step);

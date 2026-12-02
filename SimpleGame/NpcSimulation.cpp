@@ -128,14 +128,17 @@ void LivingWorld::Decide(WorldNpcActor& npc)
     };
     score(A::Idle, 0);
     score(A::Rest, injury * 180 + (100 - s.stamina) * 0.8f + s.Weight(W::Survival) * 0.2f - 25);
-    score(A::Trade,
-          s.Weight(W::Trade) + cargo * 28 +
-              (s.inventory.Item(I::Meat) == 0 &&
-                       s.inventory.money >= Price(I::Meat, true, s.villageId)
-                   ? 90
-                   : 0) +
-              (s.inventory.money > 160 && s.equipment < 5 ? 35 : 0) - injury * 60 -
-              (danger ? 100 : 0));
+    if (s.job != NpcJob::Farmer)
+    {
+        score(A::Trade,
+              s.Weight(W::Trade) + cargo * 28 +
+                  (s.inventory.Item(I::Meat) == 0 &&
+                           s.inventory.money >= Price(I::Meat, true, s.villageId)
+                       ? 90
+                       : 0) +
+                  (s.inventory.money > 160 && s.equipment < 5 ? 35 : 0) - injury * 60 -
+                  (danger ? 100 : 0));
+    }
     score(A::Meditate,
           s.Weight(W::Enlightenment) + s.Weight(W::Faith) * 0.25f - (danger ? 120 : 0) -
               (s.inventory.Item(I::Meat) == 0 ? 40 : 0));
@@ -147,9 +150,14 @@ void LivingWorld::Decide(WorldNpcActor& npc)
     {
         score(A::Patrol, 50 + s.Weight(W::Loyalty) * 0.4f);
     }
-    if (s.job == NpcJob::Farmer && !danger && s.stamina >= 25)
+    if (s.job == NpcJob::Farmer && !danger)
     {
-        score(A::Farm, 105 - cargo * 12 - injury * 120);
+        const bool needsRest =
+            s.stamina < 25 || s.hp < s.maxHp * 0.55f || (s.action == A::Rest && s.stamina < 70);
+        const auto duty = needsRest || s.farmStop == FarmStop::Home ? A::Rest
+                          : s.farmStop == FarmStop::Market          ? A::Trade
+                                                                    : A::Farm;
+        score(duty, 130);
     }
     ActorId prey = 0;
     float closest = 10000;
@@ -306,7 +314,10 @@ void LivingWorld::Act(WorldNpcActor& npc, float dt)
         }
         case A::Farm:
         {
-            const auto plot = ActivitySpot(FarmFor(s.villageId), npc.Id());
+            const auto field = FarmFor(s.villageId);
+            const int row = s.farmRow - 1;
+            const int lane = npc.Id() % 2 ? 1 : -1;
+            const ActorPosition plot{field.x + (row == 0 ? -2 : 2) * lane, field.y + row * 2};
             if (ActorDistance(npc.WorldPosition(), plot) > 0.55f)
             {
                 Move(npc, plot, dt);
@@ -316,6 +327,12 @@ void LivingWorld::Act(WorldNpcActor& npc, float dt)
             {
                 s.actionTimer = 0;
                 s.inventory.Item(I::Herb) += 2;
+                if (++s.farmRow == 3)
+                {
+                    s.farmRow = 0;
+                    s.farmStop = FarmStop::Market;
+                    s.decisionTimer = 0;
+                }
                 s.stamina = std::max(0.0f, s.stamina - 5);
                 Grow(npc);
                 Log(npc.Name() + "이(가) 밭에서 약초 두 포기를 수확했습니다.", false);
@@ -351,11 +368,19 @@ void LivingWorld::Act(WorldNpcActor& npc, float dt)
         }
         case A::Trade:
             Move(npc, ActivitySpot(MarketFor(s.villageId), npc.Id()), dt);
-            if (ActorDistance(npc.WorldPosition(), MarketFor(s.villageId)) < 3 &&
-                s.actionTimer >= 3)
+            if (ActorDistance(npc.WorldPosition(), MarketFor(s.villageId)) >= 3)
+            {
+                s.actionTimer = 0;
+            }
+            else if (s.actionTimer >= 3)
             {
                 s.actionTimer = 0;
                 Trade(npc);
+                if (s.job == NpcJob::Farmer && s.farmStop == FarmStop::Market)
+                {
+                    s.farmStop = FarmStop::Home;
+                    s.decisionTimer = 0;
+                }
             }
             break;
         case A::Rest:
@@ -364,6 +389,16 @@ void LivingWorld::Act(WorldNpcActor& npc, float dt)
             {
                 s.hp = std::min(s.maxHp, s.hp + dt * 5);
                 s.stamina = std::min(100.0f, s.stamina + dt * 12);
+                if (s.job == NpcJob::Farmer && s.farmStop == FarmStop::Home && s.actionTimer >= 4 &&
+                    s.stamina >= 70)
+                {
+                    s.farmStop = FarmStop::Field;
+                    s.decisionTimer = 0;
+                }
+            }
+            else
+            {
+                s.actionTimer = 0;
             }
             break;
         case A::Meditate:
@@ -654,6 +689,8 @@ void LivingWorld::HurtNpc(WorldNpcActor& victim, ActorId attacker, float damage)
     s.threat = s.target = s.assaultTarget = 0;
     s.assaultTimer = 0;
     s.action = A::Rest;
+    s.farmStop = FarmStop::Home;
+    s.farmRow = 0;
     s.actionTimer = 0;
     s.path.clear();
     s.waypoint = 0;

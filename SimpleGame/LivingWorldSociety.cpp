@@ -334,6 +334,8 @@ bool LivingWorld::UpdateJourney(WorldNpcActor& npc, float dt)
             s.homeId = destination->id;
             s.home = destination->entrance;
             s.villageId = s.migrationTarget;
+            s.farmStop = FarmStop::Field;
+            s.farmRow = 0;
             s.memory = std::string(VillageById(s.villageId).name) +
                        " 소식을 듣고 이곳으로 이사했어요. 새집에서 다시 시작합니다.";
             s.migrationTarget.clear();

@@ -214,7 +214,8 @@ void LivingWorld::DrawLabels(const SceneView& view) const
             s.action == NpcAction::Steal)
         {
             label += " · ";
-            label += ActionName(s.action);
+            label += s.action == NpcAction::Farm && s.actionTimer == 0 ? "밭으로 이동"
+                                                                       : ActionName(s.action);
         }
         view.renderer.Text(p.x - 22, p.y, label, id == m_Selected ? Gold : Pale);
     }

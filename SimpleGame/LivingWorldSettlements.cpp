@@ -76,7 +76,7 @@ ActorPosition LivingWorld::ForageFor(const std::string& id)
 ActorPosition LivingWorld::FarmFor(const std::string& id)
 {
     const auto center = VillageById(id).center;
-    return {center.x + 4, center.y + 4};
+    return {center.x + FarmOffset.x, center.y + FarmOffset.y};
 }
 
 ActorPosition LivingWorld::MeditationFor(const std::string& id)
@@ -106,7 +106,7 @@ const std::vector<std::pair<ActorPosition, ActorPosition>>& LivingWorld::Roads()
                 }
             }
             result.push_back({{p.x - 20, p.y}, {p.x + 20, p.y}});
-            result.push_back({{p.x, p.y - 20}, {p.x, p.y + 20}});
+            result.push_back({{p.x, p.y - 20}, FarmFor(villages[i].id)});
             for (const auto offset : {Forest, HuntingGround, Battlefield})
             {
                 result.push_back({p, {p.x + offset.x, p.y + offset.y}});
@@ -150,6 +150,11 @@ bool LivingWorld::SettlementFloor(double x, double y)
     }
     for (const auto& village : Villages())
     {
+        if (std::abs(x - village.center.x - FarmOffset.x) <= 4 &&
+            std::abs(y - village.center.y - FarmOffset.y) <= 3)
+        {
+            return true;
+        }
         for (const auto offset : {Forest, HuntingGround, Battlefield})
         {
             if (std::abs(x - village.center.x - offset.x) <= 4 &&
@@ -325,24 +330,28 @@ void LivingWorld::InitializeHousing()
                                    [this](const Actor& actor, const SceneView& view)
                                    {
                                        const auto center = actor.WorldPosition();
+                                       if (!view.Visible(center, 260))
+                                       {
+                                           return;
+                                       }
                                        const float height = Elevation(center) + 1;
                                        const auto project = [&](double x, double y)
                                        {
                                            return view.Project({center.x + x, center.y + y},
                                                                height);
                                        };
-                                       view.renderer.Quad(project(-1.5, -1.5),
-                                                          project(1.5, -1.5),
-                                                          project(1.5, 1.5),
-                                                          project(-1.5, 1.5),
+                                       view.renderer.Quad(project(-3.5, -2.5),
+                                                          project(3.5, -2.5),
+                                                          project(3.5, 2.5),
+                                                          project(-3.5, 2.5),
                                                           {0.30f, 0.21f, 0.13f, 1});
-                                       for (int row = -1; row <= 1; ++row)
+                                       for (int row = -2; row <= 2; row += 2)
                                        {
-                                           view.renderer.Line(project(-1.3, row),
-                                                              project(1.3, row),
+                                           view.renderer.Line(project(-3.3, row),
+                                                              project(3.3, row),
                                                               {0.45f, 0.32f, 0.19f, 1},
                                                               3 * view.zoom);
-                                           for (int plant = -1; plant <= 1; ++plant)
+                                           for (int plant = -3; plant <= 3; ++plant)
                                            {
                                                const auto tip = project(plant, row);
                                                view.renderer.Ellipse(tip.x,

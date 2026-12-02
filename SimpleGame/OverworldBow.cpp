@@ -14,7 +14,10 @@ WorldArrowActor::WorldArrowActor(LivingWorld& world,
       m_Velocity(velocity),
       m_Target(target),
       m_RemainingRange(range),
-      m_Damage(damage)
+      m_Damage(damage),
+      m_LaunchHeight(world.Elevation(origin) + 20),
+      m_AimHeight(world.Elevation(world.Position(target)) + 20),
+      m_AimDistance(std::max(0.01f, ActorDistance(origin, world.Position(target))))
 {
     SetLocalPosition(origin);
     phase = ActorPhase::Projectile;
@@ -49,6 +52,7 @@ void WorldArrowActor::Update(float dt)
         }
         position = next;
         m_RemainingRange -= length;
+        m_Travelled += length;
         const float hitRadius = m_World.Animal(m_Target) ? 0.55f : 0.35f;
         // Only the aimed entity is hit; nearby neutral villagers cannot become collateral targets.
         if (ActorDistance(position, m_World.Position(m_Target)) <= hitRadius)
@@ -75,10 +79,17 @@ void WorldArrowActor::Update(float dt)
 void WorldArrowActor::Draw(const SceneView& view) const
 {
     const auto position = WorldPosition();
-    const float height = m_World.Elevation(position) + 20;
-    const auto tip = view.Project(position, height);
-    const auto tail = view.Project(
-        {position.x - m_Velocity.x * 0.028, position.y - m_Velocity.y * 0.028}, height);
+    const auto flightHeight = [this](float distance)
+    {
+        return m_LaunchHeight +
+               (m_AimHeight - m_LaunchHeight) * std::clamp(distance / m_AimDistance, 0.0f, 1.0f);
+    };
+    const auto tip = view.Project(position, flightHeight(m_Travelled));
+    const float speed = static_cast<float>(std::hypot(m_Velocity.x, m_Velocity.y));
+    const float trailTime = std::min(0.028f, m_Travelled / std::max(speed, 0.001f));
+    const auto tail =
+        view.Project({position.x - m_Velocity.x * trailTime, position.y - m_Velocity.y * trailTime},
+                     flightHeight(m_Travelled - trailTime * speed));
     const float dx = tip.x - tail.x, dy = tip.y - tail.y;
     const float length = std::max(0.001f, std::hypot(dx, dy));
     const float ux = dx / length, uy = dy / length, z = view.zoom;
@@ -161,13 +172,21 @@ ActorId LivingWorld::FindBowTarget() const
 void LivingWorld::UpdatePlayerBow(float dt)
 {
     m_BowTimer = std::max(0.0f, m_BowTimer - dt);
-    m_BowTarget = 0;
     if (!m_AutoAttack || !m_PlayerPresent || !m_PlayerCanAttack || PlayerDead())
     {
+        m_BowTarget = 0;
+        return;
+    }
+    if (m_BowTimer > 0)
+    {
+        if (m_BowTarget && !BowTargetAllowed(m_BowTarget))
+        {
+            m_BowTarget = 0;
+        }
         return;
     }
     m_BowTarget = FindBowTarget();
-    if (!m_BowTarget || m_BowTimer > 0)
+    if (!m_BowTarget)
     {
         return;
     }

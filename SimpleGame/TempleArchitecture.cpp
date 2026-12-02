@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "TempleArchitecture.h"
+#include <algorithm>
 #include <cmath>
 
 namespace
@@ -282,6 +283,16 @@ int TempleArchitecture::CourtyardRadiusForSite(std::int64_t x, std::int64_t y)
     return StyleIndex(x, y) == static_cast<int>(Style::GrandHall) ? 6 : 4;
 }
 
+bool TempleArchitecture::OnCoastalDeck(double localX, double localY)
+{
+    return std::abs(localX) <= 1.28 && localY >= 1.6 && localY <= 8.0;
+}
+
+float TempleArchitecture::CoastalDeckHeight(double localY)
+{
+    return static_cast<float>(54 - 48 * std::clamp(localY - 7.0, 0.0, 1.0));
+}
+
 TempleArchitecture::Layout TempleArchitecture::ForSite(std::int64_t x, std::int64_t y)
 {
     if (IsCoastalSite(x, y))
@@ -299,7 +310,8 @@ TempleArchitecture::Layout TempleArchitecture::ForSite(std::int64_t x, std::int6
                   {Feature::StonePagoda, {-3.3, 1}},
                   {Feature::Buddha, {0, -5}},
                   {Feature::Bridge, {0, 4.8}}}},
-                5};
+                5,
+                {0, -1.5}};
     }
     const std::int64_t column = (x - 12) / 48;
     const std::int64_t row = (y + 12) / 48;
@@ -365,7 +377,10 @@ TempleArchitecture::Layout TempleArchitecture::ForSite(std::int64_t x, std::int6
 
 bool TempleArchitecture::Blocked(const Layout& layout, double localX, double localY)
 {
-    if (FootprintContains(localX, localY, layout.halfWidth + 0.14, layout.halfDepth + 0.14))
+    if (FootprintContains(localX - layout.hallOffset.x,
+                          localY - layout.hallOffset.y,
+                          layout.halfWidth + 0.14,
+                          layout.halfDepth + 0.14))
     {
         return true;
     }
@@ -561,7 +576,12 @@ void TempleArchitecture::DrawPart(
             break;
         }
         case Feature::Bridge:
-            b.Box(0, 0, 1.28, 3.2, -4, 0, Stone);
+            b.Box(0, -0.5, 1.28, 2.7, -4, 0, Stone);
+            renderer.Quad(b.At(-1.28, 2.2, 0),
+                          b.At(1.28, 2.2, 0),
+                          b.At(1.28, 3.2, -48),
+                          b.At(-1.28, 3.2, -48),
+                          Stone);
             break;
         case Feature::Buddha:
             b.Buddha();

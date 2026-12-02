@@ -70,7 +70,8 @@ bool LivingWorld::Talk(std::string& speaker, std::string& line)
                     "숲과 북쪽 사냥터에서 고기와 가죽을 구해요. 마을에서 팔아 장비를 마련하지요.";
                 break;
             case NpcJob::Farmer:
-                line = "약초밭을 돌보다 왔어요. 거둔 약초는 시장에 내다 팔지요.";
+                line = "마을 밖 농경지에서 약초를 길러요. 세 이랑을 돌고 나면 시장에 내다 팔고 "
+                       "집으로 돌아가지요.";
                 break;
             case NpcJob::Raider:
                 line = "경비 없는 길을 혼자 걷다니… 가진 것이 많아 보이는군.";
