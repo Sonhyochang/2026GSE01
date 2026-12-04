@@ -279,6 +279,7 @@ void LevelOne::ResolveCombat()
         Player().stats.health = Player().stats.MaxHealth();
         Player().stats.magnetTimer = 20;
         Player().target = 0;
+        Player().bow = {};
         Message("레벨 1 클리어! 수문장을 쓰러뜨렸습니다. 남은 보상을 줍고 T로 마을에 돌아가세요.");
     }
     else if (m_State == State::Farming && Player().stats.kills >= BossRequirement)

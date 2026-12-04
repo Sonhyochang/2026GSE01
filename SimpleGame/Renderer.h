@@ -7,6 +7,7 @@
 #include "PostProcess.h"
 #include "MeshCache.h"
 #include "ModelRenderer.h"
+#include "CombatMotion.h"
 #include <string>
 #include <cstdint>
 #include <vector>
@@ -57,7 +58,9 @@ public:
                     const ModelProjection& projection,
                     const std::string& clip,
                     float time,
-                    const ModelMath::Vec4& tint = {1, 1, 1, 1});
+                    const ModelMath::Vec4& tint = {1, 1, 1, 1},
+                    const BowMotion* bow = nullptr,
+                    BowHands* hands = nullptr);
     void Resize(int width, int height);
     void Begin();
     void FinishWorld();

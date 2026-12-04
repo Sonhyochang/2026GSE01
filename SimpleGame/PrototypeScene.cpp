@@ -99,20 +99,25 @@ void Prototype::CreateScene()
                 [this](const Actor& actor, const SceneView& view)
                 {
                     const auto p = actor.WorldPosition();
-                    if (!view.renderer.Appearance(
-                            "__player__",
-                            "",
-                            view.ModelAt(
-                                p, Elevation(p.x, p.y), 0.5f * actor.WorldScale(), m_PlayerYaw),
-                            m_PlayerClip,
-                            m_PlayerAnimationTime))
+                    const auto& bow = m_LivingWorld.PlayerBow();
+                    const float yaw = bow.target ? bow.yaw : m_PlayerYaw;
+                    const float scale = BowMotion::ModelScale * actor.WorldScale();
+                    BowHands hands;
+                    if (!view.renderer.Appearance("__player__",
+                                                  "",
+                                                  view.ModelAt(p, Elevation(p.x, p.y), scale, yaw),
+                                                  m_PlayerClip,
+                                                  m_PlayerAnimationTime,
+                                                  {1, 1, 1, 1},
+                                                  &bow,
+                                                  &hands))
                     {
                         DrawPerson(view.Project(p, Elevation(p.x, p.y) * actor.WorldScale()),
                                    {0.72f, 0.62f, 0.43f, 1},
                                    true,
                                    view.zoom * actor.WorldScale());
                     }
-                    m_LivingWorld.DrawPlayerBow(view, p);
+                    DrawHeldBow(view, p, Elevation(p.x, p.y), scale, yaw, bow, hands);
                 },
                 [this](Actor& actor, float dt)
                 {
@@ -476,6 +481,11 @@ void Prototype::UpdatePlayerActor(Actor& actor, float dt)
     {
         m_PlayerAnimationTime += dt;
     }
+    if (!moving && m_LivingWorld.PlayerBow().target)
+    {
+        m_PlayerYaw = m_LivingWorld.PlayerBow().yaw;
+    }
+    m_LivingWorld.SetTravelFacing(m_PlayerYaw);
     actor.SetWorldPosition({x, y});
     m_X = x;
     m_Y = y;

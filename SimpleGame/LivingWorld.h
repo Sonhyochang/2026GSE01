@@ -1,5 +1,6 @@
 #pragma once
 #include "SceneGraph.h"
+#include "CombatMotion.h"
 #include "SceneView.h"
 #include "WorldMonitor.h"
 #include <chrono>
@@ -21,7 +22,8 @@ public:
                     ActorPosition velocity,
                     ActorId target,
                     float range,
-                    float damage);
+                    float damage,
+                    float launchHeight);
     void Update(float dt) override;
     void Draw(const SceneView& view) const override;
 
@@ -244,6 +246,7 @@ public:
     float animationTime = 0;
     float visualYaw = 0;
     bool spirit = false;
+    AnimalStrike strike;
     ActorId attacker = 0;
     ActorPosition home;
 
@@ -320,7 +323,16 @@ public:
     void DrawAnimal(const WorldAnimalActor& animal, const SceneView& view) const;
     void DrawHud(Renderer& renderer) const;
     void DrawLabels(const SceneView& view) const;
-    void DrawPlayerBow(const SceneView& view, ActorPosition position) const;
+
+    const BowMotion& PlayerBow() const
+    {
+        return m_Bow;
+    }
+
+    void SetTravelFacing(float yaw)
+    {
+        m_TravelYaw = yaw;
+    }
     bool Key(unsigned char key);
     bool Talk(std::string& speaker, std::string& line);
     void RespawnPlayer();
@@ -439,7 +451,8 @@ private:
     bool m_AutoAttack = true, m_PlayerCanAttack = true;
     float m_BowTimer = 0;
     ActorId m_BowTarget = 0;
-    ActorPosition m_BowDirection{1, 0};
+    BowMotion m_Bow;
+    float m_TravelYaw = 0;
     bool m_PlayerPresent = true, m_Pk = false, m_Inspect = true, m_Initialized = false;
     ActorId m_Selected = 0;
     ActorId m_PlayerAssaultTarget = 0;

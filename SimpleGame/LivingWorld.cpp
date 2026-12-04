@@ -101,11 +101,18 @@ void WorldAnimalActor::Update(float dt)
     m_World.UpdateAnimal(*this, dt);
     if (hp <= 0 || wasDead)
     {
+        strike = {};
         animationTime = 0;
         visualClip = "idle";
         return;
     }
     const auto after = WorldPosition();
+    if (strike.target)
+    {
+        visualClip = "animal_strike";
+        animationTime = strike.time;
+        return;
+    }
     const bool moving = ActorDistance(before, after) > 0.000001f;
     if (moving)
     {
@@ -716,6 +723,31 @@ void LivingWorld::UpdateAnimal(WorldAnimalActor& animal, float dt)
         }
     }
     animal.attacker = target;
+    if (animal.strike.target)
+    {
+        if (target != animal.strike.target)
+        {
+            animal.strike = {};
+        }
+        else
+        {
+            const auto position = animal.WorldPosition();
+            const auto goal = Position(target);
+            if (animal.strike.Advance(dt) && ActorDistance(position, goal) <= 1.1f &&
+                Sight(position, goal))
+            {
+                if (target == PlayerTarget)
+                {
+                    HurtPlayer(animal.Id(), 7);
+                }
+                else if (auto* npc = Npc(target))
+                {
+                    HurtNpc(*npc, animal.Id(), 7);
+                }
+            }
+            return;
+        }
+    }
     if (!target)
     {
         const auto position = animal.WorldPosition();
@@ -763,13 +795,23 @@ void LivingWorld::UpdateAnimal(WorldAnimalActor& animal, float dt)
     else if (animal.cooldown <= 0 && Sight(position, goal))
     {
         animal.cooldown = 1.3f;
+        if (!animal.spirit)
+        {
+            animal.strike = {0, target};
+            if (distance > .0001f)
+            {
+                animal.visualYaw =
+                    std::atan2(float(goal.x - position.x), float(goal.y - position.y));
+            }
+            return;
+        }
         if (target == PlayerTarget)
         {
-            HurtPlayer(animal.Id(), animal.spirit ? 13 : 7);
+            HurtPlayer(animal.Id(), 13);
         }
         else if (auto* npc = Npc(target))
         {
-            HurtNpc(*npc, animal.Id(), animal.spirit ? 13 : 7);
+            HurtNpc(*npc, animal.Id(), 13);
         }
     }
 }

@@ -8,14 +8,15 @@ WorldArrowActor::WorldArrowActor(LivingWorld& world,
                                  ActorPosition velocity,
                                  ActorId target,
                                  float range,
-                                 float damage)
+                                 float damage,
+                                 float launchHeight)
     : Actor("Player arrow"),
       m_World(world),
       m_Velocity(velocity),
       m_Target(target),
       m_RemainingRange(range),
       m_Damage(damage),
-      m_LaunchHeight(world.Elevation(origin) + 20),
+      m_LaunchHeight(launchHeight),
       m_AimHeight(world.Elevation(world.Position(target)) + 20),
       m_AimDistance(std::max(0.01f, ActorDistance(origin, world.Position(target))))
 {
@@ -142,6 +143,10 @@ ActorId LivingWorld::FindBowTarget() const
         return BowTargetAllowed(id) && ActorDistance(m_Player, Position(id)) <= BowRange() &&
                Sight(m_Player, Position(id));
     };
+    if (m_Bow.target && !m_Bow.released && visible(m_Bow.target))
+    {
+        return m_Bow.target;
+    }
     // Selection only sets priority among eligible targets.
     if (m_Selected && visible(m_Selected))
     {
@@ -175,9 +180,10 @@ void LivingWorld::UpdatePlayerBow(float dt)
     if (!m_AutoAttack || !m_PlayerPresent || !m_PlayerCanAttack || PlayerDead())
     {
         m_BowTarget = 0;
+        m_Bow = {};
         return;
     }
-    if (m_BowTimer > 0)
+    if (!m_Bow.target && m_BowTimer > BowMotion::DrawTime(BowCooldown()))
     {
         if (m_BowTarget && !BowTargetAllowed(m_BowTarget))
         {
@@ -185,23 +191,21 @@ void LivingWorld::UpdatePlayerBow(float dt)
         }
         return;
     }
-    m_BowTarget = FindBowTarget();
-    if (!m_BowTarget)
+    m_BowTarget = m_Bow.released ? 0 : FindBowTarget();
+    const auto aim = m_BowTarget ? Position(m_BowTarget) : m_Player;
+    if (!m_Bow.Update(dt, m_BowTarget, m_Player, aim, m_TravelYaw, BowCooldown(), m_BowTimer))
     {
         return;
     }
-    const auto aim = Position(m_BowTarget);
-    const float distance = ActorDistance(m_Player, aim);
-    m_BowDirection = distance < 0.001f ? ActorPosition{1, 0}
-                                       : ActorPosition{(aim.x - m_Player.x) / distance,
-                                                       (aim.y - m_Player.y) / distance};
+    const auto direction = m_Bow.Direction();
     m_Scene.Spawn<WorldArrowActor>(0,
                                    *this,
-                                   m_Player,
-                                   ActorPosition{m_BowDirection.x * 14, m_BowDirection.y * 14},
+                                   m_Bow.Muzzle(m_Player),
+                                   ActorPosition{direction.x * 14, direction.y * 14},
                                    m_BowTarget,
-                                   BowRange(),
-                                   24.0f + m_PlayerEquipment * 6);
+                                   BowRange() - m_Bow.reach,
+                                   24.0f + m_PlayerEquipment * 6,
+                                   Elevation(m_Player) + BowMotion::HandHeight);
     m_BowTimer = BowCooldown();
     m_PlayerCombatTimer = 5;
 }
@@ -214,20 +218,5 @@ void LivingWorld::ClearPlayerArrows()
     }
     m_BowTarget = 0;
     m_BowTimer = 0;
-}
-
-void LivingWorld::DrawPlayerBow(const SceneView& view, ActorPosition position) const
-{
-    const float height = Elevation(position) + 22, z = view.zoom;
-    const auto p = view.Project(position, height);
-    const auto aim =
-        view.Project({position.x + m_BowDirection.x, position.y + m_BowDirection.y}, height);
-    const float dx = aim.x - p.x, dy = aim.y - p.y, length = std::max(0.001f, std::hypot(dx, dy));
-    const float ux = dx / length, uy = dy / length;
-    const Point grip{p.x + ux * 10 * z, p.y + uy * 10 * z};
-    const Point top{grip.x - uy * 10 * z - ux * 4 * z, grip.y + ux * 10 * z - uy * 4 * z};
-    const Point bottom{grip.x + uy * 10 * z - ux * 4 * z, grip.y - ux * 10 * z - uy * 4 * z};
-    view.renderer.Line(top, grip, {0.68f, 0.41f, 0.19f, 1}, 2 * z);
-    view.renderer.Line(grip, bottom, {0.68f, 0.41f, 0.19f, 1}, 2 * z);
-    view.renderer.Line(top, bottom, {0.81f, 0.79f, 0.7f, 1}, z);
+    m_Bow = {};
 }

@@ -132,6 +132,11 @@ bool LivingWorld::Key(unsigned char key)
     if (key == 'q')
     {
         m_AutoAttack = !m_AutoAttack;
+        if (!m_AutoAttack)
+        {
+            m_Bow = {};
+            m_BowTarget = 0;
+        }
         Log(m_AutoAttack ? "활 자동공격 켜짐: 사거리 안의 대상을 자동 조준합니다."
                          : "활 자동공격 멈춤");
         return true;

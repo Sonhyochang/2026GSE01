@@ -64,6 +64,10 @@ void PlayerActor::Update(float dt)
     {
         m_AnimationTime += dt;
     }
+    if (!moving && bow.target)
+    {
+        m_VisualYaw = bow.yaw;
+    }
 }
 
 void PlayerActor::Damage(float damage)
@@ -88,7 +92,7 @@ WeaponActor::WeaponActor(GameplayWorld& world)
     phase = ActorPhase::Weapon;
 }
 
-void WeaponActor::Update(float)
+void WeaponActor::Update(float dt)
 {
     auto& player = m_World.Player();
     player.target = 0;
@@ -102,33 +106,38 @@ void WeaponActor::Update(float)
     for (auto* enemy : m_World.Scene().Actors<EnemyActor>())
     {
         const float distance = ActorDistance(origin, enemy->WorldPosition());
-        if (enemy->health > 0 && distance <= best &&
+        const bool locked = player.bow.target == enemy->Id() && !player.bow.released;
+        if (enemy->health > 0 && distance <= player.stats.AttackRange() &&
+            (locked || distance <= best) &&
             m_World.Navigation().LineOfSight(origin, enemy->WorldPosition()))
         {
             best = distance;
             target = enemy;
+            if (locked)
+            {
+                break;
+            }
         }
     }
-    if (!target)
+    player.target = target ? target->Id() : 0;
+    const auto aim = target ? target->WorldPosition() : origin;
+    if (!player.bow.Update(dt,
+                           player.target,
+                           origin,
+                           aim,
+                           player.Facing(),
+                           player.stats.Cooldown(),
+                           player.stats.fireTimer))
     {
         return;
     }
-    player.target = target->Id();
-    if (player.stats.fireTimer > 0)
-    {
-        return;
-    }
-    const float length = std::max(0.01f, best);
-    const ActorPosition aim = target->WorldPosition();
-    const ActorPosition direction =
-        best < 0.01f ? ActorPosition{1, 0}
-                     : ActorPosition{(aim.x - origin.x) / length, (aim.y - origin.y) / length};
+    const auto direction = player.bow.Direction();
     // Fired projectiles belong to the world, so subsequent player movement cannot drag them.
     m_World.Scene().Spawn<ProjectileActor>(m_World.DynamicRoot(),
                                            m_World,
-                                           origin,
+                                           player.bow.Muzzle(origin),
                                            ActorPosition{direction.x * 14, direction.y * 14},
-                                           player.stats.AttackRange(),
+                                           player.stats.AttackRange() - player.bow.reach,
                                            player.stats.Damage(),
                                            false);
     player.stats.fireTimer = player.stats.Cooldown();
@@ -204,16 +213,19 @@ void PlayerActor::Draw(const SceneView& view) const
     const ModelMath::Vec4 tint = stats.invulnerability > 0 && std::sin(view.time * 35) > 0
                                      ? ModelMath::Vec4{1.5f, 1.5f, 1.5f, 1}
                                      : ModelMath::Vec4{1, 1, 1, 1};
+    const float yaw = bow.target ? bow.yaw : m_VisualYaw;
+    const float scale = BowMotion::ModelScale * WorldScale();
+    BowHands hands;
     if (r.Appearance("__player__",
                      "",
-                     view.ModelAt(WorldPosition(), 0, 0.5f * WorldScale(), m_VisualYaw),
+                     view.ModelAt(WorldPosition(), 0, scale, yaw),
                      m_VisualClip,
                      m_AnimationTime,
-                     tint))
+                     tint,
+                     &bow,
+                     &hands))
     {
-        r.Line({p.x + 10 * z, p.y - 32 * z}, {p.x + 17 * z, p.y - 18 * z}, Gold, 2 * z);
-        r.Line({p.x + 17 * z, p.y - 18 * z}, {p.x + 10 * z, p.y - 5 * z}, Gold, 2 * z);
-        r.Line({p.x + 10 * z, p.y - 32 * z}, {p.x + 10 * z, p.y - 5 * z}, Pale);
+        DrawHeldBow(view, WorldPosition(), 0, scale, yaw, bow, hands);
         return;
     }
     r.Ellipse(p.x, p.y + 3 * z, 13 * z, 6 * z, {0.02f, 0.03f, 0.04f, 0.5f});
@@ -231,7 +243,5 @@ void PlayerActor::Draw(const SceneView& view) const
     r.Ellipse(p.x, p.y - 34 * z, 6 * z, 7 * z, {0.81f, 0.66f, 0.47f, 1});
     r.Rect(p.x - 6 * z, p.y - 41 * z, 12 * z, 5 * z, {0.07f, 0.10f, 0.10f, 1});
     r.Rect(p.x - 2 * z, p.y - 46 * z, 4 * z, 6 * z, {0.07f, 0.10f, 0.10f, 1});
-    r.Line({p.x + 10 * z, p.y - 32 * z}, {p.x + 17 * z, p.y - 18 * z}, Gold, 2 * z);
-    r.Line({p.x + 17 * z, p.y - 18 * z}, {p.x + 10 * z, p.y - 5 * z}, Gold, 2 * z);
-    r.Line({p.x + 10 * z, p.y - 32 * z}, {p.x + 10 * z, p.y - 5 * z}, Pale);
+    DrawHeldBow(view, WorldPosition(), 0, scale, yaw, bow, hands);
 }

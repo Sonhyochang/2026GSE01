@@ -178,6 +178,7 @@
     <ClInclude Include="MeshCache.h" />
     <ClInclude Include="ModelMath.h" />
     <ClInclude Include="GltfAsset.h" />
+    <ClInclude Include="CombatMotion.h" />
     <ClInclude Include="AssetLibrary.h" />
     <ClInclude Include="ModelRenderer.h" />
     <ClInclude Include="GltfModelActor.h" />
@@ -206,6 +207,7 @@
     <ClCompile Include="FrameProfiler.cpp" />
     <ClCompile Include="MeshCache.cpp" />
     <ClCompile Include="GltfAsset.cpp" />
+    <ClCompile Include="CombatMotion.cpp" />
     <ClCompile Include="AssetLibrary.cpp" />
     <ClCompile Include="ModelRenderer.cpp" />
     <ClCompile Include="GltfModelActor.cpp" />

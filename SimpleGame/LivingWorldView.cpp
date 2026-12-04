@@ -147,15 +147,18 @@ void LivingWorld::DrawAnimal(const WorldAnimalActor& animal, const SceneView& vi
                                                         animal.animationTime);
     if (!modeled)
     {
+        const auto bodyPoint =
+            view.Project(animal.strike.FallbackPosition(animal.WorldPosition(), animal.visualYaw),
+                         Elevation(animal.WorldPosition()));
         const Color body = animal.flash > 0 ? Pale
                            : animal.spirit  ? Color{0.31f, 0.68f, 0.69f, 0.7f, 1.8f}
                                             : Color{0.4f, 0.31f, 0.25f, 1};
-        r.Ellipse(p.x, p.y + 2 * z, 13 * z, 5 * z, {0, 0, 0, 0.3f});
-        r.Ellipse(p.x, p.y - 9 * z, 14 * z, 9 * z, body);
-        r.Ellipse(p.x + 12 * z, p.y - 8 * z, 7 * z, 6 * z, body);
-        r.Rect(p.x - 9 * z, p.y - 4 * z, 4 * z, 7 * z, body);
-        r.Rect(p.x + 5 * z, p.y - 4 * z, 4 * z, 7 * z, body);
-        r.Rect(p.x + 13 * z, p.y - 12 * z, 2 * z, 2 * z, Gold);
+        r.Ellipse(bodyPoint.x, bodyPoint.y + 2 * z, 13 * z, 5 * z, {0, 0, 0, 0.3f});
+        r.Ellipse(bodyPoint.x, bodyPoint.y - 9 * z, 14 * z, 9 * z, body);
+        r.Ellipse(bodyPoint.x + 12 * z, bodyPoint.y - 8 * z, 7 * z, 6 * z, body);
+        r.Rect(bodyPoint.x - 9 * z, bodyPoint.y - 4 * z, 4 * z, 7 * z, body);
+        r.Rect(bodyPoint.x + 5 * z, bodyPoint.y - 4 * z, 4 * z, 7 * z, body);
+        r.Rect(bodyPoint.x + 13 * z, bodyPoint.y - 12 * z, 2 * z, 2 * z, Gold);
     }
     if (animal.hp < (animal.spirit ? 75 : 45))
     {

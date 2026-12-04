@@ -84,9 +84,10 @@ void ProjectileActor::Update(float dt)
 void ProjectileActor::Draw(const SceneView& view) const
 {
     const ActorPosition position = WorldPosition();
-    const Point p = view.Project(position, 18);
-    const Point trail =
-        view.Project({position.x - m_Velocity.x * 0.022f, position.y - m_Velocity.y * 0.022f}, 18);
+    const float height = m_Hostile ? 18.0f : BowMotion::HandHeight;
+    const Point p = view.Project(position, height);
+    const Point trail = view.Project(
+        {position.x - m_Velocity.x * 0.022f, position.y - m_Velocity.y * 0.022f}, height);
     const Color color =
         m_Hostile ? Color{1, 0.22f, 0.14f, 1, 2.8f} : Color{0.54f, 0.85f, 1, 1, 2.6f};
     view.renderer.Line(trail, p, color, 3 * view.zoom * WorldScale());

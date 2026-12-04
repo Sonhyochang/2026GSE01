@@ -1,5 +1,6 @@
 #pragma once
 #include "Actor.h"
+#include "CombatMotion.h"
 #include "PlayerProgression.h"
 #include "NavigationMap.h"
 #include <array>
@@ -18,6 +19,12 @@ public:
     void Collect(DropKind kind);
     PlayerProgression stats;
     ActorId target = 0;
+    BowMotion bow;
+
+    float Facing() const
+    {
+        return m_VisualYaw;
+    }
 
 private:
     GameplayWorld& m_World;
@@ -64,6 +71,8 @@ private:
     float m_AnimationTime = 0;
     float m_VisualYaw = 0;
     float m_BossTimer = 2;
+    AnimalStrike m_Strike;
+    float m_AttackCooldown = 0;
     float m_Time = 0;
 };
 

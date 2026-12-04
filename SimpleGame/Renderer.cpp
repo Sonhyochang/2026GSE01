@@ -537,13 +537,23 @@ bool Renderer::Model(const std::string& id,
     if (!supplied && !clip.empty())
     {
         int index = asset->FindClip(clip);
+        const bool striking = clip == "animal_strike";
+        if (striking && index < 0)
+        {
+            index = asset->FindClip("attack");
+        }
+        const bool proceduralStrike = striking && index < 0;
         if (index < 0)
         {
             index = asset->FindClip("idle");
         }
         if (index >= 0)
         {
-            asset->Sample(index, time, true, m_ModelPose);
+            asset->Sample(index, time, !striking, m_ModelPose);
+            if (proceduralStrike)
+            {
+                PoseAnimalStrike(*asset, m_ModelPose, time);
+            }
             pose = &m_ModelPose;
         }
     }
@@ -570,7 +580,9 @@ bool Renderer::Appearance(const std::string& key,
                           const ModelProjection& projection,
                           const std::string& clip,
                           float time,
-                          const ModelMath::Vec4& tint)
+                          const ModelMath::Vec4& tint,
+                          const BowMotion* bow,
+                          BowHands* hands)
 {
     const auto* appearance = m_Assets.Appearance(key, sourceName);
     if (!appearance)
@@ -595,6 +607,10 @@ bool Renderer::Appearance(const std::string& key,
         if (index >= 0)
         {
             asset->Sample(index, time, true, m_ModelPose);
+            if (bow && hands)
+            {
+                PoseArcher(*asset, m_ModelPose, *bow, *hands);
+            }
             pose = &m_ModelPose;
         }
         auto style = appearance->style;

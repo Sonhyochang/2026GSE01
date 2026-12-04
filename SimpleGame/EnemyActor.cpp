@@ -42,6 +42,30 @@ void EnemyActor::Update(float dt)
     auto& map = m_World.Navigation();
     if (!boss)
     {
+        m_AttackCooldown = std::max(0.0f, m_AttackCooldown - dt);
+        const float reach = radius + NavigationMap::PlayerRadius + .08f;
+        const float distance = ActorDistance(position, player);
+        if (!m_Strike.target && m_AttackCooldown <= 0 && distance <= reach &&
+            map.LineOfSight(position, player))
+        {
+            m_Strike = {0, m_World.Player().Id()};
+            m_AttackCooldown = .85f;
+            if (distance > .0001f)
+            {
+                m_VisualYaw =
+                    std::atan2(float(player.x - position.x), float(player.y - position.y));
+            }
+        }
+        if (m_Strike.target)
+        {
+            m_VisualClip = "animal_strike";
+            if (m_Strike.Advance(dt) && distance <= reach && map.LineOfSight(position, player))
+            {
+                m_World.Player().Damage(damage);
+            }
+            m_AnimationTime = m_Strike.time;
+            return;
+        }
         ActorPosition target = player;
         if (!map.LineOfSight(position, player, 0.24f))
         {
@@ -57,7 +81,7 @@ void EnemyActor::Update(float dt)
             m_HasWaypoint = false;
         }
         const float length = ActorDistance(position, target);
-        if (length > 0.001f)
+        if (length > 0.001f && (distance > reach || m_HasWaypoint))
         {
             const float step = std::min(speed * dt, length);
             map.Move(
@@ -86,7 +110,7 @@ void EnemyActor::Update(float dt)
             m_AnimationTime += dt;
         }
     }
-    if (ActorDistance(position, player) < radius + NavigationMap::PlayerRadius + 0.08f)
+    if (boss && ActorDistance(position, player) < radius + NavigationMap::PlayerRadius + 0.08f)
     {
         m_World.Player().Damage(damage);
     }
@@ -190,18 +214,21 @@ void EnemyActor::Draw(const SceneView& view) const
                                                             m_AnimationTime);
         if (!modeled)
         {
+            const auto bodyPoint =
+                view.Project(m_Strike.FallbackPosition(WorldPosition(), m_VisualYaw));
             const Color body = enemy.variant == 2   ? Color{0.39f, 0.37f, 0.36f, 1}
                                : enemy.variant == 1 ? Color{0.53f, 0.27f, 0.25f, 1}
                                                     : Color{0.37f, 0.38f, 0.48f, 1};
-            r.Ellipse(p.x, p.y + 3 * z, 12 * z, 5 * z, {0.02f, 0.03f, 0.04f, 0.45f});
-            r.Quad({p.x - 7 * z, p.y - 29 * z},
-                   {p.x + 7 * z, p.y - 29 * z},
-                   {p.x + 12 * z, p.y},
-                   {p.x - 12 * z, p.y},
+            r.Ellipse(
+                bodyPoint.x, bodyPoint.y + 3 * z, 12 * z, 5 * z, {0.02f, 0.03f, 0.04f, 0.45f});
+            r.Quad({bodyPoint.x - 7 * z, bodyPoint.y - 29 * z},
+                   {bodyPoint.x + 7 * z, bodyPoint.y - 29 * z},
+                   {bodyPoint.x + 12 * z, bodyPoint.y},
+                   {bodyPoint.x - 12 * z, bodyPoint.y},
                    enemy.flash > 0 ? Pale : body);
-            r.Ellipse(p.x, p.y - 32 * z, 7 * z, 7 * z, {0.56f, 0.52f, 0.44f, 1});
-            r.Line({p.x - 9 * z, p.y - 18 * z},
-                   {p.x - 16 * z, p.y + 2 * z},
+            r.Ellipse(bodyPoint.x, bodyPoint.y - 32 * z, 7 * z, 7 * z, {0.56f, 0.52f, 0.44f, 1});
+            r.Line({bodyPoint.x - 9 * z, bodyPoint.y - 18 * z},
+                   {bodyPoint.x - 16 * z, bodyPoint.y + 2 * z},
                    {0.60f, 0.51f, 0.40f, 1},
                    2 * z);
         }
