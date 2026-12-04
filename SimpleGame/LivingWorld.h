@@ -425,6 +425,9 @@ private:
     std::string MonitoringJson();
     void WorldPulse();
     void Log(const std::string& message, bool visible = true);
+    void LogPlayer(const std::string& message);
+    void RecordEvent(const std::string& message, bool visible);
+    void DrawRoster(Renderer& renderer) const;
     float Random(float low, float high);
     SceneGraph& m_Scene;
     std::function<bool(double, double)> m_Walkable;
@@ -441,6 +444,12 @@ private:
     mutable std::uint64_t m_PathQueries = 0, m_PathExpanded = 0, m_PathFallbacks = 0;
     mutable double m_PathMilliseconds = 0;
     std::deque<std::string> m_Events;
+    std::deque<std::string> m_HudEvents;
+    std::string m_PendingHudEvent;
+    std::string m_PlayerFeedback;
+    float m_NextHudEventTime = 0;
+    float m_PlayerFeedbackUntil = 0;
+    bool m_ShowHudEvents = true;
     std::mt19937 m_Random{20260928};
     ActorPosition m_Player;
     WorldInventory m_PlayerInventory;

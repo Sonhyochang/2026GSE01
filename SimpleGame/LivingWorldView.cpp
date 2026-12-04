@@ -27,6 +27,8 @@ namespace
                 return {0.25f, 0.49f, 0.73f, 1};
             case NpcJob::Courier:
                 return {0.7f, 0.43f, 0.8f, 1};
+            case NpcJob::Farmer:
+                return {0.67f, 0.69f, 0.36f, 1};
             default:
                 return {0.54f, 0.46f, 0.39f, 1};
         }
@@ -224,6 +226,84 @@ void LivingWorld::DrawLabels(const SceneView& view) const
     }
 }
 
+void LivingWorld::DrawRoster(Renderer& r) const
+{
+    const int rows = std::clamp((r.Height() - 345) / 41, 0, 6);
+    if (!rows)
+    {
+        return;
+    }
+
+    const auto& village = NearestVillage(m_Player);
+
+    struct Resident
+    {
+        const WorldNpcActor* npc;
+        float distance;
+    };
+
+    std::vector<Resident> residents;
+    for (const auto id : m_Npcs)
+    {
+        const auto* npc = Npc(id);
+        if (npc && npc->state.villageId == village.id)
+        {
+            residents.push_back({npc, ActorDistance(m_Player, npc->WorldPosition())});
+        }
+    }
+    std::sort(residents.begin(),
+              residents.end(),
+              [this](const Resident& a, const Resident& b)
+              {
+                  const bool aSelected = a.npc->Id() == m_Selected;
+                  const bool bSelected = b.npc->Id() == m_Selected;
+                  if (aSelected != bSelected)
+                  {
+                      return aSelected;
+                  }
+                  return a.distance == b.distance ? a.npc->Id() < b.npc->Id()
+                                                  : a.distance < b.distance;
+              });
+
+    const int count = std::min(rows, static_cast<int>(residents.size()));
+    constexpr Color Row{0.085f, 0.12f, 0.13f, 0.94f};
+    constexpr Color SelectedRow{0.27f, 0.22f, 0.14f, 0.95f};
+    constexpr Color BarTrack{0.045f, 0.060f, 0.065f, 1};
+    constexpr Color Healthy{0.50f, 0.72f, 0.49f, 1};
+    constexpr Color Injured{0.87f, 0.44f, 0.32f, 1};
+    r.Rect(18, 94, 250, float(count * 41 + 44), Ink);
+    for (int i = 0; i < count; ++i)
+    {
+        const auto& npc = *residents[i].npc;
+        const auto& s = npc.state;
+        const bool selected = npc.Id() == m_Selected;
+        const float top = 131.0f + i * 41;
+        const float hp = std::clamp(s.hp / s.maxHp, 0.0f, 1.0f);
+        r.Rect(27, top, 232, 38, selected ? SelectedRow : Row);
+        r.Rect(27, top, 3, 38, selected ? Gold : JobColor(s.job));
+        r.Rect(191, top + 25, 58, 6, BarTrack);
+        if (hp > 0)
+        {
+            r.Rect(191, top + 25, 58 * hp, 6, hp > 0.4f ? Healthy : Injured);
+        }
+    }
+    r.Text(30, 119, std::string(village.name) + " 주민", Gold, true);
+    r.Text(188, 119, std::to_string(count) + "/" + std::to_string(residents.size()), Muted);
+    if (!count)
+    {
+        r.Text(30, 134, "등록된 주민이 없습니다.", Muted);
+    }
+    for (int i = 0; i < count; ++i)
+    {
+        const auto& npc = *residents[i].npc;
+        const float top = 131.0f + i * 41;
+        r.Text(38, top + 15, npc.Name(), npc.Id() == m_Selected ? Gold : Pale);
+        r.Text(160, top + 15, JobName(npc.state.job), Muted);
+        r.Text(38, top + 33, ActionName(npc.state.action), Pale);
+        r.Text(160, top + 33, "체력", Muted);
+    }
+}
+
 void LivingWorld::DrawHud(Renderer& r) const
 {
     const float width = float(r.Width()), height = float(r.Height());
@@ -260,34 +340,7 @@ void LivingWorld::DrawHud(Renderer& r) const
     r.Text(width - 370, 73, bowStatus.str(), m_AutoAttack ? Gold : Muted);
     if (m_Inspect)
     {
-        std::vector<const WorldNpcActor*> local;
-        for (const auto id : m_Npcs)
-        {
-            if (const auto* npc = Npc(id))
-            {
-                if (npc->state.villageId == NearestVillage(m_Player).id)
-                {
-                    local.push_back(npc);
-                }
-            }
-        }
-        const int count = std::min(int(local.size()), std::max(1, int((height - 330) / 25)));
-        r.Rect(18, 94, 250, float(count * 25 + 42), Ink);
-        r.Text(30, 118, "주민 · 직업 · 현재 행동", Gold);
-        for (int i = 0; i < count; ++i)
-        {
-            const auto* npc = local[i];
-            if (!npc)
-            {
-                continue;
-            }
-            const float y = 143.0f + i * 25;
-            r.Text(30,
-                   y,
-                   npc->Name() + " " + JobName(npc->state.job) + " · " +
-                       ActionName(npc->state.action),
-                   npc->Id() == m_Selected ? Gold : JobColor(npc->state.job));
-        }
+        DrawRoster(r);
     }
     const auto* selected = Npc(m_Selected);
     if (!selected)
@@ -402,12 +455,20 @@ void LivingWorld::DrawHud(Renderer& r) const
                    std::to_string(Price(WorldItem::Weapon, true)) + "전",
                Gold);
     }
-    int eventLine = 0;
-    r.Rect(18, height - 200, std::max(300.0f, width - 290), 88, Ink);
-    for (const auto& event : m_Events)
+    if (m_ShowHudEvents && !m_HudEvents.empty())
     {
-        r.Text(28, height - 179 + eventLine * 20, event, eventLine == 0 ? Gold : Muted);
-        ++eventLine;
+        r.Rect(18, height - 200, std::max(300.0f, width - 290), 62, Ink);
+        int line = 0;
+        for (const auto& event : m_HudEvents)
+        {
+            r.Text(28, height - 184 + line * 18, event, line == 0 ? Gold : Muted);
+            ++line;
+        }
+    }
+    if (m_Time < m_PlayerFeedbackUntil)
+    {
+        r.Rect(18, height - 136, std::max(300.0f, width - 290), 26, Ink);
+        r.Text(28, height - 117, m_PlayerFeedback, Gold);
     }
     r.Rect(0, height - 104, width, 104, Ink);
     r.Text(20,
@@ -420,7 +481,9 @@ void LivingWorld::DrawHud(Renderer& r) const
            Pale);
     r.Text(20,
            height - 32,
-           "TAB 대상 / N 주민 목록 / C 청크 / L 파밍 원정 / P 전승 저장 / +/- 확대 / ESC 종료",
+           std::string("TAB 대상 / N 주민 목록 ") + (m_Inspect ? "켜짐" : "꺼짐") +
+               " / I 주민 로그 " + (m_ShowHudEvents ? "켜짐" : "꺼짐") +
+               " / C 청크 / L 파밍 원정 / P 전승 저장 / +/- 확대 / ESC 종료",
            Muted);
     r.Text(20,
            height - 12,

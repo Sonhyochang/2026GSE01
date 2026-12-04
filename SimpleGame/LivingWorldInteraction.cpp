@@ -110,6 +110,11 @@ bool LivingWorld::Key(unsigned char key)
         m_Inspect = !m_Inspect;
         return true;
     }
+    if (key == 'i')
+    {
+        m_ShowHudEvents = !m_ShowHudEvents;
+        return true;
+    }
     if (key == '\t')
     {
         const auto it = std::find(m_Npcs.begin(), m_Npcs.end(), m_Selected);
@@ -121,8 +126,8 @@ bool LivingWorld::Key(unsigned char key)
     if (key == 'j')
     {
         m_Pk = !m_Pk;
-        Log(m_Pk ? "PK 켜짐 · 마을 밖에서는 중립 주민도 겨냥합니다."
-                 : "PK 꺼짐 · 마을 주민은 범죄 기록이 50을 넘을 때만 겨냥합니다.");
+        LogPlayer(m_Pk ? "PK 켜짐 · 마을 밖에서는 중립 주민도 겨냥합니다."
+                       : "PK 꺼짐 · 마을 주민은 범죄 기록이 50을 넘을 때만 겨냥합니다.");
         return true;
     }
     if (m_PlayerHp <= 0)
@@ -137,8 +142,8 @@ bool LivingWorld::Key(unsigned char key)
             m_Bow = {};
             m_BowTarget = 0;
         }
-        Log(m_AutoAttack ? "활 자동공격 켜짐: 사거리 안의 대상을 자동 조준합니다."
-                         : "활 자동공격 멈춤");
+        LogPlayer(m_AutoAttack ? "활 자동공격 켜짐: 사거리 안의 대상을 자동 조준합니다."
+                               : "활 자동공격 멈춤");
         return true;
     }
     if (key == 'r' || key == 'y' || key == 'u')
@@ -146,12 +151,12 @@ bool LivingWorld::Key(unsigned char key)
         auto* merchant = NearbyNpc(true);
         if (!merchant || ActorDistance(m_Player, MarketFor(merchant->state.villageId)) > 5)
         {
-            Log("마을 시장의 상인 가까이에서 거래하세요.");
+            LogPlayer("마을 시장의 상인 가까이에서 거래하세요.");
             return true;
         }
         if (m_PlayerWanted >= 20 || merchant->state.relationship <= -50)
         {
-            Log("상인이 거래를 거절했습니다. 수배와 관계를 확인하세요.");
+            LogPlayer("상인이 거래를 거절했습니다. 수배와 관계를 확인하세요.");
             return true;
         }
         auto& stock = merchant->state.inventory;
@@ -194,7 +199,7 @@ bool LivingWorld::Key(unsigned char key)
                 m_PlayerMaxHp += 8;
                 m_PlayerHp = std::min(m_PlayerMaxHp, m_PlayerHp + 8);
                 m_VillageEconomies[merchant->state.villageId].trades += m_Trades - before;
-                Log("무기 강화 완료: " + std::to_string(m_PlayerEquipment) + "단계");
+                LogPlayer("무기 강화 완료: " + std::to_string(m_PlayerEquipment) + "단계");
                 return true;
             }
         }
@@ -202,12 +207,12 @@ bool LivingWorld::Key(unsigned char key)
         {
             m_VillageEconomies[merchant->state.villageId].trades += m_Trades - before;
             merchant->state.relationship = std::min(100, merchant->state.relationship + 5);
-            Log(merchant->Name() + "과(와) 거래했습니다. 소지금 " +
-                std::to_string(m_PlayerInventory.money) + "전");
+            LogPlayer(merchant->Name() + "과(와) 거래했습니다. 소지금 " +
+                      std::to_string(m_PlayerInventory.money) + "전");
         }
         else
         {
-            Log("거래 불가: 판매할 물품, 상인 재고 또는 소지금을 확인하세요.");
+            LogPlayer("거래 불가: 판매할 물품, 상인 재고 또는 소지금을 확인하세요.");
         }
         return true;
     }
@@ -223,20 +228,20 @@ bool LivingWorld::Key(unsigned char key)
                 return true;
             }
         }
-        Log("가까운 곳에 회수할 유품이 없습니다.");
+        LogPlayer("가까운 곳에 회수할 유품이 없습니다.");
         return true;
     }
     if (key == 'z')
     {
         if (m_PlayerInventory.Item(I::Meat) <= 0)
         {
-            Log("음식이 없습니다. 사냥하거나 상인에게 구매하세요.");
+            LogPlayer("음식이 없습니다. 사냥하거나 상인에게 구매하세요.");
         }
         else if (m_PlayerHp < m_PlayerMaxHp)
         {
             --m_PlayerInventory.Item(I::Meat);
             m_PlayerHp = std::min(m_PlayerMaxHp, m_PlayerHp + 25);
-            Log("음식을 먹어 체력을 회복했습니다.");
+            LogPlayer("음식을 먹어 체력을 회복했습니다.");
         }
         return true;
     }
@@ -252,11 +257,11 @@ bool LivingWorld::Key(unsigned char key)
                 npc->state.relationship = std::min(100, npc->state.relationship + 10);
                 npc->state.ChangeWeight(NpcWeight::Mercy, 2);
                 m_PlayerEnlightenment = std::min(100.0f, m_PlayerEnlightenment + 1);
-                Log(npc->Name() + "에게 음식을 나누었습니다. 관계 +10");
+                LogPlayer(npc->Name() + "에게 음식을 나누었습니다. 관계 +10");
             }
             else
             {
-                Log("가까운 NPC와 나눌 음식이 필요합니다.");
+                LogPlayer("가까운 NPC와 나눌 음식이 필요합니다.");
             }
         }
         else if (m_PlayerInventory.Item(I::Herb) > 0)
@@ -267,22 +272,22 @@ bool LivingWorld::Key(unsigned char key)
                 npc->state.hp = std::min(npc->state.maxHp, npc->state.hp + 35);
                 npc->state.relationship = std::min(100, npc->state.relationship + 20);
                 m_PlayerEnlightenment = std::min(100.0f, m_PlayerEnlightenment + 2);
-                Log(npc->Name() + "을(를) 치료했습니다. 관계 +20");
+                LogPlayer(npc->Name() + "을(를) 치료했습니다. 관계 +20");
             }
             else if (m_PlayerHp < m_PlayerMaxHp)
             {
                 --m_PlayerInventory.Item(I::Herb);
                 m_PlayerHp = std::min(m_PlayerMaxHp, m_PlayerHp + 35);
-                Log("약초로 자신을 치료했습니다.");
+                LogPlayer("약초로 자신을 치료했습니다.");
             }
             else
             {
-                Log("치료가 필요한 대상이 없습니다.");
+                LogPlayer("치료가 필요한 대상이 없습니다.");
             }
         }
         else
         {
-            Log("치료에 사용할 약초가 없습니다.");
+            LogPlayer("치료에 사용할 약초가 없습니다.");
         }
         return true;
     }
@@ -290,14 +295,14 @@ bool LivingWorld::Key(unsigned char key)
     {
         if (ActorDistance(m_Player, MeditationFor(NearestVillage(m_Player).id)) > 3)
         {
-            Log("월명사 마당이나 각 마을 수행터에서 수행할 수 있습니다.");
+            LogPlayer("월명사 마당이나 각 마을 수행터에서 수행할 수 있습니다.");
         }
         else if (m_PlayerCooldown <= 0)
         {
             m_PlayerCooldown = 3;
             m_PlayerEnlightenment = std::min(100.0f, m_PlayerEnlightenment + 2);
             m_PlayerHp = std::min(m_PlayerMaxHp, m_PlayerHp + 15);
-            Log("종소리에 마음을 고릅니다. 깨달음 +2, 체력 회복.");
+            LogPlayer("종소리에 마음을 고릅니다. 깨달음 +2, 체력 회복.");
         }
         return true;
     }

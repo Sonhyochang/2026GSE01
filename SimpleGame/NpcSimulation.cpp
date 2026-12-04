@@ -761,10 +761,16 @@ void LivingWorld::HurtAnimal(WorldAnimalActor& animal, ActorId attacker, float d
     {
         Grow(*hunter);
     }
-    Log((attacker == PlayerTarget ? std::string("당신")
-         : Npc(attacker)          ? Npc(attacker)->Name()
-                                  : std::string("누군가")) +
-        "의 사냥 성공: " + (animal.spirit ? "약초와 낡은 무기 획득" : "고기와 가죽 획득"));
+    const std::string reward = animal.spirit ? "약초와 낡은 무기 획득" : "고기와 가죽 획득";
+    if (attacker == PlayerTarget)
+    {
+        LogPlayer("사냥 성공 · " + reward);
+    }
+    else
+    {
+        const auto* hunter = Npc(attacker);
+        Log((hunter ? hunter->Name() : "누군가") + "의 사냥 성공 · " + reward);
+    }
 }
 
 void LivingWorld::Loot(WorldInventory& recipient, WorldLootActor& corpse, ActorId taker)
@@ -791,8 +797,14 @@ void LivingWorld::Loot(WorldInventory& recipient, WorldLootActor& corpse, ActorI
     {
         RecordPropertyCrime(taker, corpse.ownerId, corpse.WorldPosition());
     }
-    Log((taker == PlayerTarget ? std::string("당신") : Npc(taker)->Name()) + "이(가) " +
-        corpse.Name() + "을(를) 회수했습니다.");
+    if (taker == PlayerTarget)
+    {
+        LogPlayer(corpse.Name() + "을(를) 회수했습니다.");
+    }
+    else if (const auto* npc = Npc(taker))
+    {
+        Log(npc->Name() + "이(가) " + corpse.Name() + "을(를) 회수했습니다.");
+    }
     corpse.Destroy();
 }
 

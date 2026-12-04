@@ -385,6 +385,23 @@ ActorPosition LivingWorld::Position(ActorId id) const
 
 void LivingWorld::Log(const std::string& message, bool visible)
 {
+    RecordEvent(message, visible);
+    if (visible)
+    {
+        // Keep the newest event between HUD refreshes. Monitoring records each event immediately.
+        m_PendingHudEvent = message;
+    }
+}
+
+void LivingWorld::LogPlayer(const std::string& message)
+{
+    RecordEvent(message, true);
+    m_PlayerFeedback = message;
+    m_PlayerFeedbackUntil = m_Time + 4.0f;
+}
+
+void LivingWorld::RecordEvent(const std::string& message, bool visible)
+{
     FrameProfiler::Event("world_s=" + std::to_string(m_Time) + " | " + message);
     if (!visible)
     {
@@ -604,6 +621,16 @@ void LivingWorld::Update(
             m_WorldTimer -= 60;
             WorldPulse();
         }
+    }
+    if (!m_PendingHudEvent.empty() && m_Time >= m_NextHudEventTime)
+    {
+        m_HudEvents.emplace_front();
+        m_HudEvents.front().swap(m_PendingHudEvent);
+        if (m_HudEvents.size() > 3)
+        {
+            m_HudEvents.pop_back();
+        }
+        m_NextHudEventTime = m_Time + 2.5f;
     }
     m_Loot.erase(std::remove_if(m_Loot.begin(),
                                 m_Loot.end(),

@@ -291,7 +291,8 @@ int main(int argc, char** argv)
                              std::to_string(height));
         std::cout << "[Window] GLFW | pacing=" << mode << " | framebuffer=" << width << 'x'
                   << height << '\n'
-                  << "WASD move | Space run | E talk | Q auto bow | J PK | Tab inspect | N roster\n"
+                  << "WASD move | Space run | E talk | Q auto bow | J PK | Tab inspect | N roster "
+                     "| I village log\n"
                   << "R sell | Y food | U upgrade | H heal | G gift | M meditate | X loot | Z eat\n"
                   << "T return | L expedition | P save | +/- or wheel zoom | Esc exit\n"
                   << "O/B/V/F post FX | [/ ] exposure | F7 coastal temple | F8 reload assets | F9 "
