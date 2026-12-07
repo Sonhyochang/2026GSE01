@@ -288,6 +288,12 @@ void Prototype::Notify(const std::string& message)
 void Prototype::Update(float dt)
 {
     m_FireArrowCooldown = std::max(0.0f, m_FireArrowCooldown - std::clamp(dt, 0.0f, 1.0f));
+    if (m_TempleInterior)
+    {
+        m_LivingWorld.Update(dt, {m_X, m_Y}, false, false);
+        UpdateTempleInterior(std::clamp(dt, 0.0f, 1.0f));
+        return;
+    }
     if (!m_LevelOne.Active())
     {
         SyncScene();
@@ -345,6 +351,10 @@ void Prototype::Update(float dt)
 
 void Prototype::VisitCoastalTemple()
 {
+    if (m_TempleInterior)
+    {
+        return;
+    }
     if (m_LevelOne.Active())
     {
         Notify("원정에서 돌아온 뒤 F7을 누르면 해암사로 이동합니다.");
@@ -376,11 +386,15 @@ void Prototype::VisitCoastalTemple()
     m_LivingWorld.Update(0, entrance, true);
     Stream();
     SyncScene();
-    Notify("해암사 다리 입구에 도착했습니다. 석교를 건너 마당으로 들어가세요. T: 마을 귀환");
+    Notify("해암사 다리 입구에 도착했습니다. 석교를 건너 본당 문 앞에서 E를 누르면 법당에 들어갑니다.");
 }
 
 void Prototype::Zoom(int direction)
 {
+    if (m_TempleInterior)
+    {
+        return;
+    }
     if (m_LevelOne.Active())
     {
         m_LevelOne.Zoom(direction);
@@ -401,7 +415,7 @@ void Prototype::Key(unsigned char key, bool down)
     }
     if (key == '4')
     {
-        if (m_FireArrowCooldown <= 0 && !m_Dialogue)
+        if (m_FireArrowCooldown <= 0 && !m_Dialogue && !m_TempleInterior)
         {
             const bool cast = m_LevelOne.Active()
                                   ? m_LevelOne.CombatActive() && m_LevelOne.Player().CastFireArrow()
@@ -443,6 +457,18 @@ void Prototype::Key(unsigned char key, bool down)
     {
         effects = PostProcessSettings{};
         Notify("후처리 설정을 기본값으로 되돌렸습니다.");
+    }
+    if (m_TempleInterior)
+    {
+        if (key == 'e')
+        {
+            LeaveTemple();
+        }
+        if (key == 'p')
+        {
+            Save();
+        }
+        return;
     }
     if (m_LevelOne.Active())
     {
@@ -507,7 +533,7 @@ void Prototype::Key(unsigned char key, bool down)
         {
             m_Dialogue = false;
         }
-        else
+        else if (!TryEnterTemple())
         {
             Interact();
         }
@@ -919,6 +945,11 @@ void Prototype::DrawPerson(Point p, Color cloak, bool player, float zoom)
 
 void Prototype::Draw()
 {
+    if (m_TempleInterior)
+    {
+        DrawTempleInterior();
+        return;
+    }
     if (m_LevelOne.Active())
     {
         m_LevelOne.Draw();

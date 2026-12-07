@@ -375,6 +375,19 @@ TempleArchitecture::Layout TempleArchitecture::ForSite(std::int64_t x, std::int6
     return layout;
 }
 
+ActorPosition TempleArchitecture::Entrance(const Layout& layout)
+{
+    const double steps = layout.style == Style::GrandHall ? 1.58 : 1.15;
+    const double side = layout.style == Style::LotusHall ? -0.65 : 0.0;
+    return {layout.hallOffset.x + side, layout.hallOffset.y + layout.halfDepth + steps};
+}
+
+bool TempleArchitecture::AtEntrance(const Layout& layout, ActorPosition localPosition)
+{
+    const double facade = layout.hallOffset.y + layout.halfDepth + 0.32;
+    return localPosition.y > facade && ActorDistance(localPosition, Entrance(layout)) <= 0.85f;
+}
+
 bool TempleArchitecture::Blocked(const Layout& layout, double localX, double localY)
 {
     if (FootprintContains(localX - layout.hallOffset.x,

@@ -333,7 +333,7 @@ void Prototype::AddChunkActors(const Cell& cell, const Chunk& chunk)
                 "Temple name",
                 ActorPosition{},
                 ActorLayer::Overlay,
-                [design, label](const Actor& actor, const SceneView& view)
+                [this, design, label](const Actor& actor, const SceneView& view)
                 {
                     if (view.Visible(actor.WorldPosition(), 350 * actor.WorldScale()))
                     {
@@ -345,6 +345,24 @@ void Prototype::AddChunkActors(const Cell& cell, const Chunk& chunk)
                         const auto p =
                             view.Project(actor.WorldPosition(), height * actor.WorldScale());
                         view.renderer.Text(p.x - 95, p.y, label, {0.85f, 0.78f, 0.57f, 0.9f});
+                    }
+                    const auto site = actor.WorldPosition();
+                    const auto door = TempleArchitecture::Entrance(design);
+                    const ActorPosition entry{site.x + door.x, site.y + door.y};
+                    if (ActorDistance({m_X, m_Y}, entry) <= 6 && view.Visible(entry, 80))
+                    {
+                        const float height = Elevation(entry.x, entry.y);
+                        const Point floor = view.Project(entry, height + 1);
+                        const Point title = view.Project(entry, height + 23);
+                        const bool atTempleEntrance =
+                            TempleArchitecture::AtEntrance(design, {m_X - site.x, m_Y - site.y});
+                        const Color gold{0.93f, 0.77f, 0.42f, atTempleEntrance ? 1.0f : 0.75f};
+                        view.renderer.Ring(
+                            floor.x, floor.y, 16 * view.zoom, 8 * view.zoom, gold, 2 * view.zoom);
+                        view.renderer.Text(title.x - 31,
+                                           title.y,
+                                           atTempleEntrance ? "E 법당 입장" : "법당 입구",
+                                           gold);
                     }
                 });
         }

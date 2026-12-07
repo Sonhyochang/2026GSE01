@@ -6,6 +6,7 @@
 #include <array>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <set>
 #include <utility>
 
@@ -75,6 +76,15 @@ private:
         int meetings = 0;
     };
 
+    struct TempleInterior
+    {
+        Cell site;
+        ActorPosition position;
+        float yaw = 0;
+        float animationTime = 0;
+        std::string clip = "idle";
+    };
+
     static std::uint64_t Hash(Coord x, Coord y);
     static Coord FloorDiv(Coord value, Coord divisor);
     static Coord Mod(Coord value, Coord divisor);
@@ -94,6 +104,10 @@ private:
     void DrawTree(Point p, unsigned variation, float zoom);
     void DrawPerson(Point p, Color cloak, bool player, float zoom);
     void DrawHud();
+    bool TryEnterTemple();
+    void LeaveTemple();
+    void UpdateTempleInterior(float dt);
+    void DrawTempleInterior();
     void Interact();
     void Die();
     void Notify(const std::string& message);
@@ -109,6 +123,7 @@ private:
     ActorId m_PlayerActor = 0;
     std::map<Cell, Chunk> m_Chunks;
     std::set<Cell> m_Claimed;
+    std::optional<TempleInterior> m_TempleInterior;
     std::vector<Heir> m_Heirs;
     std::array<bool, 256> m_Keys{};
     Life m_Life;

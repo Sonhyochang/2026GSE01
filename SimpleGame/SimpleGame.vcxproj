@@ -225,6 +225,7 @@
     <ClCompile Include="TempleArchitecture.cpp" />
     <ClCompile Include="LevelOne.cpp" />
     <ClCompile Include="PrototypeScene.cpp" />
+    <ClCompile Include="PrototypeTemple.cpp" />
     <ClCompile Include="Actor.cpp" />
     <ClCompile Include="SceneGraph.cpp" />
     <ClCompile Include="SceneView.cpp" />

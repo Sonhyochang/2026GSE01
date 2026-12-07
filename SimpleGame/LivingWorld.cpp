@@ -916,6 +916,14 @@ bool LivingWorld::CanRecall() const
     return m_PlayerHp > 0 && m_PlayerWanted < 20 && m_PlayerCombatTimer <= 0;
 }
 
+void LivingWorld::RestorePlayerHealth(float amount)
+{
+    if (!PlayerDead() && amount > 0)
+    {
+        m_PlayerHp = std::min(m_PlayerMaxHp, m_PlayerHp + amount);
+    }
+}
+
 void LivingWorld::RespawnPlayer()
 {
     ClearPlayerArrows();

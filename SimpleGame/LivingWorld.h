@@ -326,6 +326,18 @@ public:
     void DrawAnimal(const WorldAnimalActor& animal, const SceneView& view) const;
     void DrawHud(Renderer& renderer, float fireArrowCooldown) const;
     bool CastFireArrow(float facing);
+
+    float PlayerHealth() const
+    {
+        return m_PlayerHp;
+    }
+
+    float PlayerMaxHealth() const
+    {
+        return m_PlayerMaxHp;
+    }
+
+    void RestorePlayerHealth(float amount);
     void DrawLabels(const SceneView& view) const;
 
     const BowMotion& PlayerBow() const

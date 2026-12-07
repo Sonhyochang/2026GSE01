@@ -56,6 +56,8 @@ namespace TempleArchitecture
     float CoastalDeckHeight(double localY);
     int CourtyardRadiusForSite(std::int64_t x, std::int64_t y);
     Layout ForSite(std::int64_t x, std::int64_t y);
+    ActorPosition Entrance(const Layout& layout);
+    bool AtEntrance(const Layout& layout, ActorPosition localPosition);
     bool Blocked(const Layout& layout, double localX, double localY);
     void DrawMain(Renderer& renderer, Point origin, const Layout& layout, float zoom);
     void
