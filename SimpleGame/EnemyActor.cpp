@@ -150,7 +150,7 @@ void EnemyActor::UpdateBoss(float dt)
                     ActorPosition{std::cos(angle) * 3, std::sin(angle) * 3},
                     10.0f,
                     13.0f,
-                    true);
+                    ProjectileKind::Hostile);
             }
         }
         m_BossTimer = enraged ? 2.7f : 3.6f;

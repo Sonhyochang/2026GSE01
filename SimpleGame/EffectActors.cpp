@@ -11,13 +11,13 @@ ProjectileActor::ProjectileActor(GameplayWorld& world,
                                  ActorPosition velocity,
                                  float range,
                                  float damage,
-                                 bool hostile)
+                                 ProjectileKind kind)
     : Actor("Projectile"),
       m_World(world),
       m_Velocity(velocity),
       m_RemainingRange(range),
       m_Damage(damage),
-      m_Hostile(hostile)
+      m_Kind(kind)
 {
     SetLocalPosition(position);
     layer = ActorLayer::Projectile;
@@ -46,12 +46,13 @@ void ProjectileActor::Update(float dt)
         position.x += m_Velocity.x / speed * length;
         position.y += m_Velocity.y / speed * length;
         m_RemainingRange -= length;
+        m_Travelled += length;
         if (!m_World.Navigation().Walkable(position, 0.04f))
         {
             m_RemainingRange = 0;
             break;
         }
-        if (m_Hostile)
+        if (m_Kind == ProjectileKind::Hostile)
         {
             if (ActorDistance(position, m_World.Player().WorldPosition()) <
                 NavigationMap::PlayerRadius + 0.16f)
@@ -67,6 +68,16 @@ void ProjectileActor::Update(float dt)
                 if (enemy->IsActive() && enemy->health > 0 &&
                     ActorDistance(position, enemy->WorldPosition()) < enemy->radius + 0.12f)
                 {
+                    if (m_Kind == ProjectileKind::FireArrow)
+                    {
+                        if (std::find(m_HitTargets.begin(), m_HitTargets.end(), enemy->Id()) ==
+                            m_HitTargets.end())
+                        {
+                            m_HitTargets.push_back(enemy->Id());
+                            enemy->TakeDamage(m_Damage);
+                        }
+                        continue;
+                    }
                     enemy->TakeDamage(m_Damage);
                     m_RemainingRange = 0;
                     break;
@@ -84,12 +95,21 @@ void ProjectileActor::Update(float dt)
 void ProjectileActor::Draw(const SceneView& view) const
 {
     const ActorPosition position = WorldPosition();
-    const float height = m_Hostile ? 18.0f : BowMotion::HandHeight;
+    const bool hostile = m_Kind == ProjectileKind::Hostile;
+    const float height = hostile ? 18.0f : BowMotion::HandHeight;
     const Point p = view.Project(position, height);
+    if (m_Kind == ProjectileKind::FireArrow)
+    {
+        const auto speed = static_cast<float>(std::hypot(m_Velocity.x, m_Velocity.y));
+        const float trailTime = std::min(0.065f, m_Travelled / std::max(0.001f, speed));
+        const auto tail = view.Project(
+            {position.x - m_Velocity.x * trailTime, position.y - m_Velocity.y * trailTime}, height);
+        FireArrow::Draw(view, tail, p, m_Travelled);
+        return;
+    }
     const Point trail = view.Project(
         {position.x - m_Velocity.x * 0.022f, position.y - m_Velocity.y * 0.022f}, height);
-    const Color color =
-        m_Hostile ? Color{1, 0.22f, 0.14f, 1, 2.8f} : Color{0.54f, 0.85f, 1, 1, 2.6f};
+    const Color color = hostile ? Color{1, 0.22f, 0.14f, 1, 2.8f} : Color{0.54f, 0.85f, 1, 1, 2.6f};
     view.renderer.Line(trail, p, color, 3 * view.zoom * WorldScale());
 }
 

@@ -100,7 +100,7 @@ void Prototype::CreateScene()
                 {
                     const auto p = actor.WorldPosition();
                     const auto& bow = m_LivingWorld.PlayerBow();
-                    const float yaw = bow.target ? bow.yaw : m_PlayerYaw;
+                    const float yaw = bow.Active() ? bow.yaw : m_PlayerYaw;
                     const float scale = BowMotion::ModelScale * actor.WorldScale();
                     BowHands hands;
                     if (!view.renderer.Appearance("__player__",
@@ -481,7 +481,7 @@ void Prototype::UpdatePlayerActor(Actor& actor, float dt)
     {
         m_PlayerAnimationTime += dt;
     }
-    if (!moving && m_LivingWorld.PlayerBow().target)
+    if (!moving && m_LivingWorld.PlayerBow().Active())
     {
         m_PlayerYaw = m_LivingWorld.PlayerBow().yaw;
     }

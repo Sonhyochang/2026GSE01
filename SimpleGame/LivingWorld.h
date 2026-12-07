@@ -23,7 +23,8 @@ public:
                     ActorId target,
                     float range,
                     float damage,
-                    float launchHeight);
+                    float launchHeight,
+                    bool fireArrow = false);
     void Update(float dt) override;
     void Draw(const SceneView& view) const override;
 
@@ -37,6 +38,8 @@ private:
     float m_AimHeight;
     float m_AimDistance;
     float m_Travelled = 0;
+    bool m_FireArrow;
+    std::vector<ActorId> m_HitTargets;
 };
 
 enum class NpcJob
@@ -321,7 +324,8 @@ public:
     void UpdateAnimal(WorldAnimalActor& animal, float dt);
     void DrawNpc(const WorldNpcActor& npc, const SceneView& view) const;
     void DrawAnimal(const WorldAnimalActor& animal, const SceneView& view) const;
-    void DrawHud(Renderer& renderer) const;
+    void DrawHud(Renderer& renderer, float fireArrowCooldown) const;
+    bool CastFireArrow(float facing);
     void DrawLabels(const SceneView& view) const;
 
     const BowMotion& PlayerBow() const
@@ -375,11 +379,12 @@ public:
 private:
     friend class WorldArrowActor;
     bool BowTargetAllowed(ActorId target) const;
-    ActorId FindBowTarget() const;
+    ActorId FindBowTarget(float range) const;
     void UpdatePlayerBow(float dt);
     void ClearPlayerArrows();
     float BowRange() const;
     float BowCooldown() const;
+    float BowDamage() const;
     WorldNpcActor* Npc(ActorId id) const;
     WorldAnimalActor* Animal(ActorId id) const;
     ActorPosition Position(ActorId id) const;

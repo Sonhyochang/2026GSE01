@@ -19,7 +19,7 @@ public:
         Defeated,
         Leaving
     };
-    explicit LevelOne(Renderer& renderer);
+    LevelOne(Renderer& renderer, const float& fireArrowCooldown);
     ~LevelOne() override;
     void Start();
     void Stop();
@@ -54,6 +54,7 @@ private:
     void WakeBoss();
     void ResolveCombat();
     Renderer& m_Renderer;
+    const float& m_FireArrowCooldown;
     SceneGraph m_Scene;
     NavigationMap m_Map;
     State m_State = State::Dormant;

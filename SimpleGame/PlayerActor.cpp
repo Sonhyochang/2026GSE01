@@ -64,7 +64,7 @@ void PlayerActor::Update(float dt)
     {
         m_AnimationTime += dt;
     }
-    if (!moving && bow.target)
+    if (!moving && bow.Active())
     {
         m_VisualYaw = bow.yaw;
     }
@@ -101,24 +101,7 @@ void WeaponActor::Update(float dt)
         return;
     }
     const ActorPosition origin = WorldPosition();
-    EnemyActor* target = nullptr;
-    float best = player.stats.AttackRange();
-    for (auto* enemy : m_World.Scene().Actors<EnemyActor>())
-    {
-        const float distance = ActorDistance(origin, enemy->WorldPosition());
-        const bool locked = player.bow.target == enemy->Id() && !player.bow.released;
-        if (enemy->health > 0 && distance <= player.stats.AttackRange() &&
-            (locked || distance <= best) &&
-            m_World.Navigation().LineOfSight(origin, enemy->WorldPosition()))
-        {
-            best = distance;
-            target = enemy;
-            if (locked)
-            {
-                break;
-            }
-        }
-    }
+    const auto* target = player.FindBowTarget(player.stats.AttackRange());
     player.target = target ? target->Id() : 0;
     const auto aim = target ? target->WorldPosition() : origin;
     if (!player.bow.Update(dt,
@@ -139,8 +122,57 @@ void WeaponActor::Update(float dt)
                                            ActorPosition{direction.x * 14, direction.y * 14},
                                            player.stats.AttackRange() - player.bow.reach,
                                            player.stats.Damage(),
-                                           false);
+                                           ProjectileKind::Arrow);
     player.stats.fireTimer = player.stats.Cooldown();
+}
+
+EnemyActor* PlayerActor::FindBowTarget(float range) const
+{
+    const ActorPosition origin = WorldPosition();
+    EnemyActor* target = nullptr;
+    float best = range;
+    for (auto* enemy : m_World.Scene().Actors<EnemyActor>())
+    {
+        const float distance = ActorDistance(origin, enemy->WorldPosition());
+        const bool locked = bow.target == enemy->Id() && !bow.released;
+        if (enemy->health > 0 && distance <= range && (locked || distance <= best) &&
+            m_World.Navigation().LineOfSight(origin, enemy->WorldPosition()))
+        {
+            best = distance;
+            target = enemy;
+            if (locked)
+            {
+                break;
+            }
+        }
+    }
+    return target;
+}
+
+bool PlayerActor::CastFireArrow()
+{
+    if (!m_World.CombatActive())
+    {
+        return false;
+    }
+    const auto origin = WorldPosition();
+    const float range = stats.AttackRange() + FireArrow::ExtraRange;
+    const auto* target = FindBowTarget(range);
+    const auto aim =
+        target ? target->WorldPosition()
+               : ActorPosition{origin.x + std::sin(m_VisualYaw), origin.y + std::cos(m_VisualYaw)};
+    bow.Release(origin, aim, m_VisualYaw);
+    const auto muzzle = bow.Muzzle(origin);
+    const bool clear = m_World.Navigation().LineOfSight(origin, muzzle);
+    const auto direction = bow.Direction();
+    m_World.Scene().Spawn<ProjectileActor>(m_World.DynamicRoot(),
+                                           m_World,
+                                           clear ? muzzle : origin,
+                                           ActorPosition{direction.x * 14, direction.y * 14},
+                                           range - (clear ? bow.reach : 0),
+                                           stats.Damage() * FireArrow::DamageMultiplier,
+                                           ProjectileKind::FireArrow);
+    return true;
 }
 
 void PlayerActor::GainXp(int amount)
@@ -213,7 +245,7 @@ void PlayerActor::Draw(const SceneView& view) const
     const ModelMath::Vec4 tint = stats.invulnerability > 0 && std::sin(view.time * 35) > 0
                                      ? ModelMath::Vec4{1.5f, 1.5f, 1.5f, 1}
                                      : ModelMath::Vec4{1, 1, 1, 1};
-    const float yaw = bow.target ? bow.yaw : m_VisualYaw;
+    const float yaw = bow.Active() ? bow.yaw : m_VisualYaw;
     const float scale = BowMotion::ModelScale * WorldScale();
     BowHands hands;
     if (r.Appearance("__player__",

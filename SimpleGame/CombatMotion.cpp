@@ -4,6 +4,8 @@
 #include "SceneView.h"
 #include <algorithm>
 #include <cmath>
+#include <iomanip>
+#include <sstream>
 
 namespace
 {
@@ -108,7 +110,7 @@ float BowMotion::DrawTime(float cooldown)
 
 float BowMotion::Lift() const
 {
-    if (!target)
+    if (!Active())
     {
         return 0;
     }
@@ -117,7 +119,7 @@ float BowMotion::Lift() const
 
 float BowMotion::Tension() const
 {
-    if (!target)
+    if (!Active())
     {
         return 0;
     }
@@ -133,6 +135,25 @@ ActorPosition BowMotion::Muzzle(ActorPosition from) const
 {
     const auto d = Direction();
     return {from.x + d.x * reach, from.y + d.y * reach};
+}
+
+void BowMotion::Aim(ActorPosition from, ActorPosition aim)
+{
+    const float distance = ActorDistance(from, aim);
+    if (distance > .0001f)
+    {
+        yaw = std::atan2(float(aim.x - from.x), float(aim.y - from.y));
+    }
+    reach = std::min(.42f, distance * .65f);
+}
+
+void BowMotion::Release(ActorPosition from, ActorPosition aim, float facing)
+{
+    *this = {};
+    yaw = facing;
+    Aim(from, aim);
+    recovery = .16f;
+    released = true;
 }
 
 bool BowMotion::Update(float dt,
@@ -167,12 +188,7 @@ bool BowMotion::Update(float dt,
         recovery = std::min(.16f, cooldown * .3f);
         yaw = facing;
     }
-    const float distance = ActorDistance(from, aim);
-    if (distance > .0001f)
-    {
-        yaw = std::atan2(float(aim.x - from.x), float(aim.y - from.y));
-    }
-    reach = std::min(.42f, distance * .65f);
+    Aim(from, aim);
     elapsed = std::min(drawTime, elapsed + dt);
     released = elapsed >= drawTime && readyIn <= 0;
     return released;
@@ -328,7 +344,7 @@ void DrawHeldBow(const SceneView& view,
     top[2] -= .18f;
     bottom[2] -= .18f;
     nock[2] -= .18f;
-    if (bow.target)
+    if (bow.Active())
     {
         if (hands.posed && !bow.released)
         {
@@ -341,7 +357,7 @@ void DrawHeldBow(const SceneView& view,
     }
     auto& r = view.renderer;
     const Color wood{.70f, .46f, .22f, 1}, string{.85f, .82f, .73f, 1};
-    if (!hands.posed && bow.target)
+    if (!hands.posed && bow.Active())
     {
         r.Line(project({.38f, 1.60f, 0, 0}), project(grip), wood, 3 * view.zoom);
         r.Line(project({-.38f, 1.60f, 0, 0}), project(nock), wood, 3 * view.zoom);
@@ -356,4 +372,49 @@ void DrawHeldBow(const SceneView& view,
         tip[2] += .96f;
         r.Line(project(nock), project(tip), wood, 2 * view.zoom);
     }
+}
+
+void FireArrow::Draw(const SceneView& view, Point tail, Point tip, float travel)
+{
+    auto& renderer = view.renderer;
+    const float scale = view.zoom;
+    const float length = std::max(0.001f, std::hypot(tip.x - tail.x, tip.y - tail.y));
+    const float dx = (tip.x - tail.x) / length, dy = (tip.y - tail.y) / length;
+    const Color ember{1.0f, .24f, .045f, .8f, 3.6f};
+    const Color flame{1.0f, .54f, .12f, .94f, 4.4f};
+    const Color core{1.0f, .90f, .51f, 1, 5.0f};
+    renderer.Line(tail, tip, ember, 6 * scale);
+    renderer.Line(tail, tip, core, 2 * scale);
+    for (int i = 0; i < 3; ++i)
+    {
+        const float along = .18f + i * .26f;
+        const float sway = (2.2f + std::sin(travel * 12 + i * 4) * 1.3f) * scale;
+        const Point base{tip.x - dx * length * along, tip.y - dy * length * along};
+        renderer.Triangle(
+            {base.x - dy * sway, base.y + dx * sway},
+            {base.x + dy * sway, base.y - dx * sway},
+            {base.x - dx * 10 * scale - dy * sway, base.y - dy * 10 * scale + dx * sway},
+            flame);
+    }
+    renderer.Ellipse(tip.x, tip.y, 3.5f * scale, 3.5f * scale, core);
+    renderer.Triangle({tip.x + dx * 4 * scale, tip.y + dy * 4 * scale},
+                      {tip.x - (dx + dy) * 4 * scale, tip.y + (dx - dy) * 4 * scale},
+                      {tip.x - (dx - dy) * 4 * scale, tip.y - (dx + dy) * 4 * scale},
+                      core);
+}
+
+void FireArrow::DrawStatus(Renderer& renderer, float x, float y, float remaining)
+{
+    std::ostringstream status;
+    status << "4 불화살 ";
+    if (remaining > 0)
+    {
+        status << std::fixed << std::setprecision(1) << std::ceil(remaining * 10) / 10 << "초";
+    }
+    else
+    {
+        status << "준비";
+    }
+    renderer.Text(
+        x, y, status.str(), remaining > 0 ? Color{.61f, .65f, .60f, 1} : Color{1.0f, .66f, .3f, 1});
 }

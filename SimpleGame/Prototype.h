@@ -100,6 +100,7 @@ private:
     void Load();
 
     Renderer& m_Renderer;
+    float m_FireArrowCooldown = 0;
     LevelOne m_LevelOne;
     SceneGraph m_Scene;
     LivingWorld m_LivingWorld;

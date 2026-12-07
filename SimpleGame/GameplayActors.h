@@ -4,8 +4,10 @@
 #include "PlayerProgression.h"
 #include "NavigationMap.h"
 #include <array>
+#include <vector>
 
 class GameplayWorld;
+class EnemyActor;
 
 class PlayerActor : public Actor
 {
@@ -17,6 +19,8 @@ public:
     void Damage(float damage);
     void GainXp(int amount);
     void Collect(DropKind kind);
+    EnemyActor* FindBowTarget(float range) const;
+    bool CastFireArrow();
     PlayerProgression stats;
     ActorId target = 0;
     BowMotion bow;
@@ -76,6 +80,13 @@ private:
     float m_Time = 0;
 };
 
+enum class ProjectileKind
+{
+    Arrow,
+    Hostile,
+    FireArrow
+};
+
 class ProjectileActor : public Actor
 {
 public:
@@ -84,7 +95,7 @@ public:
                     ActorPosition velocity,
                     float range,
                     float damage,
-                    bool hostile);
+                    ProjectileKind kind);
     void Update(float dt) override;
     void Draw(const SceneView& view) const override;
 
@@ -93,7 +104,9 @@ private:
     ActorPosition m_Velocity;
     float m_RemainingRange;
     float m_Damage;
-    bool m_Hostile;
+    ProjectileKind m_Kind;
+    float m_Travelled = 0;
+    std::vector<ActorId> m_HitTargets;
 };
 
 class DropActor : public Actor

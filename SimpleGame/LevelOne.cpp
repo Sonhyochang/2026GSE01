@@ -8,8 +8,9 @@
 #include <cmath>
 #include <stdexcept>
 
-LevelOne::LevelOne(Renderer& renderer)
-    : m_Renderer(renderer)
+LevelOne::LevelOne(Renderer& renderer, const float& fireArrowCooldown)
+    : m_Renderer(renderer),
+      m_FireArrowCooldown(fireArrowCooldown)
 {
 }
 

@@ -5,6 +5,18 @@
 struct GltfPose;
 class GltfAsset;
 struct SceneView;
+class Renderer;
+struct Point;
+
+namespace FireArrow
+{
+    constexpr float Cooldown = 5.0f;
+    constexpr float DamageMultiplier = 5.0f;
+    constexpr float ExtraRange = 4.0f;
+
+    void Draw(const SceneView& view, Point tail, Point tip, float travel);
+    void DrawStatus(Renderer& renderer, float x, float y, float remaining);
+} // namespace FireArrow
 
 struct BowMotion
 {
@@ -25,9 +37,19 @@ struct BowMotion
                 float readyIn);
     float Lift() const;
     float Tension() const;
+
+    bool Active() const
+    {
+        return target || released;
+    }
+
+    void Release(ActorPosition from, ActorPosition aim, float facing);
     ActorPosition Direction() const;
     ActorPosition Muzzle(ActorPosition from) const;
     static float DrawTime(float cooldown);
+
+private:
+    void Aim(ActorPosition from, ActorPosition aim);
 };
 
 struct BowHands

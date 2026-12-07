@@ -304,7 +304,7 @@ void LivingWorld::DrawRoster(Renderer& r) const
     }
 }
 
-void LivingWorld::DrawHud(Renderer& r) const
+void LivingWorld::DrawHud(Renderer& r, float fireArrowCooldown) const
 {
     const float width = float(r.Width()), height = float(r.Height());
     r.Rect(0, 0, width, 82, Ink);
@@ -338,6 +338,7 @@ void LivingWorld::DrawHud(Renderer& r) const
     bowStatus << "활 자동공격 " << (m_AutoAttack ? "켜짐" : "멈춤") << " · 사거리 " << std::fixed
               << std::setprecision(1) << BowRange() << "타일 · Q 전환";
     r.Text(width - 370, 73, bowStatus.str(), m_AutoAttack ? Gold : Muted);
+    FireArrow::DrawStatus(r, width - 175, 51, fireArrowCooldown);
     if (m_Inspect)
     {
         DrawRoster(r);

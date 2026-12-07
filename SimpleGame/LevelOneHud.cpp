@@ -36,6 +36,7 @@ void LevelOneHud::Draw(const SceneView& view) const
     r.Text(24, 54, "자동 조준 → 처치 → 드랍 수집 → 성장 → 수문장", Muted);
     r.Text(width - 283, 28, "무작위 지형 / 연결된 이동 경로", Pale);
     r.Text(width - 283, 52, "시드 " + std::to_string(m_Level.m_Seed), Muted);
+    FireArrow::DrawStatus(r, width - 145, 52, m_Level.m_FireArrowCooldown);
 
     r.Rect(20, 94, 248, 212, Panel);
     r.Text(34,

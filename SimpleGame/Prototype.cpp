@@ -32,7 +32,7 @@ namespace
 
 Prototype::Prototype(Renderer& renderer)
     : m_Renderer(renderer),
-      m_LevelOne(renderer),
+      m_LevelOne(renderer, m_FireArrowCooldown),
       m_LivingWorld(
           m_Scene,
           [this](double x, double y)
@@ -287,6 +287,7 @@ void Prototype::Notify(const std::string& message)
 
 void Prototype::Update(float dt)
 {
+    m_FireArrowCooldown = std::max(0.0f, m_FireArrowCooldown - std::clamp(dt, 0.0f, 1.0f));
     if (!m_LevelOne.Active())
     {
         SyncScene();
@@ -396,6 +397,20 @@ void Prototype::Key(unsigned char key, bool down)
     m_Keys[key] = down;
     if (!pressed)
     {
+        return;
+    }
+    if (key == '4')
+    {
+        if (m_FireArrowCooldown <= 0 && !m_Dialogue)
+        {
+            const bool cast = m_LevelOne.Active()
+                                  ? m_LevelOne.CombatActive() && m_LevelOne.Player().CastFireArrow()
+                                  : m_LivingWorld.CastFireArrow(m_PlayerYaw);
+            if (cast)
+            {
+                m_FireArrowCooldown = FireArrow::Cooldown;
+            }
+        }
         return;
     }
     auto& effects = m_Renderer.Effects().settings;
@@ -922,7 +937,7 @@ void Prototype::Draw()
 void Prototype::DrawHud()
 {
     auto& r = m_Renderer;
-    m_LivingWorld.DrawHud(r);
+    m_LivingWorld.DrawHud(r, m_FireArrowCooldown);
     const float width = static_cast<float>(r.Width()), height = static_cast<float>(r.Height());
     if (m_Grid)
     {
