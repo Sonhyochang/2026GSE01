@@ -35,7 +35,8 @@ private:
         Grass,
         Road,
         Water,
-        Stone
+        Stone,
+        Farm
     };
 
     struct Tile

@@ -133,6 +133,7 @@
     <ClCompile Include="OverworldBow.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="LivingWorldInteraction.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="LivingWorldView.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="LivingWorldVillageContent.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="TempleArchitecture.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeTemple.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="Prototype.cpp">

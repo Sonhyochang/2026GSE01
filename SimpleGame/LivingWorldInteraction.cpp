@@ -4,11 +4,10 @@
 #include <sstream>
 #include <iterator>
 
-WorldNpcActor* LivingWorld::NearbyNpc(bool merchantOnly) const
+WorldNpcActor* LivingWorld::NearbyNpc() const
 {
     auto* selected = Npc(m_Selected);
     if (selected && selected->state.alive &&
-        (!merchantOnly || selected->state.job == NpcJob::Merchant) &&
         ActorDistance(m_Player, selected->WorldPosition()) < 2.8f &&
         Sight(m_Player, selected->WorldPosition()))
     {
@@ -19,7 +18,7 @@ WorldNpcActor* LivingWorld::NearbyNpc(bool merchantOnly) const
     for (const auto id : m_Npcs)
     {
         auto* npc = Npc(id);
-        if (!npc || !npc->state.alive || (merchantOnly && npc->state.job != NpcJob::Merchant))
+        if (!npc || !npc->state.alive)
         {
             continue;
         }
@@ -77,8 +76,7 @@ bool LivingWorld::Talk(std::string& speaker, std::string& line)
                 line = "경비 없는 길을 혼자 걷다니… 가진 것이 많아 보이는군.";
                 break;
             case NpcJob::Merchant:
-                line =
-                    "마을 시장에서는 R로 전리품 판매, Y로 음식 구매, U로 무기 강화를 할 수 있어요.";
+                line = "장터에서 저를 만나 E를 누르면 상품과 무기 강화 비용을 볼 수 있어요.";
                 break;
             case NpcJob::Monk:
                 line = "절이나 마을 수행터에서 M을 누르고 마음을 고르시오. 가진 것을 나누는 일도 "
@@ -148,71 +146,13 @@ bool LivingWorld::Key(unsigned char key)
     }
     if (key == 'r' || key == 'y' || key == 'u')
     {
-        auto* merchant = NearbyNpc(true);
-        if (!merchant || ActorDistance(m_Player, MarketFor(merchant->state.villageId)) > 5)
+        if (auto* merchant = NearbyMerchant())
         {
-            LogPlayer("마을 시장의 상인 가까이에서 거래하세요.");
-            return true;
-        }
-        if (m_PlayerWanted >= 20 || merchant->state.relationship <= -50)
-        {
-            LogPlayer("상인이 거래를 거절했습니다. 수배와 관계를 확인하세요.");
-            return true;
-        }
-        auto& stock = merchant->state.inventory;
-        const auto before = m_Trades;
-        if (key == 'r')
-        {
-            for (auto item : {I::Hide, I::Meat, I::Herb, I::Weapon})
-            {
-                const int reserve = item == I::Meat || item == I::Herb ? 1 : 0;
-                while (m_PlayerInventory.Item(item) > reserve)
-                {
-                    if (!Transfer(m_PlayerInventory,
-                                  stock,
-                                  item,
-                                  Price(item, false, merchant->state.villageId)))
-                    {
-                        break;
-                    }
-                }
-            }
-        }
-        else if (key == 'y')
-        {
-            Transfer(
-                stock, m_PlayerInventory, I::Meat, Price(I::Meat, true, merchant->state.villageId));
-        }
-        else if (m_PlayerEquipment < 5)
-        {
-            if (m_PlayerInventory.Item(I::Weapon) == 0)
-            {
-                Transfer(stock,
-                         m_PlayerInventory,
-                         I::Weapon,
-                         Price(I::Weapon, true, merchant->state.villageId));
-            }
-            if (m_PlayerInventory.Item(I::Weapon) > 0)
-            {
-                --m_PlayerInventory.Item(I::Weapon);
-                ++m_PlayerEquipment;
-                m_PlayerMaxHp += 8;
-                m_PlayerHp = std::min(m_PlayerMaxHp, m_PlayerHp + 8);
-                m_VillageEconomies[merchant->state.villageId].trades += m_Trades - before;
-                LogPlayer("무기 강화 완료: " + std::to_string(m_PlayerEquipment) + "단계");
-                return true;
-            }
-        }
-        if (before != m_Trades)
-        {
-            m_VillageEconomies[merchant->state.villageId].trades += m_Trades - before;
-            merchant->state.relationship = std::min(100, merchant->state.relationship + 5);
-            LogPlayer(merchant->Name() + "과(와) 거래했습니다. 소지금 " +
-                      std::to_string(m_PlayerInventory.money) + "전");
+            TradeWithPlayer(*merchant, key);
         }
         else
         {
-            LogPlayer("거래 불가: 판매할 물품, 상인 재고 또는 소지금을 확인하세요.");
+            LogPlayer("장터 상인 가까이에서 E를 누르면 가격과 강화 방법을 볼 수 있습니다.");
         }
         return true;
     }
@@ -307,4 +247,108 @@ bool LivingWorld::Key(unsigned char key)
         return true;
     }
     return false;
+}
+
+bool LivingWorld::CanTradeWith(const WorldNpcActor& merchant) const
+{
+    return m_PlayerWanted < 20 && merchant.state.relationship > -50;
+}
+
+void LivingWorld::TradeWithPlayer(WorldNpcActor& merchant, unsigned char key)
+{
+    using I = WorldItem;
+    if (!CanTradeWith(merchant))
+    {
+        LogPlayer("상인이 거래를 거절했습니다. 수배와 관계를 확인하세요.");
+        return;
+    }
+    auto& stock = merchant.state.inventory;
+    const auto before = m_Trades;
+    if (key == 'r')
+    {
+        for (auto item : {I::Hide, I::Meat, I::Herb, I::Weapon})
+        {
+            const int reserve = item == I::Meat || item == I::Herb ? 1 : 0;
+            while (m_PlayerInventory.Item(item) > reserve)
+            {
+                if (!Transfer(m_PlayerInventory,
+                              stock,
+                              item,
+                              Price(item, false, merchant.state.villageId)))
+                {
+                    break;
+                }
+            }
+        }
+    }
+    else if (key == 'y' || key == '1')
+    {
+        const auto item = key == 'y' ? I::Meat : I::Herb;
+        const int price = Price(item, true, merchant.state.villageId);
+        if (stock.Item(item) <= 0 || m_PlayerInventory.money < price)
+        {
+            LogPlayer(stock.Item(item) <= 0 ? "상인의 재고가 떨어졌습니다."
+                                            : "소지금이 부족합니다.");
+            return;
+        }
+        Transfer(stock, m_PlayerInventory, item, price);
+    }
+    else if (key == '2')
+    {
+        if (m_PlayerHp >= m_PlayerMaxHp || m_PlayerInventory.money < RestPrice)
+        {
+            LogPlayer(m_PlayerHp >= m_PlayerMaxHp ? "체력이 가득합니다."
+                                                  : "휴식 비용이 부족합니다.");
+            return;
+        }
+        m_PlayerInventory.money -= RestPrice;
+        stock.money += RestPrice;
+        RestorePlayerHealth(RestHealing);
+        LogPlayer("장터에서 쉬었습니다. 체력 회복 · " + std::to_string(RestPrice) + "전 사용");
+        return;
+    }
+    else if (key == 'u')
+    {
+        if (m_PlayerEquipment >= 5)
+        {
+            LogPlayer("이미 최대 강화 단계입니다.");
+            return;
+        }
+        const int price = Price(I::Weapon, true, merchant.state.villageId);
+        if (!m_PlayerInventory.Item(I::Weapon) &&
+            (stock.Item(I::Weapon) <= 0 || m_PlayerInventory.money < price))
+        {
+            LogPlayer(stock.Item(I::Weapon) <= 0 ? "강화에 쓸 무기 재고가 없습니다."
+                                                 : "강화에 필요한 소지금이 부족합니다.");
+            return;
+        }
+        if (m_PlayerInventory.Item(I::Weapon) == 0)
+        {
+            Transfer(stock,
+                     m_PlayerInventory,
+                     I::Weapon,
+                     Price(I::Weapon, true, merchant.state.villageId));
+        }
+        if (m_PlayerInventory.Item(I::Weapon) > 0)
+        {
+            --m_PlayerInventory.Item(I::Weapon);
+            ++m_PlayerEquipment;
+            m_PlayerMaxHp += 8;
+            m_PlayerHp = std::min(m_PlayerMaxHp, m_PlayerHp + 8);
+            m_VillageEconomies[merchant.state.villageId].trades += m_Trades - before;
+            LogPlayer("무기 강화 완료: " + std::to_string(m_PlayerEquipment) + "단계");
+            return;
+        }
+    }
+    if (before != m_Trades)
+    {
+        m_VillageEconomies[merchant.state.villageId].trades += m_Trades - before;
+        merchant.state.relationship = std::min(100, merchant.state.relationship + 5);
+        LogPlayer(merchant.Name() + "과(와) 거래했습니다. 소지금 " +
+                  std::to_string(m_PlayerInventory.money) + "전");
+    }
+    else
+    {
+        LogPlayer("거래 불가: 판매할 물품, 상인 재고 또는 소지금을 확인하세요.");
+    }
 }

@@ -224,6 +224,28 @@ void LivingWorld::DrawLabels(const SceneView& view) const
         }
         view.renderer.Text(p.x - 22, p.y, label, id == m_Selected ? Gold : Pale);
     }
+    if (m_BountyVillage && BanditsRemaining())
+    {
+        const auto camp = m_BountyVillage->banditCamp;
+        if (view.Visible(camp, 100))
+        {
+            const auto p = view.Project(camp, Elevation(camp) + 112);
+            view.renderer.Text(p.x - 43, p.y, "도적 야영지", {1, 0.51f, 0.31f, 1});
+        }
+        for (const auto id : m_BountyTargets)
+        {
+            const auto* npc = Npc(id);
+            if (!npc || !view.Visible(npc->WorldPosition(), 60))
+            {
+                continue;
+            }
+            const auto position = npc->WorldPosition();
+            const auto p = view.Project(position, Elevation(position) + 54);
+            const Color red{1, 0.51f, 0.31f, 1};
+            view.Bar(p.x - 18, p.y, 36, npc->state.hp / npc->state.maxHp, red);
+            view.renderer.Text(p.x - 35, p.y - 5, npc->Name(), red);
+        }
+    }
 }
 
 void LivingWorld::DrawRoster(Renderer& r) const
@@ -434,6 +456,7 @@ void LivingWorld::DrawHud(Renderer& r, float fireArrowCooldown) const
     {
         mark(village.center, 5, Gold);
         mark(MeditationFor(village.id), 3, {0.7f, 0.7f, 1, 1});
+        mark(village.farm, 5, {0.53f, 0.79f, 0.32f, 1});
     }
     mark(Forest, 6, {0.3f, 0.7f, 0.3f, 1});
     mark(HuntingGround, 6, {0.3f, 0.7f, 0.3f, 1});
@@ -447,14 +470,32 @@ void LivingWorld::DrawHud(Renderer& r, float fireArrowCooldown) const
         }
     }
     mark(m_Player, 6, Pale);
-    r.Text(mapX - 72, mapY + 91, "금:마을 보라:절 빨강:전장", Muted);
-    if (ActorDistance(m_Player, MarketFor(NearestVillage(m_Player).id)) < 5)
+    r.Text(mapX - 72, mapY + 91, "금 마을 · 초록 농장", Muted);
+    if (m_BountyVillage)
     {
-        r.Text(285,
-               108,
-               "시장: 고기 " + std::to_string(Price(WorldItem::Meat, true)) + "전 / 무기 " +
-                   std::to_string(Price(WorldItem::Weapon, true)) + "전",
-               Gold);
+        const auto remaining = BanditsRemaining();
+        const auto destination =
+            remaining ? m_BountyVillage->banditCamp : BoardFor(*m_BountyVillage);
+        const Color red{1, 0.51f, 0.31f, 1};
+        mark(destination, 6, red);
+        const int distance = static_cast<int>(std::ceil(ActorDistance(m_Player, destination)));
+        r.Text(width - 256,
+               mapY + 112,
+               remaining ? "소탕 " + std::to_string(3 - remaining) + "/3 · " +
+                               std::to_string(distance) + "타일"
+                         : "보상 · " + std::string(m_BountyVillage->name) + " 게시판",
+               red);
+    }
+    if (!VillageMenuOpen())
+    {
+        const char* prompt = NearbyBoard()      ? "E  의뢰 게시판"
+                             : NearbyMerchant() ? "E  상점 · 구매 / 강화"
+                                                : nullptr;
+        if (prompt)
+        {
+            r.Rect(width * 0.5f - 110, 94, 220, 32, Ink);
+            r.Text(width * 0.5f - 94, 115, prompt, Gold);
+        }
     }
     if (m_ShowHudEvents && !m_HudEvents.empty())
     {

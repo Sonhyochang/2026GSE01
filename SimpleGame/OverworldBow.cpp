@@ -86,6 +86,13 @@ void WorldArrowActor::Update(float dt)
             {
                 hit(id, 0.35f);
             }
+            for (const auto id : m_World.m_BountyTargets)
+            {
+                if (id)
+                {
+                    hit(id, 0.35f);
+                }
+            }
             continue;
         }
         const float hitRadius = m_World.Animal(m_Target) ? 0.55f : 0.35f;
@@ -215,6 +222,13 @@ ActorId LivingWorld::FindBowTarget(float range) const
     for (const auto id : m_Npcs)
     {
         consider(id);
+    }
+    for (const auto id : m_BountyTargets)
+    {
+        if (id)
+        {
+            consider(id);
+        }
     }
     return target;
 }

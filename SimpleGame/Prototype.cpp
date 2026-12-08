@@ -119,12 +119,14 @@ Prototype::Tile Prototype::Generate(Coord x, Coord y)
     t.tree = !courtyard && !village && !road && !river && t.detail % 11 == 0;
     t.rock = !courtyard && !village && !road && !river && !t.tree && t.detail % 23 == 0;
     // Keep the existing chunk scale; carve connected local activity regions and roads.
-    if (LivingWorld::SettlementFloor(static_cast<double>(x), static_cast<double>(y)))
+    const bool farm = LivingWorld::FarmFloor(static_cast<double>(x), static_cast<double>(y));
+    if (farm || LivingWorld::SettlementFloor(static_cast<double>(x), static_cast<double>(y)))
     {
         t.ground = courtyard ? Ground::Stone
                    : LivingWorld::SettlementRoad(static_cast<double>(x), static_cast<double>(y))
                        ? Ground::Road
                    : village ? Ground::Stone
+                   : farm    ? Ground::Farm
                              : Ground::Grass;
         t.height = courtyard ? 12 : 6;
         t.tree = t.rock = false;
@@ -299,7 +301,11 @@ void Prototype::Update(float dt)
         SyncScene();
     }
     // Off-screen NPCs keep simulating, including during the separate farming expedition.
-    m_LivingWorld.Update(dt, {m_X, m_Y}, !m_LevelOne.Active(), !m_Dialogue, m_PlayerActor);
+    m_LivingWorld.Update(dt,
+                         {m_X, m_Y},
+                         !m_LevelOne.Active(),
+                         !m_Dialogue && !m_LivingWorld.VillageMenuOpen(),
+                         m_PlayerActor);
     if (!m_LevelOne.Active() && m_LivingWorld.PlayerDead())
     {
         Die();
@@ -372,6 +378,7 @@ void Prototype::VisitCoastalTemple()
         return;
     }
     ClearInput();
+    m_LivingWorld.CloseVillageMenu();
     m_Dialogue = false;
     m_X = m_CameraX = entrance.x;
     m_Y = m_CameraY = entrance.y;
@@ -415,7 +422,8 @@ void Prototype::Key(unsigned char key, bool down)
     }
     if (key == '4')
     {
-        if (m_FireArrowCooldown <= 0 && !m_Dialogue && !m_TempleInterior)
+        if (m_FireArrowCooldown <= 0 && !m_Dialogue && !m_TempleInterior &&
+            !m_LivingWorld.VillageMenuOpen())
         {
             const bool cast = m_LevelOne.Active()
                                   ? m_LevelOne.CombatActive() && m_LevelOne.Player().CastFireArrow()
@@ -487,7 +495,7 @@ void Prototype::Key(unsigned char key, bool down)
         m_LevelOne.Key(key);
         return;
     }
-    if (m_LivingWorld.Key(key))
+    if (m_LivingWorld.VillageMenuKey(key) || m_LivingWorld.Key(key))
     {
         return;
     }
@@ -533,7 +541,7 @@ void Prototype::Key(unsigned char key, bool down)
         {
             m_Dialogue = false;
         }
-        else if (!TryEnterTemple())
+        else if (!TryEnterTemple() && !m_LivingWorld.OpenVillageMenu())
         {
             Interact();
         }
@@ -836,6 +844,10 @@ void Prototype::DrawTile(const Tile& t, const SceneView& view, const Actor& acto
     {
         color = {0.10f, 0.24f, 0.28f, 1};
     }
+    if (t.ground == Ground::Farm)
+    {
+        color = {0.4f, 0.26f, 0.14f, 1};
+    }
     color = Shade(color, variation);
     r.Quad(
         left, bottom, {bottom.x, bottom.y + depth}, {left.x, left.y + depth}, Shade(color, 0.55f));
@@ -862,6 +874,22 @@ void Prototype::DrawTile(const Tile& t, const SceneView& view, const Actor& acto
             r.Line({p.x - 14 * zoom, p.y + i * 6 * zoom},
                    {p.x + 14 * zoom, p.y + i * 6 * zoom},
                    {0.55f, 0.49f, 0.34f, 0.27f});
+        }
+    }
+    else if (t.ground == Ground::Farm)
+    {
+        r.Line({p.x - 22 * zoom, p.y - 1 * zoom},
+               {p.x + 22 * zoom, p.y - 1 * zoom},
+               {0.49f, 0.33f, 0.19f, 1},
+               3 * zoom);
+        if (Mod(t.y, 2) == 0)
+        {
+            const Color leaves =
+                Mod(t.x, 4) < 2 ? Color{0.47f, 0.68f, 0.32f, 1} : Color{0.68f, 0.65f, 0.28f, 1};
+            for (int offset : {-12, 0, 12})
+            {
+                r.Ellipse(p.x + offset * zoom, p.y - 3 * zoom, 4 * zoom, 2.5f * zoom, leaves);
+            }
         }
     }
     else if (t.ground == Ground::Grass && t.detail % 3 == 0)
@@ -1001,4 +1029,5 @@ void Prototype::DrawHud()
     {
         r.Text(280, 193, "전승 파일 읽기 실패 · 기존 파일 보존 / 저장 중단", {1, 0.48f, 0.3f, 1});
     }
+    m_LivingWorld.DrawVillageMenu(r);
 }

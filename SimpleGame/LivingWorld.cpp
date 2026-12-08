@@ -251,11 +251,11 @@ void LivingWorld::Initialize()
             state.perceptionTimer = static_cast<float>(v * InitialResidents + i) * 0.003f;
             state.needTimer = i * 0.15f;
             state.migrationCooldown = Random(45, 100);
-            const auto id =
-                m_Scene
-                    .Spawn<WorldNpcActor>(
-                        0, *this, std::string(surnames[v]) + names[i], state.home, state)
-                    .Id();
+            const auto position = i == 4 ? MarketFor(village.id) : state.home;
+            const auto id = m_Scene
+                                .Spawn<WorldNpcActor>(
+                                    0, *this, std::string(surnames[v]) + names[i], position, state)
+                                .Id();
             house->resident = id;
             m_Npcs.push_back(id);
         }
@@ -678,6 +678,12 @@ void LivingWorld::UpdateNpc(WorldNpcActor& npc, float dt)
     s.cooldown = std::max(0.0f, s.cooldown - dt);
     s.theftCooldown = std::max(0.0f, s.theftCooldown - dt);
     s.flash = std::max(0.0f, s.flash - dt);
+    if (IsBountyBandit(npc.Id()))
+    {
+        UpdateBandit(npc, dt);
+        updateAnimation();
+        return;
+    }
     s.perceptionTimer -= dt;
     s.decisionTimer -= dt;
     s.needTimer -= dt;
@@ -926,6 +932,7 @@ void LivingWorld::RestorePlayerHealth(float amount)
 
 void LivingWorld::RespawnPlayer()
 {
+    CloseVillageMenu();
     ClearPlayerArrows();
     m_PlayerHp = m_PlayerMaxHp;
     m_PlayerWanted = m_PlayerCrime = 0;

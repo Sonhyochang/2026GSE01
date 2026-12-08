@@ -17,6 +17,8 @@ void Prototype::CreateScene()
         landmarks.emplace_back(village.center, std::string(village.name) + " · 시장 / 역참");
         landmarks.emplace_back(LivingWorld::FarmFor(village.id),
                                std::string(village.name) + " 농경지");
+        landmarks.emplace_back(LivingWorld::BoardFor(village), "의뢰 게시판");
+        landmarks.emplace_back(LivingWorld::MarketFor(village.id), "장터 상점");
         if (std::string(village.id) != "solnae")
         {
             landmarks.emplace_back(LivingWorld::MeditationFor(village.id), "수행 마당");
@@ -42,10 +44,35 @@ void Prototype::CreateScene()
     }
     for (const auto& village : LivingWorld::Villages())
     {
+        m_Scene.Spawn<RenderActor>(0,
+                                   "Bandit shelters",
+                                   village.banditCamp,
+                                   ActorLayer::World,
+                                   [this](const Actor& actor, const SceneView& view)
+                                   {
+                                       const auto camp = actor.WorldPosition();
+                                       for (double x : {-2.3, 2.4})
+                                       {
+                                           const double y = camp.y - 3.0;
+                                           const auto p = view.Project({camp.x + x, y},
+                                                                       Elevation(camp.x + x, y));
+                                           const float z = view.zoom;
+                                           auto& r = view.renderer;
+                                           r.Triangle({p.x, p.y - 34 * z},
+                                                      {p.x - 22 * z, p.y + 4 * z},
+                                                      {p.x + 16 * z, p.y + 12 * z},
+                                                      {0.41f, 0.28f, 0.19f, 1});
+                                           r.Quad({p.x, p.y - 34 * z},
+                                                  {p.x + 26 * z, p.y - 41 * z},
+                                                  {p.x + 42 * z, p.y + 5 * z},
+                                                  {p.x + 16 * z, p.y + 12 * z},
+                                                  {0.58f, 0.41f, 0.25f, 1});
+                                       }
+                                   });
         m_Scene.Spawn<RenderActor>(
             0,
             "Market stall",
-            ActorPosition{village.center.x + 3, village.center.y - 3},
+            ActorPosition{village.center.x + 4.5, village.center.y - 0.5},
             ActorLayer::World,
             [this](const Actor& actor, const SceneView& view)
             {
@@ -451,7 +478,7 @@ void Prototype::UpdatePlayerActor(Actor& actor, float dt)
     const auto position = actor.WorldPosition();
     double x = position.x;
     double y = position.y;
-    if (!m_Dialogue)
+    if (!m_Dialogue && !m_LivingWorld.VillageMenuOpen())
     {
         const float sx = (m_Keys['d'] ? 1.0f : 0) - (m_Keys['a'] ? 1.0f : 0);
         const float sy = (m_Keys['s'] ? 1.0f : 0) - (m_Keys['w'] ? 1.0f : 0);

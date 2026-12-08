@@ -16,6 +16,20 @@ namespace
         return {center.x + static_cast<int>(actor % 3) - 1, center.y + (actor % 2 ? 1 : -1)};
     }
 
+    ActorPosition FarmRow(ActorPosition field, int row, int lane)
+    {
+        const double x = field.x + (row == 0 ? -5 : 5) * lane;
+        const double y = std::floor(field.y / 2) * 2 + row * 6;
+        for (const int offset : {0, 2, -2})
+        {
+            if (!LivingWorld::SettlementRoad(x, y + offset))
+            {
+                return {x, y + offset};
+            }
+        }
+        return {x, y};
+    }
+
     int Cargo(const WorldInventory& inventory)
     {
         return inventory.Item(I::Hide) + std::max(0, inventory.Item(I::Herb) - 1) +
@@ -317,7 +331,7 @@ void LivingWorld::Act(WorldNpcActor& npc, float dt)
             const auto field = FarmFor(s.villageId);
             const int row = s.farmRow - 1;
             const int lane = npc.Id() % 2 ? 1 : -1;
-            const ActorPosition plot{field.x + (row == 0 ? -2 : 2) * lane, field.y + row * 2};
+            const auto plot = FarmRow(field, row, lane);
             if (ActorDistance(npc.WorldPosition(), plot) > 0.55f)
             {
                 Move(npc, plot, dt);
@@ -643,6 +657,11 @@ void LivingWorld::HurtNpc(WorldNpcActor& victim, ActorId attacker, float damage)
     }
     if (s.hp > 0)
     {
+        return;
+    }
+    if (IsBountyBandit(victim.Id()))
+    {
+        DefeatBandit(victim);
         return;
     }
     Crime(attacker, victim.Id(), true);

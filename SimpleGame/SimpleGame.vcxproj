@@ -221,6 +221,7 @@
     <ClCompile Include="OverworldBow.cpp" />
     <ClCompile Include="LivingWorldInteraction.cpp" />
     <ClCompile Include="LivingWorldView.cpp" />
+    <ClCompile Include="LivingWorldVillageContent.cpp" />
     <ClCompile Include="Prototype.cpp" />
     <ClCompile Include="TempleArchitecture.cpp" />
     <ClCompile Include="LevelOne.cpp" />

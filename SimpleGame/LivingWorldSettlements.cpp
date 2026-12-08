@@ -28,13 +28,13 @@ const std::array<WorldVillage, 7>& LivingWorld::Villages()
 {
     // A hub and six neighbors. Neighbor-center travel is 55.6~56 tiles / 2.8 tiles/s.
     static const std::array<WorldVillage, 7> villages = {
-        {{"solnae", "솔내마을", {0, 0}, 20, 65, 60, 60},
-         {"haedam", "해담마을", {-56, 0}, 20, 95, 40, 30},
-         {"cheongwol", "청월마을", {-28, 48}, 20, 45, 40, 95},
-         {"baramjae", "바람재마을", {28, 48}, 20, 50, 95, 35},
-         {"sanmil", "산밀마을", {-28, -48}, 20, 40, 90, 50},
-         {"yeonha", "연하마을", {28, -48}, 20, 85, 50, 70},
-         {"byeolmaru", "별마루마을", {56, 0}, 20, 70, 70, 80}}};
+        {{"solnae", "솔내마을", {0, 0}, 20, 65, 60, 60, {0, -42}, {-30, -1}},
+         {"haedam", "해담마을", {-56, 0}, 20, 95, 40, 30, {-65, 41}, {-56, -30}},
+         {"cheongwol", "청월마을", {-28, 48}, 20, 45, 40, 95, {-61, 74}, {-28, 18}},
+         {"baramjae", "바람재마을", {28, 48}, 20, 50, 95, 35, {70, 55}, {28, 18}},
+         {"sanmil", "산밀마을", {-28, -48}, 20, 40, 90, 50, {-66, -66}, {-28, -78}},
+         {"yeonha", "연하마을", {28, -48}, 20, 85, 50, 70, {61, -74}, {28, -78}},
+         {"byeolmaru", "별마루마을", {56, 0}, 20, 70, 70, 80, {76, 37}, {82, 15}}}};
     return villages;
 }
 
@@ -75,8 +75,23 @@ ActorPosition LivingWorld::ForageFor(const std::string& id)
 
 ActorPosition LivingWorld::FarmFor(const std::string& id)
 {
-    const auto center = VillageById(id).center;
-    return {center.x + FarmOffset.x, center.y + FarmOffset.y};
+    return VillageById(id).farm;
+}
+
+bool LivingWorld::FarmFloor(double x, double y)
+{
+    return std::any_of(Villages().begin(),
+                       Villages().end(),
+                       [=](const WorldVillage& village)
+                       {
+                           return std::abs(x - village.farm.x) <= 6 &&
+                                  std::abs(y - village.farm.y) <= 9;
+                       });
+}
+
+ActorPosition LivingWorld::BoardFor(const WorldVillage& village)
+{
+    return {village.center.x - 3, village.center.y + 2};
 }
 
 ActorPosition LivingWorld::MeditationFor(const std::string& id)
@@ -106,7 +121,9 @@ const std::vector<std::pair<ActorPosition, ActorPosition>>& LivingWorld::Roads()
                 }
             }
             result.push_back({{p.x - 20, p.y}, {p.x + 20, p.y}});
-            result.push_back({{p.x, p.y - 20}, FarmFor(villages[i].id)});
+            result.push_back({{p.x, p.y - 20}, {p.x, p.y + 20}});
+            result.push_back({p, villages[i].farm});
+            result.push_back({p, villages[i].banditCamp});
             for (const auto offset : {Forest, HuntingGround, Battlefield})
             {
                 result.push_back({p, {p.x + offset.x, p.y + offset.y}});
@@ -150,8 +167,7 @@ bool LivingWorld::SettlementFloor(double x, double y)
     }
     for (const auto& village : Villages())
     {
-        if (std::abs(x - village.center.x - FarmOffset.x) <= 4 &&
-            std::abs(y - village.center.y - FarmOffset.y) <= 3)
+        if (std::abs(x - village.banditCamp.x) <= 4 && std::abs(y - village.banditCamp.y) <= 4)
         {
             return true;
         }
@@ -323,45 +339,23 @@ void LivingWorld::InitializeHousing()
                                      std::string(village.id));
         }
         const ActorPosition post{village.center.x + 1, village.center.y + 2};
-        m_Scene.Spawn<RenderActor>(0,
-                                   "Village herb field",
-                                   FarmFor(village.id),
-                                   ActorLayer::GroundEffect,
-                                   [this](const Actor& actor, const SceneView& view)
-                                   {
-                                       const auto center = actor.WorldPosition();
-                                       if (!view.Visible(center, 260))
-                                       {
-                                           return;
-                                       }
-                                       const float height = Elevation(center) + 1;
-                                       const auto project = [&](double x, double y)
-                                       {
-                                           return view.Project({center.x + x, center.y + y},
-                                                               height);
-                                       };
-                                       view.renderer.Quad(project(-3.5, -2.5),
-                                                          project(3.5, -2.5),
-                                                          project(3.5, 2.5),
-                                                          project(-3.5, 2.5),
-                                                          {0.30f, 0.21f, 0.13f, 1});
-                                       for (int row = -2; row <= 2; row += 2)
-                                       {
-                                           view.renderer.Line(project(-3.3, row),
-                                                              project(3.3, row),
-                                                              {0.45f, 0.32f, 0.19f, 1},
-                                                              3 * view.zoom);
-                                           for (int plant = -3; plant <= 3; ++plant)
-                                           {
-                                               const auto tip = project(plant, row);
-                                               view.renderer.Ellipse(tip.x,
-                                                                     tip.y - 2 * view.zoom,
-                                                                     5 * view.zoom,
-                                                                     3 * view.zoom,
-                                                                     {0.39f, 0.54f, 0.25f, 1});
-                                           }
-                                       }
-                                   });
+        m_Scene.Spawn<RenderActor>(
+            0,
+            "Village quest board",
+            BoardFor(village),
+            ActorLayer::World,
+            [this](const Actor& actor, const SceneView& view)
+            {
+                const auto position = actor.WorldPosition();
+                const auto p = view.Project(position, Elevation(position));
+                const float z = view.zoom;
+                auto& r = view.renderer;
+                r.Rect(p.x - 19 * z, p.y - 37 * z, 4 * z, 37 * z, {0.36f, 0.23f, 0.14f, 1});
+                r.Rect(p.x + 15 * z, p.y - 37 * z, 4 * z, 37 * z, {0.36f, 0.23f, 0.14f, 1});
+                r.Rect(p.x - 22 * z, p.y - 42 * z, 44 * z, 30 * z, {0.46f, 0.29f, 0.16f, 1});
+                r.Rect(p.x - 13 * z, p.y - 36 * z, 12 * z, 17 * z, {0.83f, 0.71f, 0.47f, 1});
+                r.Rect(p.x + 2 * z, p.y - 33 * z, 11 * z, 15 * z, {0.78f, 0.67f, 0.43f, 1});
+            });
         m_Scene.Spawn<RenderActor>(
             0,
             "Village post box",

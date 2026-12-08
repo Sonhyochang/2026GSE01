@@ -9,6 +9,7 @@
 #include <deque>
 #include <functional>
 #include <random>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -284,6 +285,8 @@ struct WorldVillage
     float commerce = 60;
     float hunting = 60;
     float spirituality = 60;
+    ActorPosition farm;
+    ActorPosition banditCamp;
 };
 
 struct VillageEconomy
@@ -305,7 +308,6 @@ public:
     static constexpr ActorPosition Village{0, 0};
     static constexpr ActorPosition Market{2, 1};
     static constexpr ActorPosition Forest{-24, 8};
-    static constexpr ActorPosition FarmOffset{0, 24};
     static constexpr ActorPosition HuntingGround{14, 24};
     static constexpr ActorPosition Battlefield{24, -14};
     // Meditation takes place in the open southeast courtyard, clear of the enlarged hall.
@@ -351,6 +353,16 @@ public:
     }
     bool Key(unsigned char key);
     bool Talk(std::string& speaker, std::string& line);
+    bool OpenVillageMenu();
+    bool VillageMenuKey(unsigned char key);
+
+    bool VillageMenuOpen() const
+    {
+        return m_MarketMerchant || m_OpenBoard;
+    }
+
+    void CloseVillageMenu();
+    void DrawVillageMenu(Renderer& renderer) const;
     void RespawnPlayer();
 
     bool PlayerDead() const
@@ -371,6 +383,8 @@ public:
     static bool VillageFloor(double x, double y);
     static ActorPosition MarketFor(const std::string& id);
     static ActorPosition FarmFor(const std::string& id);
+    static bool FarmFloor(double x, double y);
+    static ActorPosition BoardFor(const WorldVillage& village);
     static ActorPosition ForageFor(const std::string& id);
     static ActorPosition MeditationFor(const std::string& id);
     static const std::vector<std::pair<ActorPosition, ActorPosition>>& Roads();
@@ -390,6 +404,9 @@ public:
 
 private:
     friend class WorldArrowActor;
+    static constexpr int BountyReward = 150;
+    static constexpr int RestPrice = 25;
+    static constexpr float RestHealing = 45;
     bool BowTargetAllowed(ActorId target) const;
     ActorId FindBowTarget(float range) const;
     void UpdatePlayerBow(float dt);
@@ -400,7 +417,16 @@ private:
     WorldNpcActor* Npc(ActorId id) const;
     WorldAnimalActor* Animal(ActorId id) const;
     ActorPosition Position(ActorId id) const;
-    WorldNpcActor* NearbyNpc(bool merchantOnly = false) const;
+    WorldNpcActor* NearbyNpc() const;
+    WorldNpcActor* NearbyMerchant() const;
+    void TradeWithPlayer(WorldNpcActor& merchant, unsigned char key);
+    bool CanTradeWith(const WorldNpcActor& merchant) const;
+    const WorldVillage* NearbyBoard() const;
+    void AcceptBounty(const WorldVillage& village);
+    bool IsBountyBandit(ActorId id) const;
+    int BanditsRemaining() const;
+    void UpdateBandit(WorldNpcActor& bandit, float dt);
+    void DefeatBandit(WorldNpcActor& bandit);
     void Perceive(WorldNpcActor& npc);
     void Decide(WorldNpcActor& npc);
     void Act(WorldNpcActor& npc, float dt);
@@ -470,6 +496,11 @@ private:
     std::mt19937 m_Random{20260928};
     ActorPosition m_Player;
     WorldInventory m_PlayerInventory;
+    ActorId m_MarketMerchant = 0;
+    const WorldVillage* m_OpenBoard = nullptr;
+    const WorldVillage* m_BountyVillage = nullptr;
+    std::array<ActorId, 3> m_BountyTargets{};
+    std::set<std::string> m_CompletedBounties;
     float m_PlayerHp = 120, m_PlayerMaxHp = 120, m_PlayerEnlightenment = 0;
     float m_PlayerCrime = 0, m_PlayerWanted = 0, m_PlayerCooldown = 0, m_PlayerCombatTimer = 0,
           m_Grace = 4;
